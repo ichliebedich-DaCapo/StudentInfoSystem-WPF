@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using StudentInfoSystem.Core.Models.Enums;
 
 
 // 表明下面代码都在这个命名空间里
@@ -67,7 +68,12 @@ public class Student : ObservableObject
         set => SetProperty(ref _gender, value);
     }
 
+
     private string _college = string.Empty;
+
+    /// <summary>
+    /// 所属学院名称
+    /// </summary>
     public string College
     {
         get => _college;
@@ -75,6 +81,10 @@ public class Student : ObservableObject
     }
 
     private string _department = string.Empty;
+
+    /// <summary>
+    /// 所属系（专业）名称
+    /// </summary>
     public string Department
     {
         get => _department;
@@ -82,6 +92,10 @@ public class Student : ObservableObject
     }
 
     private string _class = string.Empty;
+
+    /// <summary>
+    /// 班级名称
+    /// </summary>
     public string Class
     {
         get => _class;
@@ -89,6 +103,10 @@ public class Student : ObservableObject
     }
 
     private string _dormitory = string.Empty;
+
+    /// <summary>
+    /// 宿舍号（学生住宿位置）
+    /// </summary>
     public string Dormitory
     {
         get => _dormitory;
@@ -96,6 +114,10 @@ public class Student : ObservableObject
     }
 
     private string _hometown = string.Empty;
+
+    /// <summary>
+    /// 生源地（学生籍贯）
+    /// </summary>
     public string Hometown
     {
         get => _hometown;
@@ -103,6 +125,10 @@ public class Student : ObservableObject
     }
 
     private string _phone = string.Empty;
+
+    /// <summary>
+    /// 联系电话
+    /// </summary>
     public string Phone
     {
         get => _phone;
@@ -122,17 +148,4 @@ public class Student : ObservableObject
     }
 }
 
-/// <summary>
-/// 性别枚举
-/// </summary>
-public enum Gender
-{
-    /// <summary>未指定</summary>
-    Unknown,
 
-    /// <summary>男性</summary>
-    Male,
-
-    /// <summary>女性</summary>
-    Female
-}
