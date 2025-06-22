@@ -11,7 +11,7 @@ using StudentInfoSystem.Core.Utils;
 
 namespace StudentInfoSystem.Core.Services;
 
-public class StudentService
+public class StudentService : IStudentService
 {
     private readonly IStudentRepository _repository;
 

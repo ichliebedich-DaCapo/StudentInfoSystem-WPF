@@ -4,6 +4,7 @@ using System.Linq;
 using FluentAssertions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using StudentInfoSystem.Core.Models;
+using StudentInfoSystem.Core.Models.Enums;
 
 namespace StudentInfoSystem.Tests.UnitTests.Core.Models
 {
