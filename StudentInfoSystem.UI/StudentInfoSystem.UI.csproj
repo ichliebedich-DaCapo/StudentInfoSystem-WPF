@@ -17,4 +17,8 @@
     <Folder Include="Views\Pages\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
 </Project>
