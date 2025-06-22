@@ -386,5 +386,6 @@ StudentInfoSystem.Core (WPF类库)
 StudentInfoSystem.Infrastructure (WPF类库)
 StudentInfoSystem.UI (WPF应用)
 StudentInfoSystem.Tests (xUnit测试项目)
-那么该设计什么样的工程结构？里面的每个文件都是做什么的？依赖关系是什么样？这些都需要详细标出来，代码可以先不写，重点是解决架构设计
+我并没有团队开发过分层架构的项目，那么该设计什么样的工程结构？里面的每个文件都是做什么的？依赖关系是什么样？
+这些都需要详细说清楚，Tests层就不用说出来了，这个比较简单我自己能处理好。重点是讨论架构，如果能直白得描述清楚，代码可以不用写
 
