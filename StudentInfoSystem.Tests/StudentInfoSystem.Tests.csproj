@@ -31,7 +31,6 @@
 
   <ItemGroup>
     <Folder Include="UITests\" />
-    <Folder Include="IntegrationTests\" />
     <Folder Include="PerformanceTests\" />
   </ItemGroup>
 

@@ -10,6 +10,18 @@ namespace StudentInfoSystem.Tests.UnitTests.Core.Models
     [TestClass] // 使用 MSTest 的 TestClass 属性
     public class StudentTests
     {
+        // 仅用于临时测试开发的API
+
+        [TestMethod]
+        public void SampleTest()
+        {
+            // 这个输出会显示在"测试输出"窗口中
+            Console.WriteLine("开始执行测试...");
+
+        }
+
+
+
         [TestMethod]
         [DataRow("20230001", true)]    // 有效学号
         [DataRow(null, false)]         // 空值无效
