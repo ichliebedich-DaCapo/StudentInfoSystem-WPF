@@ -1,0 +1,112 @@
+UI层仅仅依赖Core层，而Core层不依赖任何层，Infrastructure层依赖Core层的领域模型
+
+StudentInfoSystem/
+├── 1. StudentInfoSystem.Core (核心领域层)
+│   ├── Models/                 # 领域模型定义
+│   │   ├── Student.cs          # 学生核心模型，包含业务规则和验证逻辑
+│   │   ├── Department.cs       # 系模型
+│   │   ├── College.cs          # 学院模型
+│   │   └── Enums/              # 枚举定义
+│   │       └── Gender.cs       # 性别枚举 (Male, Female, 未定义)
+│   │
+│   ├── Services/               # 核心业务服务接口
+│   │   ├── IStudentService.cs  # UI层使用的学生服务接口
+│   │   ├── IQueryService.cs    # 查询服务接口
+│   │   ├── IReportService.cs   # 统计报告服务接口
+│   │   └── ISettingsService.cs # 系统设置服务接口
+│   │
+│   ├── Interfaces/             # 基础架构抽象接口
+│   │   ├── IStudentRepository.cs # 学生数据存储抽象
+│   │   ├── IDataService.cs     # 文件操作抽象
+│   │   └── ISerializer.cs      # 序列化抽象
+│   │
+│   ├── Commands/               # 写操作命令对象(CQRS模式)
+│   │   ├── StudentCreationCommand.cs # 创建学生命令
+│   │   └── StudentUpdateCommand.cs   # 更新学生命令
+│   │
+│   ├── Queries/                # 读操作查询对象(CQRS模式)
+│   │   ├── StudentQuery.cs     # 学生查询参数
+│   │   └── SortingOptions.cs   # 排序选项
+│   │
+│   └── Utils/                  # 工具类和辅助功能
+│       ├── SettingsManager.cs   # 设置管理（实现ISettingsService）
+│       └── OperationResult.cs   # 操作结果包装类
+│
+├── 2. StudentInfoSystem.Infrastructure (基础设施层)
+│   ├── Persistence/            # 持久化实现
+│   │   ├── Repositories/
+│   │   │   └── StudentRepository.cs # IStudentRepository实现
+│   │   ├── Entities/           # 数据库实体（与领域模型分离）
+│   │   │   └── StudentEntity.cs # 学生数据库实体
+│   │   ├── Mapping/            # 对象映射
+│   │   │   └── StudentMapper.cs # 领域模型⇔数据库实体映射
+│   │   └── DbContext.cs        # EF Core上下文
+│   │
+│   ├── FileSystem/             # 文件操作实现
+│   │   ├── FileDataService.cs  # IDataService实现
+│   │   └── JsonSerializer.cs   # 基于JSON的序列化
+│   │
+│   └── Configuration/          # 应用配置
+│       └── AppConfigLoader.cs   # 配置加载器
+│
+├── 3. StudentInfoSystem.UI (用户界面层)
+│   ├── ViewModels/             # MVVM视图模型
+│   │   ├── MainViewModel.cs    # 主视图模型
+│   │   ├── StudentEditorViewModel.cs # 学生编辑视图模型
+│   │   ├── StudentListViewModel.cs   # 学生列表视图模型
+│   │   ├── QueryViewModel.cs   # 查询视图模型
+│   │   ├── ReportViewModel.cs   # 统计视图模型
+│   │   └── SettingsViewModel.cs # 设置视图模型
+│   │
+│   ├── Views/                  # XAML视图定义
+│   │   ├── Controls/           # 可复用自定义控件
+│   │   │   ├── GlassCard.xaml  # 玻璃效果卡片控件
+│   │   │   ├── ModernButton.xaml # 现代化按钮控件
+│   │   │   └── SearchBox.xaml  # 高级搜索框
+│   │   │
+│   │   ├── Pages/              # 功能页面
+│   │   │   ├── DashboardView.xaml # 仪表盘
+│   │   │   ├── StudentListView.xaml # 学生列表
+│   │   │   ├── StudentEditView.xaml # 学生编辑
+│   │   │   ├── QueryView.xaml  # 查询页面
+│   │   │   ├── ReportView.xaml # 统计报告
+│   │   │   └── SettingsView.xaml # 设置页面
+│   │   │
+│   │   ├── MainWindow.xaml     # 主窗口
+│   │   └── App.xaml            # 应用定义
+│   │
+│   ├── Services/               # UI层服务
+│   │   ├── ThemeService.cs     # 主题管理（玻璃效果实现）
+│   │   ├── NavigationService.cs # 页面导航服务
+│   │   └── DialogService.cs    # 对话框服务
+│   │
+│   ├── Resources/              # 资源文件
+│   │   ├── Styles/             # 样式和模板
+│   │   │   ├── GlassStyles.xaml # 玻璃态效果资源
+│   │   │   ├── ColorPalette.xaml # 色彩方案
+│   │   │   ├── Animations.xaml # 动画效果
+│   │   │   └── ControlTemplates.xaml # 控件模板
+│   │   │
+│   │   └── Converters/         # 值转换器
+│   │       ├── BoolToVisibilityConverter.cs 
+│   │       └── NullPlaceholderConverter.cs
+│   │
+│   ├── AppConfig.cs            # 应用配置（UI相关）
+│   └── Bootstrapper.cs         # 依赖注入初始化
+│
+└── 4. StudentInfoSystem.Tests (测试层)
+    ├── Core.Tests/             # 核心层测试
+    │   ├── StudentServiceTests.cs # 学生服务测试
+    │   ├── QueryServiceTests.cs # 查询服务测试
+    │   └── ModelValidationTests.cs # 模型验证测试
+    │
+    ├── Infrastructure.Tests/   # 基础设施测试
+    │   ├── RepositoryTests.cs   # 仓储实现测试
+    │   └── FileServiceTests.cs  # 文件服务测试
+    │
+    └── UI.Tests/               # UI层测试
+        ├── ViewModelTests/      # 视图模型测试
+        │   ├── StudentEditorViewModelTests.cs
+        │   └── SettingsViewModelTests.cs
+        └── IntegrationTests/    # 集成测试
+            └── EndToEndTests.cs # 端到端流程测试

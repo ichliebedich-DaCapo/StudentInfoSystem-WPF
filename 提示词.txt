@@ -119,3 +119,107 @@ StudentInfoSystem.Infrastructure (WPF类库)
 StudentInfoSystem.UI (WPF应用)
 StudentInfoSystem.Tests (xUnit测试项目)
     但是我没经历过团队开发，并且我只开发过WPF应用，只有里面的WPF应用我知道怎么运行，其他的项目根本运行不了，我既不知道其他部分做什么，也不知道在不能运行的情况下咋开发
+
+
+
+我需要按照下面要求使用WPF(.NET8)开发一个学生信息管理系统：
+基本要求：定义学生（student）类，其中至少包括姓名、性别、学号、学院、系、班级、宿舍、籍贯和联系电话。
+功能要求：
+1、设计菜单实现功能选择；
+2、输入功能：输入学生信息，并保存到文件中；
+3、能按照学生的不同信息排序整理，如按学号、学院、宿舍等；
+4、能根据学号修改学生信息；
+5、能根据学号删除学生信息；
+6、查询功能：
+	1）能够根据学号查询学生信息；
+	2）能够根据姓名、学号、学院、系、班级、宿舍等分项信息查询学生记录；
+	3）按照学院、系或者班级统计学生人数、统计各籍贯地学生的情况。
+7、所有的增加、修改、删除能同步到文件；也从文件读取数据到程序。
+    我想要实现非常高级的界面（玻璃态等效果），同时在设置里有是否开启GPU渲染、是否启用玻璃态等配置功能。
+为了完成这个目标，我打算把整个工程开发分为四个部分由四个人分工，并且工程容易扩展的功能。
+由于我现在想要的是一个基础框架，所以重点不是一次性编写所有代码实现，而是留给我可以一直往后不断完善扩展的架构
+    然后我根据建议创建了下面工程结构，共有4个项目，详细讲讲各部分是怎么分工怎么配合的
+StudentInfoSystem/
+├── 1. StudentInfoSystem.Core (核心层)
+│   ├── Models/
+│   │   ├── Student.cs
+│   │   ├── Department.cs
+│   │   ├── College.cs
+│   │   └── Enums/
+│   │       └── Gender.cs
+│   ├── Services/       // 领域服务实现，抽象接口的组合调用，供UI层使用
+│   │   ├── IDataService.cs
+│   │   ├── FileDataService.cs
+│   │   ├── StudentService.cs
+│   │   ├── QueryService.cs
+│   │   └── ReportService.cs
+│   ├── Interfaces/     // 领域接口定义，用于Infrastructure实现
+│   │   ├── IStudentRepository.cs
+│   │   ├── IQueryProcessor.cs
+│   │   └── IReportGenerator.cs
+│   ├── Utils/
+│   │   ├── SettingsManager.cs
+│   │   └── ExtensionMethods.cs
+│   └── Data/
+│       └── InMemoryRepository.cs (开发用) & DbRepository.cs (扩展)
+│
+├── 2. StudentInfoSystem.UI (UI层)
+│   ├── ViewModels/
+│   │   ├── MainViewModel.cs
+│   │   ├── StudentViewModel.cs
+│   │   ├── QueryViewModel.cs
+│   │   ├── ReportViewModel.cs
+│   │   ├── SettingsViewModel.cs
+│   │   └── ViewModelLocator.cs
+│   │
+│   ├── Views/
+│   │   ├── Controls/
+│   │   │   ├── GlassPanel.xaml
+│   │   │   └── ModernButton.xaml
+│   │   ├── Pages/
+│   │   │   ├── DashboardView.xaml
+│   │   │   ├── StudentListView.xaml
+│   │   │   ├── StudentEditView.xaml
+│   │   │   ├── QueryView.xaml
+│   │   │   ├── ReportView.xaml
+│   │   │   └── SettingsView.xaml
+│   │   ├── MainWindow.xaml
+│   │   └── App.xaml
+│   │
+│   ├── Services/
+│   │   ├── IUIService.cs
+│   │   ├── ThemeService.cs
+│   │   └── NavigationService.cs
+│   │
+│   ├── Resources/
+│   │   ├── Styles/
+│   │   │   ├── GlassStyles.xaml
+│   │   │   ├── ColorPalette.xaml
+│   │   │   ├── Animation.xaml
+│   │   │   └── ControlTemplates.xaml
+│   │   └── Converters/
+│   │       ├── BoolToVisibilityConverter.cs
+│   │       └── NullToPlaceholderConverter.cs
+│   │
+│   ├── AppConfig.cs
+│   └── App.xaml
+├── 3. StudentInfoSystem.Tests (测试层)
+│   ├── UnitTests/
+│   ├── IntegrationTests/
+│   └── UITests/
+│
+└── 4. StudentInfoSystem.Infrastructure (基础设施层)
+    ├── Persistence/
+    │   ├── Entities/
+    │   ├── DbContext.cs
+    │   └── Repositories/
+    ├── FileSystem/
+    │   ├── FileStorageService.cs
+    │   └── JsonSerializerService.cs
+    └── Configuration/
+        └── AppConfiguration.cs
+
+StudentInfoSystem.Core (WPF类库)
+StudentInfoSystem.Infrastructure (WPF类库)
+StudentInfoSystem.UI (WPF应用)
+StudentInfoSystem.Tests (xUnit测试项目)
