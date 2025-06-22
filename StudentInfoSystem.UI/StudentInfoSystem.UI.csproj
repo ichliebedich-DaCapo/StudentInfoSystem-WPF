@@ -11,10 +11,22 @@
   <ItemGroup>
     <Folder Include="Resources\Styles\" />
     <Folder Include="Resources\Converters\" />
-    <Folder Include="ViewModels\" />
-    <Folder Include="Services\" />
     <Folder Include="Views\Controls\" />
     <Folder Include="Views\Pages\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.6" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StudentInfoSystem.Core\StudentInfoSystem.Core.csproj" />
   </ItemGroup>
 
 </Project>

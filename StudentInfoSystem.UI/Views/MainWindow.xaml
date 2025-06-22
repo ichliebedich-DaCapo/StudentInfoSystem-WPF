@@ -1,0 +1,60 @@
+﻿<Window x:Class="StudentInfoSystem.UI.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:StudentInfoSystem.UI.Views"
+        xmlns:viewmodels="clr-namespace:StudentInfoSystem.UI.ViewModels"
+        Title="学生信息管理系统" 
+        Height="600" Width="900">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="8 4"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- 标题栏 -->
+        <Border DockPanel.Dock="Top" Background="#2E4053" Padding="10">
+            <Grid>
+                <TextBlock Text="学生信息管理系统" 
+                           FontSize="18" 
+                           Foreground="White"
+                           VerticalAlignment="Center"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <ToggleButton Content="玻璃效果" 
+                                  IsChecked="{Binding ThemeService.IsGlassEffectEnabled, Mode=TwoWay}"
+                                  Command="{Binding ToggleGlassEffectCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 菜单 -->
+        <StackPanel DockPanel.Dock="Left" 
+                    Width="180" 
+                    Background="#34495E">
+            <Button Content="🏠 学生管理" 
+                    Command="{Binding NavigateToCommand}" 
+                    CommandParameter="students"/>
+            <Button Content="⚙ 系统设置" 
+                    Command="{Binding NavigateToCommand}" 
+                    CommandParameter="settings"/>
+        </StackPanel>
+
+        <!-- 内容区域 -->
+        <ContentControl Content="{Binding CurrentViewModel}">
+            <ContentControl.Resources>
+                <!-- 视图模板 -->
+                <!--<DataTemplate DataType="{x:Type viewmodels:StudentListViewModel}">
+                    <local:StudentListView/>
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type viewmodels:SettingsViewModel}">
+                    <local:SettingsView/>
+                </DataTemplate>-->
+            </ContentControl.Resources>
+        </ContentControl>
+    </DockPanel>
+</Window>
