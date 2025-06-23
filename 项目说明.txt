@@ -1,3 +1,5 @@
+【这不是ReadMe，只是开发的思路】
+
 UI层仅仅依赖Core层，而Core层不依赖任何层，Infrastructure层依赖Core层的领域模型
 
 Core层提供抽象接口和领域模型实现，而Infrastructure负责实现这些接口，UI层则调用Core层的这些接口。

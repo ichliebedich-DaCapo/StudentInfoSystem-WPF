@@ -13,6 +13,7 @@
     <Folder Include="Resources\Converters\" />
     <Folder Include="Views\Controls\" />
     <Folder Include="Views\Pages\" />
+    <Folder Include="Docs\" />
   </ItemGroup>
 
   <ItemGroup>
