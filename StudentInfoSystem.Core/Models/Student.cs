@@ -124,6 +124,7 @@ public class Student : ObservableObject
         set => SetProperty(ref _hometown, value);
     }
 
+
     private string _phone = string.Empty;
 
     /// <summary>
