@@ -37,8 +37,6 @@ namespace StudentInfoSystem.UI.ViewModels
             }
         }
 
-        [RelayCommand]
-        private void ToggleGlassEffect() =>
-            _themeService.ToggleGlassEffect();
+
     }
 }

@@ -4,6 +4,8 @@
              xmlns:local="clr-namespace:StudentInfoSystem.UI"
              StartupUri="Views/MainWindow.xaml">
     <Application.Resources>
-         
+        <!-- 资源字典 -->
+
+
     </Application.Resources>
 </Application>

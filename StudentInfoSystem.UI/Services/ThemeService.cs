@@ -2,46 +2,38 @@
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using StudentInfoSystem.UI.Effects;
+namespace StudentInfoSystem.UI.Services;
 
-namespace StudentInfoSystem.UI.Services
+public class ThemeService
 {
-    public class ThemeService
+    public enum ThemeMode { Light, Dark, Auto }
+    public enum MaterialType { None, Acrylic, Mica, MicaAlt }
+
+    public bool IsGlassEffectEnabled { get; set; } = true;
+    public MaterialType CurrentMaterial { get; set; } = MaterialType.Mica;
+    public ThemeMode CurrentTheme { get; set; } = ThemeMode.Auto;
+
+    public void ApplyGlassEffect(Window window)
     {
-        public bool IsGlassEffectEnabled { get; private set; }
-        public bool IsGpuRenderingEnabled { get; private set; }
+        if (!IsGlassEffectEnabled) return;
 
-        public event Action? ThemeChanged;
-
-        public ThemeService()
+        switch (CurrentMaterial)
         {
-            // 加载保存的设置
-            IsGlassEffectEnabled = true; // 默认开启
-            IsGpuRenderingEnabled = RenderOptions.ProcessRenderMode == RenderMode.Default;
-        }
-
-        public void ToggleGlassEffect()
-        {
-            SetGlassEffect(!IsGlassEffectEnabled);
-        }
-
-        public void SetGlassEffect(bool enabled)
-        {
-            IsGlassEffectEnabled = enabled;
-            ApplyGlassEffect(enabled);
-            ThemeChanged?.Invoke();
-        }
-
-        public void SetGpuRendering(bool enabled)
-        {
-            IsGpuRenderingEnabled = enabled;
-            RenderOptions.ProcessRenderMode = enabled
-                ? RenderMode.Default
-                : RenderMode.SoftwareOnly;
-        }
-
-        private void ApplyGlassEffect(bool enabled)
-        {
-            // 实际项目中这里会应用玻璃态效果
+            case MaterialType.Mica:
+                MicaEffect.Apply(window, GetThemeBrush());
+                break;
+            case MaterialType.Acrylic:
+                //AcrylicEffect.Apply(window, Color.FromArgb(150, 255, 255, 255));
+                break;
+            case MaterialType.MicaAlt:
+                //MicaEffect.ApplyAlt(window);
+                break;
         }
     }
+
+    private Color GetThemeBrush() =>
+        CurrentTheme == ThemeMode.Dark ?
+        Color.FromArgb(255, 32, 32, 32) :
+        Color.FromArgb(255, 240, 240, 240);
 }

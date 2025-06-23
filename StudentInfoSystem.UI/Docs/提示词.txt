@@ -94,6 +94,9 @@ StudentInfoSystem/
 │   │   └── Converters/         # 值转换器
 │   │       ├── BoolToVisibilityConverter.cs 
 │   │       └── NullPlaceholderConverter.cs
+│   ├── Effects/                      # 新增特效库
+│   │   ├── AcrylicEffect.cs
+│   │   └── MicaEffect.cs
 │   │
 │   ├── AppConfig.cs            # 应用配置（UI相关）
 │   └── Bootstrapper.cs         # 依赖注入初始化

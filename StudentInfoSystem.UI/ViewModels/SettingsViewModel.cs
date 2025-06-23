@@ -13,7 +13,7 @@ namespace StudentInfoSystem.UI.ViewModels
 
             // 同步UI与当前主题设置
             UseGlassEffect = _themeService.IsGlassEffectEnabled;
-            UseGpuRendering = _themeService.IsGpuRenderingEnabled;
+
         }
 
         [ObservableProperty]
@@ -22,10 +22,6 @@ namespace StudentInfoSystem.UI.ViewModels
         [ObservableProperty]
         private bool _useGpuRendering;
 
-        partial void OnUseGlassEffectChanged(bool value) =>
-            _themeService.SetGlassEffect(value);
 
-        partial void OnUseGpuRenderingChanged(bool value) =>
-            _themeService.SetGpuRendering(value);
     }
 }

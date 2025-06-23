@@ -11,9 +11,9 @@
   <ItemGroup>
     <Folder Include="Resources\Styles\" />
     <Folder Include="Resources\Converters\" />
+    <Folder Include="Docs\" />
     <Folder Include="Views\Controls\" />
     <Folder Include="Views\Pages\" />
-    <Folder Include="Docs\" />
   </ItemGroup>
 
   <ItemGroup>
