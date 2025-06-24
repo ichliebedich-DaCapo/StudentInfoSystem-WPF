@@ -19,6 +19,7 @@ namespace StudentInfoSystem.UI.Views
         public MainWindow()
         {
             InitializeComponent();
+
         }
 
         // 窗口拖动方法
