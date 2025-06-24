@@ -110,4 +110,75 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+
+    <!-- 添加玻璃卡片基础样式 -->
+    <Style x:Key="GlassCardStyle" TargetType="Border">
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#40000000" Offset="0"/>
+                    <GradientStop Color="#20000000" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="BorderBrush" Value="#40FFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <BlurEffect Radius="15"/>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Opacity" Value="0.95"/>
+    </Style>
+
+    <!-- 增强玻璃背景样式 -->
+    <Style x:Key="GlassBackgroundStyle" TargetType="Border">
+        <Setter Property="Background">
+            <Setter.Value>
+                <VisualBrush>
+                    <VisualBrush.Visual>
+                        <Grid>
+                            <!-- 基础渐变层 -->
+                            <Rectangle>
+                                <Rectangle.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#1E1E2E" Offset="0"/>
+                                        <GradientStop Color="#121220" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Rectangle.Fill>
+                            </Rectangle>
+
+                            <!-- 噪点纹理 -->
+                            <Rectangle Opacity="0.05">
+                                <Rectangle.Fill>
+                                    <DrawingBrush TileMode="Tile" Viewport="0,0,8,8" ViewportUnits="Absolute">
+                                        <DrawingBrush.Drawing>
+                                            <DrawingGroup>
+                                                <GeometryDrawing Brush="#20FFFFFF">
+                                                    <GeometryDrawing.Geometry>
+                                                        <RectangleGeometry Rect="0,0,2,2"/>
+                                                    </GeometryDrawing.Geometry>
+                                                </GeometryDrawing>
+                                                <GeometryDrawing Brush="#20FFFFFF">
+                                                    <GeometryDrawing.Geometry>
+                                                        <RectangleGeometry Rect="4,4,2,2"/>
+                                                    </GeometryDrawing.Geometry>
+                                                </GeometryDrawing>
+                                            </DrawingGroup>
+                                        </DrawingBrush.Drawing>
+                                    </DrawingBrush>
+                                </Rectangle.Fill>
+                            </Rectangle>
+                        </Grid>
+                    </VisualBrush.Visual>
+                </VisualBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <BlurEffect Radius="30"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 </ResourceDictionary>

@@ -7,128 +7,81 @@
         Height="800" Width="1300"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
-        AllowsTransparency="True">
+        AllowsTransparency="True"
+        Background="Transparent">
 
     <Window.Resources>
-        <!-- 合并全局资源 -->
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/Resources/Styles/ColorPalette.xaml"/>
                 <ResourceDictionary Source="/Resources/Styles/GlassStyles.xaml"/>
                 <ResourceDictionary Source="/Resources/Styles/Animations.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-            <!-- 添加玻璃背景样式 -->
-            <Style x:Key="GlassBackgroundStyle" TargetType="Border">
-                <Setter Property="Background">
-                    <Setter.Value>
-                        <VisualBrush>
-                            <VisualBrush.Visual>
-                                <Grid>
-                                    <!-- 玻璃底纹 -->
-                                    <Rectangle Fill="{StaticResource PrimaryBrush}" 
-                                       Opacity="0.6"/>
-
-                                    <!-- 噪点纹理增强玻璃质感 -->
-                                    <Rectangle>
-                                        <Rectangle.Fill>
-                                            <DrawingBrush TileMode="Tile" Viewport="0,0,8,8" ViewportUnits="Absolute">
-                                                <DrawingBrush.Drawing>
-                                                    <DrawingGroup>
-                                                        <GeometryDrawing Brush="#20FFFFFF">
-                                                            <GeometryDrawing.Geometry>
-                                                                <RectangleGeometry Rect="0,0,2,2"/>
-                                                            </GeometryDrawing.Geometry>
-                                                        </GeometryDrawing>
-                                                        <GeometryDrawing Brush="#20FFFFFF">
-                                                            <GeometryDrawing.Geometry>
-                                                                <RectangleGeometry Rect="4,4,2,2"/>
-                                                            </GeometryDrawing.Geometry>
-                                                        </GeometryDrawing>
-                                                    </DrawingGroup>
-                                                </DrawingBrush.Drawing>
-                                            </DrawingBrush>
-                                        </Rectangle.Fill>
-                                        <Rectangle.OpacityMask>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                <GradientStop Color="Black" Offset="0"/>
-                                                <GradientStop Color="Black" Offset="0.8"/>
-                                                <GradientStop Color="Transparent" Offset="1"/>
-                                            </LinearGradientBrush>
-                                        </Rectangle.OpacityMask>
-                                        <Rectangle.Opacity>0.1</Rectangle.Opacity>
-                                    </Rectangle>
-                                </Grid>
-                            </VisualBrush.Visual>
-                        </VisualBrush>
-                    </Setter.Value>
-                </Setter>
-                <Setter Property="Effect">
-                    <Setter.Value>
-                        <BlurEffect Radius="20"/>
-                    </Setter.Value>
-                </Setter>
-            </Style>
         </ResourceDictionary>
     </Window.Resources>
 
-    <Grid Background="Transparent">
-        <!-- 应用玻璃效果背景 -->
+    <!-- 背景玻璃层 -->
+    <Grid>
+        <!-- 玻璃背景 -->
         <Border Style="{StaticResource GlassBackgroundStyle}" 
-            CornerRadius="15" Margin="10"/>
+                CornerRadius="15" Margin="10"/>
 
-        <Grid>
+        <!-- 内容层 -->
+        <Grid Margin="20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <!-- 标题栏 -->
                 <RowDefinition Height="*"/>
                 <!-- 内容区域 -->
                 <RowDefinition Height="Auto"/>
-                <!-- 底部状态栏 -->
+                <!-- 状态栏 -->
             </Grid.RowDefinitions>
 
             <!-- 标题栏 -->
-            <Grid Grid.Row="0" Background="Transparent">
-                <!-- 标题文本 -->
-                <TextBlock Text="学生信息管理系统" 
-                           Foreground="White"
-                           FontSize="20"
-                           FontWeight="SemiBold"
-                           VerticalAlignment="Center"
-                           Margin="20,0"/>
+            <Border Grid.Row="0" 
+                    Style="{StaticResource GlassCardStyle}"
+                    CornerRadius="10,10,0,0"
+                    Padding="15,10">
+                <Grid>
+                    <TextBlock Text="学生信息管理系统" 
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
 
-                <!-- 窗口控制按钮 -->
-                <StackPanel HorizontalAlignment="Right" 
-                            VerticalAlignment="Center"
-                            Orientation="Horizontal"
-                            Margin="0,5,10,5">
-                    <Button Style="{StaticResource TitleBarButton}" 
-                            Command="{Binding MinimizeWindowCommand}">
-                        <TextBlock Text="─" FontSize="18"/>
-                    </Button>
-                    <Button Style="{StaticResource TitleBarButton}" 
-                            Command="{Binding MaximizeWindowCommand}">
-                        <TextBlock Text="□" FontSize="14"/>
-                    </Button>
-                    <Button Style="{StaticResource TitleBarCloseButton}" 
-                            Command="{Binding CloseWindowCommand}">
-                        <TextBlock Text="×" FontSize="20"/>
-                    </Button>
-                </StackPanel>
-            </Grid>
+                    <!-- 窗口控制按钮 -->
+                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource TitleBarButton}" 
+                                Command="{Binding MinimizeWindowCommand}">
+                            <TextBlock Text="─" FontSize="18"/>
+                        </Button>
+                        <Button Style="{StaticResource TitleBarButton}" 
+                                Command="{Binding MaximizeWindowCommand}">
+                            <TextBlock Text="□" FontSize="14"/>
+                        </Button>
+                        <Button Style="{StaticResource TitleBarCloseButton}" 
+                                Command="{Binding CloseWindowCommand}">
+                            <TextBlock Text="×" FontSize="20"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-            <!-- 主内容区域 -->
-            <Grid Grid.Row="1">
+            <!-- 主内容区 -->
+            <Grid Grid.Row="1" Margin="0,10">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="200"/>
-                    <!-- 导航菜单 -->
+                    <ColumnDefinition Width="220"/>
+                    <!-- 导航 -->
                     <ColumnDefinition Width="*"/>
-                    <!-- 内容区域 -->
+                    <!-- 内容 -->
                 </Grid.ColumnDefinitions>
 
-                <!-- 导航菜单 -->
-                <Border Grid.Column="0" Background="#20000000" 
-                        CornerRadius="5" Margin="10,0,5,10">
-                    <StackPanel Margin="10">
+                <!-- 导航菜单 (玻璃卡片) -->
+                <Border Grid.Column="0" 
+                        Style="{StaticResource GlassCardStyle}"
+                        CornerRadius="10,0,0,10"
+                        Margin="0,0,5,0">
+                    <StackPanel Margin="15">
                         <Button Style="{StaticResource MenuButton}" 
                                 Content="👨‍🎓 学生管理"
                                 Command="{Binding NavigateToCommand}" 
@@ -137,39 +90,47 @@
                         <Button Style="{StaticResource MenuButton}" 
                                 Content="📊 数据统计"
                                 Command="{Binding NavigateToCommand}" 
-                                CommandParameter="statistics"/>
+                                CommandParameter="statistics"
+                                Margin="0,10,0,0"/>
 
                         <Button Style="{StaticResource MenuButton}" 
                                 Content="⚙️ 系统设置"
                                 Command="{Binding NavigateToCommand}" 
-                                CommandParameter="settings"/>
+                                CommandParameter="settings"
+                                Margin="0,10,0,0"/>
                     </StackPanel>
                 </Border>
 
-                <!-- 内容区域 -->
-                <ContentControl Grid.Column="1" Margin="10" 
-                                Content="{Binding CurrentViewModel}">
-                    <ContentControl.Resources>
-                        <DataTemplate DataType="{x:Type vm:StudentListViewModel}">
-                            <pages:StudentListView/>
-                        </DataTemplate>
-                        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
-                            <pages:SettingsView/>
-                        </DataTemplate>
-                    </ContentControl.Resources>
-                </ContentControl>
+                <!-- 内容区 (玻璃卡片) -->
+                <Border Grid.Column="1" 
+                        Style="{StaticResource GlassCardStyle}"
+                        CornerRadius="0,10,10,0">
+                    <ContentControl Content="{Binding CurrentViewModel}">
+                        <ContentControl.Resources>
+                            <DataTemplate DataType="{x:Type vm:StudentListViewModel}">
+                                <pages:StudentListView/>
+                            </DataTemplate>
+                            <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+                                <pages:SettingsView/>
+                            </DataTemplate>
+                        </ContentControl.Resources>
+                    </ContentControl>
+                </Border>
             </Grid>
 
-            <!-- 底部状态栏 -->
-            <StatusBar Grid.Row="2" Background="Transparent" 
-                       Foreground="White" Padding="10">
-                <StatusBarItem>
-                    <TextBlock Text="就绪"/>
-                </StatusBarItem>
-                <StatusBarItem HorizontalAlignment="Right">
-                    <TextBlock Text="{Binding CurrentDateTime, StringFormat='yyyy-MM-dd HH:mm:ss'}"/>
-                </StatusBarItem>
-            </StatusBar>
+            <!-- 状态栏 -->
+            <Border Grid.Row="2" 
+                    Style="{StaticResource GlassCardStyle}"
+                    CornerRadius="0,0,10,10"
+                    Padding="10,5">
+                <Grid>
+                    <TextBlock Text="就绪" 
+                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock HorizontalAlignment="Right"
+                               Text="{Binding CurrentDateTime, StringFormat='yyyy-MM-dd HH:mm:ss'}"
+                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 </Window>

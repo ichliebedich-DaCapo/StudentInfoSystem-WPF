@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
+using System.Windows;
 
 namespace StudentInfoSystem.UI.ViewModels;
 
@@ -35,6 +36,28 @@ public partial class MainViewModel : ObservableObject
                 CurrentViewModel = _serviceProvider.GetRequiredService<SettingsViewModel>();
                 break;
         }
+    }
+
+    // 添加窗口控制命令
+    [RelayCommand]
+    private void MinimizeWindow()
+    {
+        Application.Current.MainWindow.WindowState = WindowState.Minimized;
+    }
+
+    [RelayCommand]
+    private void MaximizeWindow()
+    {
+        var window = Application.Current.MainWindow;
+        window.WindowState = window.WindowState == WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
+    }
+
+    [RelayCommand]
+    private void CloseWindow()
+    {
+        Application.Current.Shutdown();
     }
 
 
