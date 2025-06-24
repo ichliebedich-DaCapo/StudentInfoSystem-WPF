@@ -5,7 +5,7 @@
              StartupUri="Views/MainWindow.xaml">
     <Application.Resources>
         <!-- 资源字典 -->
-
+        <ResourceDictionary Source="Resources/Styles/GlassStyles.xaml"/>
 
     </Application.Resources>
 </Application>
