@@ -2,59 +2,99 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:StudentInfoSystem.UI.Views"
+        xmlns:pages="clr-namespace:StudentInfoSystem.UI.Views.Pages"
         xmlns:viewmodels="clr-namespace:StudentInfoSystem.UI.ViewModels"
+        xmlns:controls="clr-namespace:StudentInfoSystem.UI.Views.Controls"
         Title="学生信息管理系统" 
-        Height="600" Width="900">
+        Height="720" Width="1200"
+        Background="Transparent"
+        WindowStyle="None" AllowsTransparency="True"
+        ResizeMode="CanResizeWithGrip">
 
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
-
-        <Style TargetType="Button">
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="Padding" Value="8 4"/>
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/Styles/GlassStyles.xaml"/>
+                <ResourceDictionary Source="/Resources/Styles/ColorPalette.xaml"/>
+                <ResourceDictionary Source="/Resources/Styles/Animations.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <DropShadowEffect x:Key="WindowDropShadow" 
+                          BlurRadius="15" 
+                          ShadowDepth="0" 
+                          Color="Black" 
+                          Opacity="0.3"/>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+        </ResourceDictionary>
     </Window.Resources>
 
-    <DockPanel>
-        <!-- 标题栏 -->
-        <Border DockPanel.Dock="Top" Background="#2E4053" Padding="10">
-            <Grid>
-                <TextBlock Text="学生信息管理系统" 
-                           FontSize="18" 
-                           Foreground="White"
-                           VerticalAlignment="Center"/>
+    <Border Background="{StaticResource PrimaryBrush}" 
+            CornerRadius="10"
+            Effect="{StaticResource WindowDropShadow}">
+        <Grid>
+            <!-- 标题栏 -->
+            <Border Height="40" Background="Transparent" 
+                    MouseLeftButtonDown="TitleBar_MouseDown">
+                <Grid>
+                    <TextBlock Text="学生信息管理系统" 
+                               FontSize="16" 
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               VerticalAlignment="Center"
+                               Margin="15,0"/>
 
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <ToggleButton Content="玻璃效果" 
-                                  IsChecked="{Binding ThemeService.IsGlassEffectEnabled, Mode=TwoWay}"
-                                  Command="{Binding ToggleGlassEffectCommand}"/>
-                </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource TitleBarButton}" 
+                                Content="🗕" Click="MinimizeWindow"/>
+                        <Button Style="{StaticResource TitleBarButton}" 
+                                Content="🗗" Click="MaximizeWindow"/>
+                        <Button Style="{StaticResource TitleBarCloseButton}" 
+                                Content="✕" Click="CloseWindow"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 内容区域 -->
+            <Grid Margin="0,40,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 玻璃菜单 -->
+                <controls:GlassCard Grid.Column="0" Margin="10" CornerRadius="10" BlurRadius="20">
+                    <StackPanel Margin="15">
+                        <Button Content="🏠 仪表盘" 
+                                Style="{StaticResource MenuButton}"
+                                Command="{Binding NavigateToCommand}" 
+                                CommandParameter="dashboard"/>
+                        <Button Content="👨‍🎓 学生管理" 
+                                Style="{StaticResource MenuButton}"
+                                Command="{Binding NavigateToCommand}" 
+                                CommandParameter="students"/>
+                        <Button Content="🔍 学生查询" 
+                                Style="{StaticResource MenuButton}"
+                                Command="{Binding NavigateToCommand}" 
+                                CommandParameter="query"/>
+                        <Button Content="📊 统计报告" 
+                                Style="{StaticResource MenuButton}"
+                                Command="{Binding NavigateToCommand}" 
+                                CommandParameter="report"/>
+                        <Button Content="⚙ 系统设置" 
+                                Style="{StaticResource MenuButton}"
+                                Command="{Binding NavigateToCommand}" 
+                                CommandParameter="settings"/>
+                    </StackPanel>
+                </controls:GlassCard>
+
+                <!-- 内容区域 -->
+                <ContentControl Grid.Column="1" Content="{Binding CurrentViewModel}" 
+                    Margin="10">
+                    <ContentControl.Resources>
+                        <DataTemplate DataType="{x:Type viewmodels:SettingsViewModel}">
+                            <pages:SettingsView/>
+                        </DataTemplate>
+                    </ContentControl.Resources>
+                </ContentControl>
             </Grid>
-        </Border>
-
-        <!-- 菜单 -->
-        <StackPanel DockPanel.Dock="Left" 
-                    Width="180" 
-                    Background="#34495E">
-            <Button Content="🏠 学生管理" 
-                    Command="{Binding NavigateToCommand}" 
-                    CommandParameter="students"/>
-            <Button Content="⚙ 系统设置" 
-                    Command="{Binding NavigateToCommand}" 
-                    CommandParameter="settings"/>
-        </StackPanel>
-
-        <!-- 内容区域 -->
-        <ContentControl Content="{Binding CurrentViewModel}">
-            <ContentControl.Resources>
-                <!-- 视图模板 -->
-                <!--<DataTemplate DataType="{x:Type viewmodels:StudentListViewModel}">
-                    <local:StudentListView/>
-                </DataTemplate>
-                <DataTemplate DataType="{x:Type viewmodels:SettingsViewModel}">
-                    <local:SettingsView/>
-                </DataTemplate>-->
-            </ContentControl.Resources>
-        </ContentControl>
-    </DockPanel>
+        </Grid>
+    </Border>
 </Window>

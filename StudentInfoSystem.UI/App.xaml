@@ -6,7 +6,12 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!-- 先加载颜色调色板 -->
+                <ResourceDictionary Source="/Resources/Styles/ColorPalette.xaml"/>
+                <!-- 再加载玻璃样式 -->
                 <ResourceDictionary Source="/Resources/Styles/GlassStyles.xaml"/>
+                <!-- 最后加载动画 -->
+                <ResourceDictionary Source="/Resources/Styles/Animations.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
         </ResourceDictionary>

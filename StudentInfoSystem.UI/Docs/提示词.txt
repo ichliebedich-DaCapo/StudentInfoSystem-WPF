@@ -72,7 +72,17 @@ Core层的Services提供底层接口的组合调用形成的实现，这些实�
 │   └── Bootstrapper.cs         # 依赖注入初始化
 
 我负责的是UI层，我想要实现非常高级的界面（玻璃态等效果），暂时不需要实现任何功能。
-那么这个界面如何开发？
+我现在已经编写了部分页面，但是在MainWindow.xaml里却总是报些该死的名称不存在错误，但我明明已经添加了这些类：
+命名空间“clr-namespace:StudentInfoSystem.UI.ViewModels”中不存在“SettingsViewModel”名称。
+类型引用无法找到名为“{clr-namespace:StudentInfoSystem.UI.ViewModels;assembly=StudentInfoSystem.UI}SettingsViewModel”的类型。
+无法解析资源“WindowDropShadow”。
+命名空间“clr-namespace:StudentInfoSystem.UI.Views.Pages”中不存在“SettingsView”名称。
+命名空间“clr-namespace:StudentInfoSystem.UI.Views.Controls”中不存在“GlassCard”名称。
+“MainWindow”未包含“TitleBar_MouseDown”的定义，并且找不到可接受第一个“MainWindow”类型参数的可访问扩展方法“TitleBar_MouseDown”(是否缺少 using 指令或程序集引用?)
+“MainWindow”未包含“MinimizeWindow”的定义，并且找不到可接受第一个“MainWindow”类型参数的可访问扩展方法“MinimizeWindow”(是否缺少 using 指令或程序集引用?)
+“MainWindow”未包含“MaximizeWindow”的定义，并且找不到可接受第一个“MainWindow”类型参数的可访问扩展方法“MaximizeWindow”(是否缺少 using 指令或程序集引用?)
+“MainWindow”未包含“CloseWindow”的定义，并且找不到可接受第一个“MainWindow”类型参数的可访问扩展方法“CloseWindow”(是否缺少 using 指令或程序集引用?)
+A null or zero length string does not represent a valid Type.
 我已经将扁平化之后的文件发给你了
 
 

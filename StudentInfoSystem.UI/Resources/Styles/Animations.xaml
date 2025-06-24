@@ -2,6 +2,12 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 					xmlns:controls="clr-namespace:StudentInfoSystem.UI.Views.Controls">
 
+    <DropShadowEffect x:Key="WindowDropShadow" 
+                      BlurRadius="15" 
+                      ShadowDepth="0" 
+                      Color="Black" 
+                      Opacity="0.3"/>
+    
     <!-- 页面切换动画 -->
     <Storyboard x:Key="PageEnterAnimation">
         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
