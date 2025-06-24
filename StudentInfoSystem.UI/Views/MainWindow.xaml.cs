@@ -21,18 +21,20 @@ namespace StudentInfoSystem.UI.Views
             InitializeComponent();
         }
 
-        // 添加事件处理方法
-        private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
+        // 窗口拖动方法
+        protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
-            if (e.ChangedButton == MouseButton.Left)
-                DragMove();
+            base.OnMouseLeftButtonDown(e);
+            DragMove();
         }
 
+        // 最小化
         private void MinimizeWindow(object sender, RoutedEventArgs e)
         {
             WindowState = WindowState.Minimized;
         }
 
+        // 最大化/还原
         private void MaximizeWindow(object sender, RoutedEventArgs e)
         {
             WindowState = WindowState == WindowState.Maximized
@@ -40,6 +42,7 @@ namespace StudentInfoSystem.UI.Views
                 : WindowState.Maximized;
         }
 
+        // 关闭
         private void CloseWindow(object sender, RoutedEventArgs e)
         {
             Close();

@@ -72,17 +72,50 @@ Core层的Services提供底层接口的组合调用形成的实现，这些实�
 │   └── Bootstrapper.cs         # 依赖注入初始化
 
 我负责的是UI层，我想要实现非常高级的界面（玻璃态等效果），暂时不需要实现任何功能。
-我现在已经编写了部分页面，但是在MainWindow.xaml里却总是报些该死的名称不存在错误，但我明明已经添加了这些类：
-命名空间“clr-namespace:StudentInfoSystem.UI.ViewModels”中不存在“SettingsViewModel”名称。
-类型引用无法找到名为“{clr-namespace:StudentInfoSystem.UI.ViewModels;assembly=StudentInfoSystem.UI}SettingsViewModel”的类型。
-无法解析资源“WindowDropShadow”。
-命名空间“clr-namespace:StudentInfoSystem.UI.Views.Pages”中不存在“SettingsView”名称。
-命名空间“clr-namespace:StudentInfoSystem.UI.Views.Controls”中不存在“GlassCard”名称。
-“MainWindow”未包含“TitleBar_MouseDown”的定义，并且找不到可接受第一个“MainWindow”类型参数的可访问扩展方法“TitleBar_MouseDown”(是否缺少 using 指令或程序集引用?)
-“MainWindow”未包含“MinimizeWindow”的定义，并且找不到可接受第一个“MainWindow”类型参数的可访问扩展方法“MinimizeWindow”(是否缺少 using 指令或程序集引用?)
-“MainWindow”未包含“MaximizeWindow”的定义，并且找不到可接受第一个“MainWindow”类型参数的可访问扩展方法“MaximizeWindow”(是否缺少 using 指令或程序集引用?)
-“MainWindow”未包含“CloseWindow”的定义，并且找不到可接受第一个“MainWindow”类型参数的可访问扩展方法“CloseWindow”(是否缺少 using 指令或程序集引用?)
-A null or zero length string does not represent a valid Type.
+那么这个界面如何开发？
 我已经将扁平化之后的文件发给你了
+
+
+
+
+
+基本要求：定义学生（student）类，其中至少包括姓名、性别、学号、学院、系、班级、宿舍、籍贯和联系电话。
+功能要求：
+1、设计菜单实现功能选择；
+2、输入功能：输入学生信息，并保存到文件中；
+3、能按照学生的不同信息排序整理，如按学号、学院、宿舍等；
+4、能根据学号修改学生信息；
+5、能根据学号删除学生信息；
+6、查询功能：
+	1）能够根据学号查询学生信息；
+	2）能够根据姓名、学号、学院、系、班级、宿舍等分项信息查询学生记录；
+	3）按照学院、系或者班级统计学生人数、统计各籍贯地学生的情况。
+7、所有的增加、修改、删除能同步到文件；也从文件读取数据到程序。
+我需要按照上面要求使用WPF(.NET8)开发一个学生信息管理系统，现在我们有四个人分工，使用分层架构设计，准备分成这四个模块：
+StudentInfoSystem.Core (WPF类库)
+StudentInfoSystem.Infrastructure (WPF类库)
+StudentInfoSystem.UI (WPF应用)
+StudentInfoSystem.Tests (xUnit测试项目)
+UI层仅仅依赖Core层，而Core层不依赖任何层，Infrastructure层依赖Core层的领域模型同时也要实现Core层中的Interface
+Core层的Services提供底层接口的组合调用形成的实现，这些实现是供UI层使用的，而Core层的Interfaces则是供Infrastructure层实现的。
+因此我这里这提供UI层的项目架构：
+├── StudentInfoSystem.UI (用户界面层)
+│   ├── Services/               # UI层服务
+│   ├── Resources/              # 资源文件
+│   │   ├── Styles/             # 样式和模板
+│   │   └── Converters/         # 值转换器
+│   ├── Effects/                      # 新增特效库
+│   ├── ViewModels/             # MVVM视图模型
+│   ├── Views/                  # XAML视图定义
+│   │   ├── Controls/           # 可复用自定义控件
+│   │   ├── Pages/              # 功能页面
+│   │   └── MainWindow.xaml     # 主窗口
+│   ├── User/
+│   │   ├── Scripts/
+│   ├── AppConfig.cs            # 应用配置（UI相关）
+│   ├── Bootstrapper.cs         # 依赖注入初始化
+│   └── App.xaml            # 应用定义
+我负责的是UI层，我想要实现非常高级的界面（玻璃态等效果），不需要实现任何实际功能，那么这个界面如何开发？
+我已经将扁平化之后的所有文件发给你了，不同层级目录用下划线代替，比如Views_MainWindow.xaml.cs表示Views/MainWindow.xaml.cs文件，同时我把所有.xaml文件的后缀名均改成了.txt方便你接收
 
 
