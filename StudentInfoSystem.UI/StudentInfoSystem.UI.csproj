@@ -10,10 +10,8 @@
 
   <ItemGroup>
     <Folder Include="Resources\Styles\" />
-    <Folder Include="Resources\Converters\" />
     <Folder Include="Docs\" />
     <Folder Include="User\Scripts\" />
-    <Folder Include="Views\Pages\" />
   </ItemGroup>
 
   <ItemGroup>

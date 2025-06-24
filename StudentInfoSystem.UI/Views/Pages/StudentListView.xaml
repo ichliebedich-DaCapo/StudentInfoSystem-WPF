@@ -1,0 +1,73 @@
+﻿<UserControl x:Class="StudentInfoSystem.UI.Views.Pages.StudentListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:StudentInfoSystem.UI.Views.Controls"
+             xmlns:converters="clr-namespace:StudentInfoSystem.UI.Resources.Converters">
+
+    <UserControl.Resources>
+        <converters:GenderToSymbolConverter x:Key="GenderSymbol"/>
+    </UserControl.Resources>
+
+    <ScrollViewer Padding="10">
+        <StackPanel>
+            <!-- 搜索栏 -->
+            <controls:GlassCard Margin="0,0,0,15" CornerRadius="10" BlurRadius="15">
+                <StackPanel Orientation="Horizontal" Margin="15">
+                    <TextBox Width="300" Padding="10" 
+                             Style="{StaticResource GlassInput}"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Content="🔍 搜索" 
+                            Style="{StaticResource AccentButton}"
+                            Command="{Binding SearchCommand}"/>
+                    <Button Content="➕ 添加学生" 
+                            Style="{StaticResource PrimaryButton}"
+                            Command="{Binding AddStudentCommand}"
+                            Margin="10,0,0,0"/>
+                </StackPanel>
+            </controls:GlassCard>
+
+            <!-- 学生列表 -->
+            <ItemsControl ItemsSource="{Binding Students}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <controls:GlassCard Margin="0,0,0,10" CornerRadius="8" BlurRadius="10">
+                            <Grid Margin="15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="{Binding Gender, Converter={StaticResource GenderSymbol}}"
+                                           FontSize="24" VerticalAlignment="Center"
+                                           Margin="0,0,15,0"/>
+
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Name}" FontSize="18" 
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Id}" 
+                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                    <Button Style="{StaticResource IconButton}" 
+                                            Content="✎" ToolTip="编辑"
+                                            Command="{Binding DataContext.EditStudentCommand, 
+                                                RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+
+                                    <Button Style="{StaticResource IconButton}" 
+                                            Content="🗑" ToolTip="删除"
+                                            Command="{Binding DataContext.DeleteStudentCommand, 
+                                                RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            Margin="5,0,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </controls:GlassCard>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

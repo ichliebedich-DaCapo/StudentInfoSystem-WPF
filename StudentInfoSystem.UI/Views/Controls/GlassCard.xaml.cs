@@ -83,5 +83,33 @@ namespace StudentInfoSystem.UI.Views.Controls
             get => (Color)GetValue(EdgeGlowProperty);
             set => SetValue(EdgeGlowProperty, value);
         }
+
+        // 添加新的依赖属性
+        public static readonly DependencyProperty ElevationProperty =
+            DependencyProperty.Register(
+                nameof(Elevation),
+                typeof(double),
+                typeof(GlassCard),
+                new PropertyMetadata(5.0));
+
+        public double Elevation
+        {
+            get => (double)GetValue(ElevationProperty);
+            set => SetValue(ElevationProperty, value);
+        }
+
+        // 添加玻璃效果强度属性
+        public static readonly DependencyProperty GlassIntensityProperty =
+            DependencyProperty.Register(
+                nameof(GlassIntensity),
+                typeof(double),
+                typeof(GlassCard),
+                new PropertyMetadata(0.8));
+
+        public double GlassIntensity
+        {
+            get => (double)GetValue(GlassIntensityProperty);
+            set => SetValue(GlassIntensityProperty, value);
+        }
     }
 }
