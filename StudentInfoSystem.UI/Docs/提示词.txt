@@ -64,11 +64,14 @@ Core层的Services提供底层接口的组合调用形成的实现，这些实�
 │   ├── Effects/                      # 新增特效库
 │   │   ├── AcrylicEffect.cs
 │   │   └── MicaEffect.cs
-│   │
+│   ├── User/
+│   │   ├── Scripts/
+│   │       ├── copy_xaml_cs_to_desktop.bat
+│   │       └── Mica.ps1
 │   ├── AppConfig.cs            # 应用配置（UI相关）
 │   └── Bootstrapper.cs         # 依赖注入初始化
 
 我负责的是UI层，我想要实现非常高级的界面（玻璃态等效果），暂时不需要实现任何功能。
-那么这个界面如何开发？需不需要安装一些漂亮的UI库？
+那么这个界面如何开发？需不需要安装一些漂亮的UI库？我已经将扁平化之后的文件发给你了
 
 
