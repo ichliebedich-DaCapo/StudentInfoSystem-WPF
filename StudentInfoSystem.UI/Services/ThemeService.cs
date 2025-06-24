@@ -89,8 +89,32 @@ public class ThemeService
     public void UpdateThemeResources()
     {
         var app = Application.Current;
-        app.Resources["PrimaryBrush"] = new SolidColorBrush(GetThemeColor());
-        app.Resources["SecondaryBrush"] = new SolidColorBrush(AdjustColor(GetThemeColor(), -20));
+        var isDarkTheme = CurrentTheme == ThemeMode.Dark;
+
+        // 更新主题颜色
+        app.Resources["PrimaryBrush"] = new SolidColorBrush(isDarkTheme ?
+            Color.FromRgb(30, 30, 30) :
+            Color.FromRgb(245, 245, 245));
+
+        app.Resources["SecondaryBrush"] = new SolidColorBrush(isDarkTheme ?
+            Color.FromRgb(45, 45, 48) :
+            Color.FromRgb(235, 235, 235));
+
+        app.Resources["GlassBackground"] = new SolidColorBrush(isDarkTheme ?
+            Color.FromArgb(180, 30, 30, 40) :
+            Color.FromArgb(180, 245, 245, 255));
+
+        app.Resources["GlassHover"] = new SolidColorBrush(isDarkTheme ?
+            Color.FromArgb(80, 255, 255, 255) :
+            Color.FromArgb(60, 0, 0, 0));
+
+        app.Resources["TextPrimaryBrush"] = new SolidColorBrush(isDarkTheme ?
+            Colors.White :
+            Color.FromRgb(30, 30, 30));
+
+        app.Resources["TextSecondaryBrush"] = new SolidColorBrush(isDarkTheme ?
+            Color.FromRgb(180, 180, 180) :
+            Color.FromRgb(100, 100, 100));
 
         UpdateAllGlassCards();
     }

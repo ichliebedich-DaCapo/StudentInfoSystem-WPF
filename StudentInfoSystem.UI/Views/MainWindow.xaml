@@ -17,14 +17,64 @@
                 <ResourceDictionary Source="/Resources/Styles/GlassStyles.xaml"/>
                 <ResourceDictionary Source="/Resources/Styles/Animations.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <!-- 添加玻璃背景样式 -->
+            <Style x:Key="GlassBackgroundStyle" TargetType="Border">
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <VisualBrush>
+                            <VisualBrush.Visual>
+                                <Grid>
+                                    <!-- 玻璃底纹 -->
+                                    <Rectangle Fill="{StaticResource PrimaryBrush}" 
+                                       Opacity="0.6"/>
+
+                                    <!-- 噪点纹理增强玻璃质感 -->
+                                    <Rectangle>
+                                        <Rectangle.Fill>
+                                            <DrawingBrush TileMode="Tile" Viewport="0,0,8,8" ViewportUnits="Absolute">
+                                                <DrawingBrush.Drawing>
+                                                    <DrawingGroup>
+                                                        <GeometryDrawing Brush="#20FFFFFF">
+                                                            <GeometryDrawing.Geometry>
+                                                                <RectangleGeometry Rect="0,0,2,2"/>
+                                                            </GeometryDrawing.Geometry>
+                                                        </GeometryDrawing>
+                                                        <GeometryDrawing Brush="#20FFFFFF">
+                                                            <GeometryDrawing.Geometry>
+                                                                <RectangleGeometry Rect="4,4,2,2"/>
+                                                            </GeometryDrawing.Geometry>
+                                                        </GeometryDrawing>
+                                                    </DrawingGroup>
+                                                </DrawingBrush.Drawing>
+                                            </DrawingBrush>
+                                        </Rectangle.Fill>
+                                        <Rectangle.OpacityMask>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="Black" Offset="0"/>
+                                                <GradientStop Color="Black" Offset="0.8"/>
+                                                <GradientStop Color="Transparent" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Rectangle.OpacityMask>
+                                        <Rectangle.Opacity>0.1</Rectangle.Opacity>
+                                    </Rectangle>
+                                </Grid>
+                            </VisualBrush.Visual>
+                        </VisualBrush>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Effect">
+                    <Setter.Value>
+                        <BlurEffect Radius="20"/>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </Window.Resources>
 
     <Grid Background="Transparent">
         <!-- 应用玻璃效果背景 -->
-        <Border Background="{StaticResource GlassBackground}" 
-                Effect="{StaticResource WindowDropShadow}"
-                CornerRadius="15" Margin="10"/>
+        <Border Style="{StaticResource GlassBackgroundStyle}" 
+            CornerRadius="15" Margin="10"/>
 
         <Grid>
             <Grid.RowDefinitions>
