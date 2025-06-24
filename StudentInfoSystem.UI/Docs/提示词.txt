@@ -18,40 +18,7 @@ StudentInfoSystem.UI (WPF应用)
 StudentInfoSystem.Tests (xUnit测试项目)
 UI层仅仅依赖Core层，而Core层不依赖任何层，Infrastructure层依赖Core层的领域模型同时也要实现Core层中的Interface
 Core层的Services提供底层接口的组合调用形成的实现，这些实现是供UI层使用的，而Core层的Interfaces则是供Infrastructure层实现的。
-因此我这里这提供Core层和UI层的项目架构：
-StudentInfoSystem/
-├── StudentInfoSystem.Core (核心领域层)
-│   ├── Models/                 # 领域模型定义
-│   │   ├── Student.cs          # 学生核心模型，包含业务规则和验证逻辑
-│   │   ├── Department.cs       # 系模型
-│   │   ├── College.cs          # 学院模型
-│   │   └── Enums/              # 枚举定义
-│   │       └── Gender.cs       # 性别枚举 (Male, Female, 未定义)
-│   │
-│   ├── Services/               # 核心业务服务接口，供UI层使用
-│   │   ├── IStudentService.cs  # 实现学生服务的抽象接口
-│   │   ├── StudentService.cs # 实现学生服务接口
-│   │   ├── QueryService.cs    # 实现查询服务接口
-│   │   ├── ReportService.cs   # 实现统计报告服务接口
-│   │   └── SettingsService.cs # 实现系统设置服务接口
-│   │
-│   ├── Interfaces/             # 基础架构抽象接口，供Infrastructure实现
-│   │   ├── IStudentRepository.cs # 学生数据存储抽象
-│   │   ├── IDataService.cs     # 文件操作抽象
-│   │   └── ISerializer.cs      # 序列化抽象
-│   │
-│   ├── Commands/               # 写操作命令对象(CQRS模式)
-│   │   ├── StudentCreationCommand.cs # 创建学生命令
-│   │   └── StudentUpdateCommand.cs   # 更新学生命令
-│   │
-│   ├── Queries/                # 读操作查询对象(CQRS模式)
-│   │   ├── StudentQuery.cs     # 学生查询参数
-│   │   └── SortingOptions.cs   # 排序选项
-│   │
-│   └── Utils/                  # 工具类和辅助功能
-│       ├── SettingsManager.cs   # 设置管理（实现ISettingsService）
-│       └── OperationResult.cs   # 操作结果包装类
-│
+因此我这里这提供UI层的项目架构：
 ├── StudentInfoSystem.UI (用户界面层)
 │   ├── ViewModels/             # MVVM视图模型
 │   │   ├── MainViewModel.cs    # 主视图模型
@@ -101,7 +68,7 @@ StudentInfoSystem/
 │   ├── AppConfig.cs            # 应用配置（UI相关）
 │   └── Bootstrapper.cs         # 依赖注入初始化
 
-我负责的是UI层，我想要实现非常高级的界面（玻璃态等效果），同时设置里有是否开启GPU渲染、是否启用玻璃态等配置功能。
+我负责的是UI层，我想要实现非常高级的界面（玻璃态等效果），暂时不需要实现任何功能。
 那么这个界面如何开发？需不需要安装一些漂亮的UI库？
 
 
