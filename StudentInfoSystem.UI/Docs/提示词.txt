@@ -128,6 +128,36 @@ Core层的Services提供底层接口的组合调用形成的实现，这些实�
 UI层
 Core层：增删改+持久化（JY）、查询（ZX）、排序（SL）
 
+StudentInfoSystem.Core/
+├── Models/
+│   ├── Student.cs
+│   ├── SearchCriteria.cs
+│   └── Enums/
+│       ├── SearchField.cs
+│       └── SortOption.cs
+│
+├── Interfaces/
+│   ├── IStudentService.cs
+│   ├── IQueryService.cs
+│   ├── IStatisticsService.cs
+│   ├── IRepository.cs
+│   └── IMockable.cs
+│
+├── MockImplementations/      # 你实现的Mock服务
+│   ├── MockStudentService.cs
+│   ├── MockQueryService.cs
+│   ├── MockStatisticsService.cs
+│   └── MockRepository.cs
+│
+├── Implementations/          # 队友将实现的真实服务
+│   ├── StudentService.cs     (队友A)
+│   ├── QueryService.cs       (队友B)
+│   ├── StatisticsService.cs  (队友C)
+│   └── FileRepository.cs     (队友C)
+│
+└── Exceptions/
+    └── StudentNotFoundException.cs
+
 ---------------------------------------- 框架 ---------------------------------------
 
 
