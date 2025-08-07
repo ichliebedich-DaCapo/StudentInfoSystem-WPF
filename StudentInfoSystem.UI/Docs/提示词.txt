@@ -127,6 +127,18 @@ Core层的Services提供底层接口的组合调用形成的实现，这些实�
 【第三方库】UI采用Material Design In XAML Toolkit库
 UI层
 Core层：增删改+持久化（JY）、查询（ZX）、排序（SL）
+ZX​​：
+实现 StudentService.cs(IStudentService接口)
+实现排序功能
+编写单元测试
+SL​​：
+实现 QueryService.cs(IQueryService接口)
+实现复杂查询逻辑
+编写单元测试
+​​JY​​：
+实现 FileRepository.cs(IRepository接口)
+实现JSON文件读写
+实现 StatisticsService.cs
 
 StudentInfoSystem.Core/
 ├── Models/
@@ -173,28 +185,56 @@ StudentInfoSystem.Core/
 	2）能够根据姓名、学号、学院、系、班级、宿舍等分项信息查询学生记录；
 	3）按照学院、系或者班级统计学生人数、统计各籍贯地学生的情况。
 7、所有的增加、修改、删除能同步到文件；也从文件读取数据到程序。
-我需要按照上面要求使用WPF(.NET8)开发一个学生信息管理系统，现在我们有四个人分工，使用分层架构设计，准备分成这四个模块：
+我需要按照上面要求使用C#(.NET8)开发一个学生信息管理系统，现在我们有四个人分工，使用分层架构设计，准备分成这四个模块：
 StudentInfoSystem.Core (WPF类库)
-StudentInfoSystem.Tests (xUnit测试项目)
+StudentInfoSystem.Tests (xUnit测试项目，给Core层提供测试以开发类库)
 StudentInfoSystem.UI (WPF应用)
-
-UI层仅仅依赖Core层，而Core层不依赖任何层，Infrastructure层依赖Core层的领域模型同时也要实现Core层中的Interface
-Core层的Services提供底层接口的组合调用形成的实现，这些实现是供UI层使用的，而Core层的Interfaces则是供Infrastructure层实现的。
-因此我这里这提供UI层的项目架构：
-├── StudentInfoSystem.UI (用户界面层)
-│   ├── Services/               # UI层服务
-│   ├── Resources/              # 资源文件
-│   │   ├── Styles/             # 样式和模板
-│   │   └── Converters/         # 值转换器
-│   ├── Effects/                      # 新增特效库
-│   ├── ViewModels/             # MVVM视图模型
-│   ├── Views/                  # XAML视图定义
-│   │   ├── Controls/           # 可复用自定义控件
-│   │   ├── Pages/              # 功能页面
-│   │   └── MainWindow.xaml     # 主窗口
-│   ├── User/
-│   │   ├── Scripts/
-│   ├── AppConfig.cs            # 应用配置（UI相关）
-│   ├── Bootstrapper.cs         # 依赖注入初始化
-│   └── App.xaml            # 应用定义
-UI采用Material Design In XAML Toolkit库
+根据各自能力分配，我负责UI层，其他队友负责Core层的不同部分，为保证UI开发不被阻塞，我需要实现Models、Interfaces和MockImplementations。
+StudentInfoSystem.Core/
+├── Models/
+│   ├── Student.cs
+│   ├── SearchCriteria.cs
+│   └── Enums/
+│       ├── SearchField.cs
+│       └── SortOption.cs
+│
+├── Interfaces/
+│   ├── IStudentService.cs
+│   ├── IQueryService.cs
+│   ├── IStatisticsService.cs
+│   ├── IRepository.cs
+│   └── IMockable.cs
+│
+├── MockImplementations/      # 你实现的Mock服务
+│   ├── MockStudentService.cs
+│   ├── MockQueryService.cs
+│   ├── MockStatisticsService.cs
+│   └── MockRepository.cs
+│
+├── Implementations/          # 队友将实现的真实服务
+│   ├── StudentService.cs     (队友A)
+│   ├── QueryService.cs       (队友B)
+│   ├── StatisticsService.cs  (队友C)
+│   └── FileRepository.cs     (队友C)
+│
+└── Exceptions/
+    └── StudentNotFoundException.cs
+UI部分我打算使用Material Design In XAML Toolkit库构建一个优美玻璃态多层次感的现代化界面
+StudentInfoSystem.UI/ (用户界面层)
+├── Services/               # UI层服务
+├── Resources/              # 资源文件
+│   ├── Styles/             # 样式和模板
+│   └── Converters/         # 值转换器
+├── Effects/                # 新增特效库
+├── ViewModels/             # MVVM视图模型
+│   ├── MainViewModel.cs
+│   └── SettingsViewModel.cs
+├── Views/                  # XAML视图定义
+│   ├── Controls/           # 可复用自定义控件
+│   ├── Pages/              # 功能页面
+│   └── MainWindow.xaml     # 主窗口
+├── User/
+│   ├── Scripts/
+├── AppConfig.cs            # 应用配置（UI相关）
+├── Bootstrapper.cs         # 依赖注入初始化
+└── App.xaml            # 应用定义
