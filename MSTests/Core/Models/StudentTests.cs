@@ -22,6 +22,7 @@ public sealed class StudentTests
         {
             Id = " 20230001 ",
             Name = " 张三 ",
+            Gender = Gender.Male,
             College = "  计算机学院  "
         };
 
@@ -41,8 +42,8 @@ public sealed class StudentTests
     {
         // Arrange
         var student = new Student { Id = input };
-        var context = new ValidationContext(student);
-        var results = new List<ValidationResult>();
+
+        ModelValidator.Validate(student, out var results);
 
         // Act
         var actual = Validator.TryValidateProperty(input,

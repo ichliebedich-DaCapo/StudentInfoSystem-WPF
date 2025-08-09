@@ -41,10 +41,10 @@ public class Student : ObservableObject
     public string Id
     {
         get => _id;
-        set => SetProperty(ref _id, value?.Trim());
+        set => SetProperty(ref _id, value.Trim());
     }
 
-    private string _name = string.Empty;
+    private string  _name = string.Empty;
 
     /// <summary>
     /// 学生姓名（2-4个中文字符）
@@ -54,7 +54,7 @@ public class Student : ObservableObject
     public string Name
     {
         get => _name;
-        set => SetProperty(ref _name, value?.Trim());
+        set => SetProperty(ref _name, value.Trim());
     }
 
     private Gender  _gender;
@@ -79,7 +79,7 @@ public class Student : ObservableObject
     public string College
     {
         get => _college;
-        set => SetProperty(ref _college, value);
+        set => SetProperty(ref _college, value.Trim());
     }
 
     private string _department = string.Empty;
