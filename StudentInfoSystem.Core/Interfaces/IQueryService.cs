@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 
 namespace StudentInfoSystem.Core.Interfaces;
 
-public interface IDataService
+public interface IQueryService
 {
-    void SaveData<T>(T data, string filePath);
-    T LoadData<T>(string filePath);
+    IEnumerable<Student> SearchStudents(SearchCriteria criteria);
+    IEnumerable<Student> SortStudents(SortOption sortOption);
 }

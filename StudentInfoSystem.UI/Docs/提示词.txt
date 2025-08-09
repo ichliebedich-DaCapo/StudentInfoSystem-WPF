@@ -208,7 +208,7 @@ StudentInfoSystem.UI/ (用户界面层)
 ├── AppConfig.cs            # 应用配置（UI相关）
 ├── Bootstrapper.cs         # 依赖注入初始化
 └── App.xaml            # 应用定义
-为保证UI开发不被阻塞，我需要先实现Models、Interfaces和MockImplementations，以搭建一个基础的框架
+为保证UI开发不被阻塞，我需要先实现Models、Interfaces和MockImplementations，以搭建一个基础的框架，注释要清晰且必要
 StudentInfoSystem.Core/
 ├── Models/
 │   ├── Student.cs
@@ -222,7 +222,7 @@ StudentInfoSystem.Core/
 │   ├── IStudentService.cs
 │   ├── IQueryService.cs
 │   ├── IStatisticsService.cs
-│   ├── IRepository.cs
+│   ├── IRepository.cs # 仓储接口，用于数据持久化
 │   └── IMockable.cs
 │
 ├── MockImplementations/      # 你实现的Mock服务
