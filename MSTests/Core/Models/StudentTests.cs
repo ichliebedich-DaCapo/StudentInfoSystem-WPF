@@ -4,13 +4,14 @@ using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 
 // 自定义命名空间
+using StudentInfoSystem.Tests;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
 
 namespace StudentInfoSystem.Core.Tests;
 
 [TestClass]
-public sealed class StudentTests
+public sealed class StudentTests: ValidatableBase
 {
     // 测试 1：属性自动 Trim 功能
     [TestMethod]
@@ -81,7 +82,7 @@ public sealed class StudentTests
         var student = new Student(); // 未设置性别
 
         // Act
-        var isValid = student.Validate(out var results);
+        var isValid = Validate(out var results);
         var errors = results.ToList(); // 转换为 List 以便使用 LINQ
 
         // Assert
@@ -104,7 +105,7 @@ public sealed class StudentTests
         };
 
         // Act
-        var isValid = student.Validate(out var results);
+        var isValid = Validate(out var results);
 
         // Assert
         Assert.IsTrue(isValid);
@@ -124,7 +125,7 @@ public sealed class StudentTests
         };
 
         // Act
-        var isValid = invalidStudent.Validate(out var results);
+        var isValid = Validate(out var results);
         var errors = results.ToList(); // 转换为 List
 
         // Assert

@@ -137,22 +137,7 @@ public class Student : ObservableObject
         set => SetProperty(ref _phone, value);
     }
 
-    /// <summary>
-    /// 验证学生对象的数据是否完整有效
-    /// </summary>
-    /// <param name="results">输出验证结果列表</param>
-    /// <returns>是否验证通过</returns>
-    public bool Validate(out ICollection<ValidationResult> results)
-    {
-        // 创建验证上下文（包含要验证的对象）
-        var context = new ValidationContext(this);
 
-        // 初始化结果集合（调用方不需要提前创建）
-        results = [];
-
-        // 执行验证：检查对象所有数据注解
-        return Validator.TryValidateObject(this, context, results, true);
-    }
 }
 
 
