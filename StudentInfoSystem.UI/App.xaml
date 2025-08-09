@@ -9,8 +9,9 @@
             <ResourceDictionary.MergedDictionaries>
                 <!-- 先加载颜色调色板 -->
                 <ResourceDictionary Source="/Resources/Styles/ColorPalette.xaml"/>
-                <!-- 再加载玻璃样式 -->
+                <!-- 再加载样式 -->
                 <ResourceDictionary Source="/Resources/Styles/GlassStyles.xaml"/>
+                <ResourceDictionary Source="/Resources/Styles/ButtonStyles.xaml"/>
                 <!-- 最后加载动画 -->
                 <ResourceDictionary Source="/Resources/Styles/Animations.xaml"/>
                 

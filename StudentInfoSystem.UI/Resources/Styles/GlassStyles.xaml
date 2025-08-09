@@ -1,26 +1,19 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<!-- Resource/Styles/GlassStyles.xaml -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- 玻璃态模糊效果 -->
-    <BlurEffect x:Key="GlassBlurEffect" Radius="20" KernelType="Gaussian"/>
-
-    <!-- 玻璃态背景画刷 -->
-    <LinearGradientBrush x:Key="GlassBackground" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#4DFFFFFF" Offset="0"/>
-        <GradientStop Color="#28FFFFFF" Offset="1"/>
-    </LinearGradientBrush>
-
-    <!-- 玻璃态边框样式 -->
-    <Style x:Key="GlassBorder" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource GlassBackground}"/>
-        <Setter Property="BorderBrush" Value="#B3FFFFFF"/>
+    <!-- 玻璃态效果样式 -->
+    <Style TargetType="Border" x:Key="GlassBorder">
+        <Setter Property="Background">
+            <Setter.Value>
+                <SolidColorBrush Color="#60FFFFFF" Opacity="0.7"/>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="BorderBrush" Value="#40FFFFFF"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="10"/>
         <Setter Property="Effect">
             <Setter.Value>
-                <DropShadowEffect BlurRadius="20" 
-                                  Opacity="0.3" 
-                                  ShadowDepth="0" 
-                                  Color="Black"/>
+                <DropShadowEffect BlurRadius="20" Opacity="0.3" ShadowDepth="0" Color="Black"/>
             </Setter.Value>
         </Setter>
     </Style>
