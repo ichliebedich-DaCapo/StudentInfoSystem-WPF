@@ -29,24 +29,24 @@ namespace StudentInfoSystem.UI.Views
             DragMove();
         }
 
-        //// 最小化
-        //private void MinimizeWindow(object sender, RoutedEventArgs e)
-        //{
-        //    WindowState = WindowState.Minimized;
-        //}
+        // 最小化
+        private void MinimizeWindow(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
+        }
 
-        //// 最大化/还原
-        //private void MaximizeWindow(object sender, RoutedEventArgs e)
-        //{
-        //    WindowState = WindowState == WindowState.Maximized
-        //        ? WindowState.Normal
-        //        : WindowState.Maximized;
-        //}
+        // 最大化/还原
+        private void MaximizeWindow(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState == WindowState.Maximized
+                ? WindowState.Normal
+                : WindowState.Maximized;
+        }
 
-        //// 关闭
-        //private void CloseWindow(object sender, RoutedEventArgs e)
-        //{
-        //    Close();
-        //}
+        // 关闭
+        private void CloseWindow(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
     }
 }
