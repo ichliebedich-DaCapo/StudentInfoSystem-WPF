@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
+using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
 using System.Windows;
@@ -9,34 +10,20 @@ namespace StudentInfoSystem.UI.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
-    private readonly IServiceProvider _serviceProvider;
-    private readonly ThemeService _themeService;
+    private readonly IStudentService _studentService;
+    private readonly IQueryService _queryService;
 
     [ObservableProperty]
     private object? _currentViewModel;
 
-    public MainViewModel(IServiceProvider serviceProvider, ThemeService themeService)
+    public MainViewModel(IStudentService studentService, IQueryService queryService)
     {
-        _serviceProvider = serviceProvider;
-        _themeService = themeService;
-
-        // 默认页面
-        NavigateTo("students");
+        // 这些服务实例由DI容器自动提供
+        _studentService = studentService;
+        _queryService = queryService;
     }
 
-    [RelayCommand]
-    private void NavigateTo(string destination)
-    {
-        switch (destination)
-        {
-            case "students":
-                CurrentViewModel = _serviceProvider.GetRequiredService<StudentListViewModel>();
-                break;
-            case "settings":
-                CurrentViewModel = _serviceProvider.GetRequiredService<SettingsViewModel>();
-                break;
-        }
-    }
+
 
     // 添加窗口控制命令
     [RelayCommand]
