@@ -7,16 +7,14 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- 先加载颜色调色板 -->
-                <ResourceDictionary Source="/Resources/Styles/ColorPalette.xaml"/>
                 <!-- 再加载样式 -->
                 <ResourceDictionary Source="/Resources/Styles/GlassStyles.xaml"/>
                 <ResourceDictionary Source="/Resources/Styles/ButtonStyles.xaml"/>
-                <!-- 最后加载动画 -->
-                <ResourceDictionary Source="/Resources/Styles/Animations.xaml"/>
-                
+
                 <!--加载控件-->
-                <ResourceDictionary Source="/Views/Controls/GlassCard.xaml"/>
+                <!--<ResourceDictionary Source="/Views/Controls/TopNavigationBar.xaml"/>-->
+                <!--<ResourceDictionary Source="/Views/Controls/FunctionMenu.xaml"/>
+                <ResourceDictionary Source="/Views/Controls/ContentArea.xaml"/>-->
 
                 <!-- Material Design 资源 -->
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Light.xaml" />

@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <Platforms>AnyCPU;x64</Platforms>
   </PropertyGroup>
 
   <ItemGroup>
@@ -39,6 +40,12 @@
 
   <ItemGroup>
     <Resource Include="Resources\Images\background.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Update="Views\Controls\TopNavigationBar.xaml">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Page>
   </ItemGroup>
 
 </Project>

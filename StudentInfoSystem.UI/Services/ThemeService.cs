@@ -50,41 +50,9 @@ public class ThemeService
 
     private void UpdateGlassCards(DependencyObject parent)
     {
-        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is GlassCard glassCard)
-            {
-                UpdateGlassCardProperties(glassCard);
-            }
-            else
-            {
-                UpdateGlassCards(child);
-            }
-        }
+
     }
 
-    private void UpdateGlassCardProperties(GlassCard glassCard)
-    {
-        switch (CurrentMaterial)
-        {
-            case MaterialType.Mica:
-                glassCard.BlurRadius = 20;
-                glassCard.GlassOpacity = 0.7;
-                glassCard.Elevation = 8;
-                break;
-            case MaterialType.Acrylic:
-                glassCard.BlurRadius = 25;
-                glassCard.GlassOpacity = 0.8;
-                glassCard.Elevation = 5;
-                break;
-            case MaterialType.MicaAlt:
-                glassCard.BlurRadius = 15;
-                glassCard.GlassOpacity = 0.9;
-                glassCard.Elevation = 10;
-                break;
-        }
-    }
 
     public void UpdateThemeResources()
     {
