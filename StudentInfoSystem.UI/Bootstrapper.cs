@@ -1,52 +1,62 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using StudentInfoSystem.Core.Interfaces;
-using StudentInfoSystem.Core.Models;
-using StudentInfoSystem.Core.Utils;
+using StudentInfoSystem.Core.MockImplementations;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
+using StudentInfoSystem.UI.Views;
 using System.Windows.Navigation;
-//using StudentInfoSystem.UI.Services;
-//using StudentInfoSystem.UI.ViewModels;
 
 namespace StudentInfoSystem.UI
 {
     public class Bootstrapper
     {
-        public IServiceProvider ConfigureServices()
+        public static IHost AppHost { get; private set; }
+
+        public Bootstrapper()
         {
-            var services = new ServiceCollection();
+            AppHost = Host.CreateDefaultBuilder()
+                .ConfigureServices((context, services) =>
+                {
+                    // 注册Mock服务
+                    services.AddSingleton<MockStudentService>();
+                    services.AddSingleton<IMockable>(provider => provider.GetRequiredService<MockStudentService>());
+                    services.AddSingleton<IStudentService>(provider => provider.GetRequiredService<MockStudentService>());
 
-            // 注册Core层服务
-            //services.AddSingleton<IStudentService, StudentServiceStub>();
+                    services.AddSingleton<MockQueryService>();
+                    services.AddSingleton<IQueryService, MockQueryService>();
 
-            // 注册UI服务
-            services.AddSingleton<ThemeService>();
-            services.AddSingleton<NavigationService>();
-            services.AddSingleton<DialogService>();
+                    services.AddSingleton<MockStatisticsService>();
+                    services.AddSingleton<IStatisticsService, MockStatisticsService>();
 
-            // 注册视图模型
-            services.AddSingleton<MainViewModel>();
-            services.AddSingleton<StudentListViewModel>();
-            services.AddSingleton<SettingsViewModel>();
+                    services.AddSingleton<MockRepository>();
+                    services.AddSingleton<IRepository, MockRepository>();
 
-            return services.BuildServiceProvider();
+                    // 注册视图模型
+                    services.AddSingleton<MainViewModel>();
+                    services.AddSingleton<StudentListViewModel>();
+                    services.AddSingleton<SettingsViewModel>();
+                    // 添加其他需要的ViewModel
+                })
+                .Build();
+        }
+
+
+        public void Start()
+        {
+            // 初始化模拟数据
+            var mockService = AppHost.Services.GetRequiredService<IMockable>();
+            mockService.InitializeMockData();
+
+            // 启动主窗口
+            var mainWindow = new MainWindow();
+            mainWindow.DataContext = AppHost.Services.GetRequiredService<MainViewModel>();
+            mainWindow.Show();
+        }
+
+        public void Stop()
+        {
+            AppHost.StopAsync();
         }
     }
-
-    //// 存根服务（正式开发中替换为真实实现）
-    //public class StudentServiceStub : IStudentService
-    //{
-    //    public OperationResult AddStudent(Student student)
-    //        => OperationResult.Success("添加成功");
-
-    //    public OperationResult UpdateStudent(Student student)
-    //        => OperationResult.Success("更新成功");
-
-    //    public OperationResult DeleteStudent(string studentId)
-    //        => OperationResult.Success("删除成功");
-    //}
-
-    // 其他服务存根
-    public class NavigationService { }
-    public class DialogService { }
 }

@@ -12,16 +12,23 @@ namespace StudentInfoSystem.UI
     /// </summary>
     public partial class App : Application
     {
-        private IServiceProvider _serviceProvider;
+        private Bootstrapper? _bootstrapper;
 
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 
             // 配置依赖注入
-            var bootstrapper = new Bootstrapper();
-            _serviceProvider = bootstrapper.ConfigureServices();
+            // 初始化DI容器
+            _bootstrapper = new Bootstrapper();
+            _bootstrapper.Start();
 
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            _bootstrapper?.Stop();
+            base.OnExit(e);
         }
     }
 
