@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Resources\Images\background.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Resources\Styles\" />
     <Folder Include="Docs\" />
     <Folder Include="User\Scripts\" />
@@ -31,6 +35,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\StudentInfoSystem.Core\StudentInfoSystem.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\Images\background.jpg" />
   </ItemGroup>
 
 </Project>
