@@ -15,6 +15,7 @@ namespace StudentInfoSystem.Core.Models;
 /// 表示系统中的学生实体
 /// <para>
 /// 此类封装了学生的基本信息，包括个人资料、学籍信息和联系方式
+/// ID、Name、Gender、College、Department、Class、Dormitory、Hometown、Phone
 /// </para>
 /// <example>
 /// 创建新学生：

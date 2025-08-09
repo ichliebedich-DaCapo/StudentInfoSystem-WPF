@@ -189,7 +189,26 @@ StudentInfoSystem.Core/
 StudentInfoSystem.Core (WPF类库)
 StudentInfoSystem.Tests (xUnit测试项目，给Core层提供测试以开发类库)
 StudentInfoSystem.UI (WPF应用)
-根据各自能力分配，我负责UI层，其他队友负责Core层的不同部分，为保证UI开发不被阻塞，我需要实现Models、Interfaces和MockImplementations。
+根据各自能力分配，我负责UI层，其他队友负责Core层的不同部分。UI部分我打算使用Material Design In XAML Toolkit库构建一个优美玻璃态多层次感的现代化界面
+StudentInfoSystem.UI/ (用户界面层)
+├── Services/               # UI层服务
+├── Resources/              # 资源文件
+│   ├── Styles/             # 样式和模板
+│   └── Converters/         # 值转换器
+├── Effects/                # 新增特效库
+├── ViewModels/             # MVVM视图模型
+│   ├── MainViewModel.cs
+│   └── SettingsViewModel.cs
+├── Views/                  # XAML视图定义
+│   ├── Controls/           # 可复用自定义控件
+│   ├── Pages/              # 功能页面
+│   └── MainWindow.xaml     # 主窗口
+├── User/
+│   ├── Scripts/
+├── AppConfig.cs            # 应用配置（UI相关）
+├── Bootstrapper.cs         # 依赖注入初始化
+└── App.xaml            # 应用定义
+为保证UI开发不被阻塞，我需要先实现Models、Interfaces和MockImplementations，以搭建一个基础的框架
 StudentInfoSystem.Core/
 ├── Models/
 │   ├── Student.cs
@@ -219,22 +238,4 @@ StudentInfoSystem.Core/
 │
 └── Exceptions/
     └── StudentNotFoundException.cs
-UI部分我打算使用Material Design In XAML Toolkit库构建一个优美玻璃态多层次感的现代化界面
-StudentInfoSystem.UI/ (用户界面层)
-├── Services/               # UI层服务
-├── Resources/              # 资源文件
-│   ├── Styles/             # 样式和模板
-│   └── Converters/         # 值转换器
-├── Effects/                # 新增特效库
-├── ViewModels/             # MVVM视图模型
-│   ├── MainViewModel.cs
-│   └── SettingsViewModel.cs
-├── Views/                  # XAML视图定义
-│   ├── Controls/           # 可复用自定义控件
-│   ├── Pages/              # 功能页面
-│   └── MainWindow.xaml     # 主窗口
-├── User/
-│   ├── Scripts/
-├── AppConfig.cs            # 应用配置（UI相关）
-├── Bootstrapper.cs         # 依赖注入初始化
-└── App.xaml            # 应用定义
+
