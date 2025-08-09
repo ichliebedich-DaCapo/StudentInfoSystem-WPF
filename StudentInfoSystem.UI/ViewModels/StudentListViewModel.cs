@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
-using StudentInfoSystem.Core.Services;
+//using StudentInfoSystem.Core.Services;
 using StudentInfoSystem.Core.Utils;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -55,11 +55,11 @@ namespace StudentInfoSystem.UI.ViewModels
         {
             if (SelectedStudent != null)
             {
-                var result = _studentService.DeleteStudent(SelectedStudent.Id);
-                if (result.IsSuccess)
-                {
-                    Students.Remove(SelectedStudent);
-                }
+                //var result = _studentService.DeleteStudent(SelectedStudent.Id);
+                //if (result.IsSuccess)
+                //{
+                //    Students.Remove(SelectedStudent);
+                //}
             }
         }
 

@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
-using StudentInfoSystem.Core.Services;
 using StudentInfoSystem.Core.Utils;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
@@ -18,7 +17,7 @@ namespace StudentInfoSystem.UI
             var services = new ServiceCollection();
 
             // 注册Core层服务
-            services.AddSingleton<IStudentService, StudentServiceStub>();
+            //services.AddSingleton<IStudentService, StudentServiceStub>();
 
             // 注册UI服务
             services.AddSingleton<ThemeService>();
@@ -34,18 +33,18 @@ namespace StudentInfoSystem.UI
         }
     }
 
-    // 存根服务（正式开发中替换为真实实现）
-    public class StudentServiceStub : IStudentService
-    {
-        public OperationResult AddStudent(Student student)
-            => OperationResult.Success("添加成功");
+    //// 存根服务（正式开发中替换为真实实现）
+    //public class StudentServiceStub : IStudentService
+    //{
+    //    public OperationResult AddStudent(Student student)
+    //        => OperationResult.Success("添加成功");
 
-        public OperationResult UpdateStudent(Student student)
-            => OperationResult.Success("更新成功");
+    //    public OperationResult UpdateStudent(Student student)
+    //        => OperationResult.Success("更新成功");
 
-        public OperationResult DeleteStudent(string studentId)
-            => OperationResult.Success("删除成功");
-    }
+    //    public OperationResult DeleteStudent(string studentId)
+    //        => OperationResult.Success("删除成功");
+    //}
 
     // 其他服务存根
     public class NavigationService { }

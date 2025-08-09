@@ -1,4 +1,6 @@
 
+using StudentInfoSystem.Core.Models.Enums;
+
 namespace StudentInfoSystem.Core.Models;
 
 
