@@ -57,13 +57,13 @@ public class Student : ObservableObject
         set => SetProperty(ref _name, value?.Trim());
     }
 
-    private Gender _gender;
+    private Gender ? _gender;
 
     /// <summary>
     /// 学生性别
     /// </summary>
     [Required(ErrorMessage = "必须选择性别")]
-    public Gender Gender
+    public Gender? Gender
     {
         get => _gender;
         set => SetProperty(ref _gender, value);

@@ -11,7 +11,7 @@ using StudentInfoSystem.Core.Models.Enums;
 namespace StudentInfoSystem.Core.Tests;
 
 [TestClass]
-public sealed class StudentTests: ValidatableBase
+public sealed class StudentTests
 {
     // 测试 1：属性自动 Trim 功能
     [TestMethod]
@@ -79,11 +79,18 @@ public sealed class StudentTests: ValidatableBase
     public void Gender_IsRequired_ShouldFailWhenUnset()
     {
         // Arrange
-        var student = new Student(); // 未设置性别
+        var student = new Student()
+        {
+            // 设置其他必填字段，只留性别未设置
+            Id = "20230001",
+            Name = "测试姓名"
+        }; // 未设置性别
 
         // Act
-        var isValid = Validate(out var results);
+        var isValid = ModelValidator.Validate(student, out var results);
         var errors = results.ToList(); // 转换为 List 以便使用 LINQ
+
+        Console.WriteLine($"性别：{student.Gender}");
 
         // Assert
         Assert.IsFalse(isValid);
@@ -105,7 +112,8 @@ public sealed class StudentTests: ValidatableBase
         };
 
         // Act
-        var isValid = Validate(out var results);
+        var isValid = ModelValidator.Validate(student, out var results);
+        var errors = results.ToList(); // 转换为 List 以便使用 LINQ
 
         // Assert
         Assert.IsTrue(isValid);
@@ -125,8 +133,8 @@ public sealed class StudentTests: ValidatableBase
         };
 
         // Act
-        var isValid = Validate(out var results);
-        var errors = results.ToList(); // 转换为 List
+        var isValid = ModelValidator.Validate(invalidStudent, out var results);
+        var errors = results.ToList(); // 转换为 List 以便使用 LINQ
 
         // Assert
         Assert.IsFalse(isValid);
