@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using FluentAssertions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+// 使用自定义的命名空间
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
 

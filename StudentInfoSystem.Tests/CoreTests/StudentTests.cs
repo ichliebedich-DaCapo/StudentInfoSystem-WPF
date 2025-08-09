@@ -1,17 +1,17 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using StudentInfoSystem.Core.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+// 使用创建的WPF类库
+using StudentInfoSystem.Core.Models;
 
 namespace StudentInfoSystem.Tests.IntegrationTests;
 
-// Tests/IntegrationTests/StudentServiceIntegrationTests.cs
 [TestClass]
-public class StudentServiceIntegrationTests
+public class StudentTests
 {
     private string _testFilePath;
 
