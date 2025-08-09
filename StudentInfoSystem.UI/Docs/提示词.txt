@@ -214,6 +214,7 @@ StudentInfoSystem.Core/
 │   ├── Student.cs
 │   ├── SearchCriteria.cs
 │   └── Enums/
+│       ├── Gender.cs	# 性别枚举
 │       ├── SearchField.cs
 │       └── SortOption.cs
 │
