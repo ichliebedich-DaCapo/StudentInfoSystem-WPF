@@ -43,7 +43,7 @@ public sealed class StudentTests
         // Arrange
         var student = new Student { Id = input };
 
-        ModelValidator.Validate(student, out var results);
+        ValidationExtensions.Validate(student, out var results);
 
         // Act
         var actual = Validator.TryValidateProperty(input,
@@ -88,7 +88,7 @@ public sealed class StudentTests
         }; // 未设置性别
 
         // Act
-        var isValid = ModelValidator.Validate(student, out var results);
+        var isValid = ValidationExtensions.Validate(student, out var results);
         var errors = results.ToList(); // 转换为 List 以便使用 LINQ
 
         Console.WriteLine($"性别：{student.Gender}");
@@ -113,7 +113,7 @@ public sealed class StudentTests
         };
 
         // Act
-        var isValid = ModelValidator.Validate(student, out var results);
+        var isValid = ValidationExtensions.Validate(student, out var results);
         var errors = results.ToList(); // 转换为 List 以便使用 LINQ
 
         // Assert
@@ -134,12 +134,13 @@ public sealed class StudentTests
         };
 
         // Act
-        var isValid = ModelValidator.Validate(invalidStudent, out var results);
+        var isValid = ValidationExtensions.Validate(invalidStudent, out var results);
         var errors = results.ToList(); // 转换为 List 以便使用 LINQ
 
         // Assert
         Assert.IsFalse(isValid);
-        Assert.AreEqual(3, errors.Count); // 预期3个错误
+        ValidationExtensions.PrintValidationErrors(errors);
+
 
         // 使用 LINQ 的 Any() 替代 Exists()
         Assert.IsTrue(errors.Any(r =>
@@ -153,6 +154,9 @@ public sealed class StudentTests
         Assert.IsTrue(errors.Any(r =>
             r.ErrorMessage != null &&
             r.ErrorMessage.Contains("必须选择性别")));
+
+        // ID两个，其余各一个
+        Assert.AreEqual(4, errors.Count); // 预期4个错误
     }
 
     // 测试 7：可选属性可为空值
