@@ -10,6 +10,6 @@ namespace StudentInfoSystem.Core.Interfaces;
 
 public interface IQueryService
 {
-    IEnumerable<Student> SearchStudents(SearchCriteria criteria);
-    IEnumerable<Student> SortStudents(SortOption sortOption);
+    IEnumerable<Student> Search(SearchCriteria criteria);
+    IEnumerable<Student> Sort(SortOption sortOption);
 }
