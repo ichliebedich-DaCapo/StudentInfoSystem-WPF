@@ -283,6 +283,7 @@ StudentInfoSystem.UI/ (用户界面层)
 ├── Services/               # UI层服务
 ├── Resources/              # 资源文件
 │   ├── Styles/             # 样式和模板
+│   │   ├──  GlassStyles.xaml  # 玻璃态样式
 │   └── Converters/         # 值转换器
 ├── Effects/                # 新增特效库
 ├── ViewModels/             # MVVM视图模型
