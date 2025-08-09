@@ -2,7 +2,6 @@
 using Microsoft.Extensions.Hosting;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.MockImplementations;
-using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
 using StudentInfoSystem.UI.Views;
 using System.Windows.Navigation;
@@ -35,7 +34,6 @@ namespace StudentInfoSystem.UI
                     // 注册视图模型
                     services.AddSingleton<MainViewModel>();
                     services.AddSingleton<StudentListViewModel>();
-                    services.AddSingleton<SettingsViewModel>();
                     // 添加其他需要的ViewModel
                 })
                 .Build();

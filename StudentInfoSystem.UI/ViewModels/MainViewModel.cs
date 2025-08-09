@@ -2,7 +2,6 @@
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using StudentInfoSystem.Core.Interfaces;
-using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
 using System.Windows;
 
