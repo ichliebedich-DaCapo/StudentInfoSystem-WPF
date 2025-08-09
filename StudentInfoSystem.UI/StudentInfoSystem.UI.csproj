@@ -14,7 +14,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Resources\Styles\" />
     <Folder Include="Docs\" />
     <Folder Include="User\Scripts\" />
   </ItemGroup>
@@ -44,7 +43,7 @@
 
   <ItemGroup>
     <Page Update="Views\Controls\TopNavigationBar.xaml">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <CopyToOutputDirectory></CopyToOutputDirectory>
     </Page>
   </ItemGroup>
 

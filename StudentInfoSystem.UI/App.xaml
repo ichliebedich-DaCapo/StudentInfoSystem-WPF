@@ -7,20 +7,22 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- 再加载样式 -->
-                <ResourceDictionary Source="/Resources/Styles/GlassStyles.xaml"/>
-                <ResourceDictionary Source="/Resources/Styles/ButtonStyles.xaml"/>
-
-                <!--加载控件-->
-                <!--<ResourceDictionary Source="/Views/Controls/TopNavigationBar.xaml"/>-->
-                <!--<ResourceDictionary Source="/Views/Controls/FunctionMenu.xaml"/>
-                <ResourceDictionary Source="/Views/Controls/ContentArea.xaml"/>-->
-
                 <!-- Material Design 资源 -->
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Light.xaml" />
                 <!--<ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Defaults.xaml" />-->
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignColors;component/Themes/Recommended/Primary/MaterialDesignColor.DeepPurple.xaml" />
                 <!--<ResourceDictionary Source="pack://application:,,,/MaterialDesignColors;component/Themes/Recommended/Accent/MaterialDesignColor.Lime.xaml" />-->
+
+                
+                <!-- 再加载样式 -->
+                <ResourceDictionary Source="/Resources/Styles/GlassStyles.xaml"/>
+                <ResourceDictionary Source="/Resources/Styles/ButtonStyles.xaml"/>
+
+                <!--加载控件-->
+                <ResourceDictionary Source="/Views/Controls/TopNavigationBar.xaml"/>
+                <!--<ResourceDictionary Source="/Views/Controls/FunctionMenu.xaml"/>
+                <ResourceDictionary Source="/Views/Controls/ContentArea.xaml"/>-->
+
             </ResourceDictionary.MergedDictionaries>
 
         </ResourceDictionary>
