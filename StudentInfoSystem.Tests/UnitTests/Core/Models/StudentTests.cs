@@ -22,6 +22,13 @@ namespace StudentInfoSystem.Tests.UnitTests.Core.Models
 
         }
 
+        [TestMethod]
+        public void AlwaysPassingTest()
+        {
+            Console.WriteLine("这个测试应该总是通过");
+            Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsTrue(true);
+        }
+
 
 
         [TestMethod]

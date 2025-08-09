@@ -8,11 +8,13 @@
 	  <UseWPF>true</UseWPF>
 	  <UseWindowsForms>true</UseWindowsForms>
 	  
+	  <!-- 确保项目被标记为测试项目 -->
+	  <IsTestProject>true</IsTestProject>
+	  
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
     <IsPackable>false</IsPackable>
-    <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
   <ItemGroup>
@@ -42,6 +44,7 @@
   </ItemGroup>
 
   <ItemGroup>
+	  <!-- 引用被测试的项目 -->
     <ProjectReference Include="..\StudentInfoSystem.Core\StudentInfoSystem.Core.csproj" />
     <ProjectReference Include="..\StudentInfoSystem.UI\StudentInfoSystem.UI.csproj" />
   </ItemGroup>

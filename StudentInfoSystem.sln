@@ -7,13 +7,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentInfoSystem.Core", "S
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentInfoSystem.UI", "StudentInfoSystem.UI\StudentInfoSystem.UI.csproj", "{8774A825-381B-4EC7-A920-79DACC78FC59}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentInfoSystem.Tests", "StudentInfoSystem.Tests\StudentInfoSystem.Tests.csproj", "{0CC3DAF7-68BC-4724-84D0-8E0C9F26EF21}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 	ProjectSection(SolutionItems) = preProject
 		提示词.txt = 提示词.txt
 		项目说明.txt = 项目说明.txt
 	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MSTests", "MSTests\MSTests.csproj", "{FF82C150-48F5-4E34-9E28-157B16C41983}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -29,10 +29,10 @@ Global
 		{8774A825-381B-4EC7-A920-79DACC78FC59}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8774A825-381B-4EC7-A920-79DACC78FC59}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8774A825-381B-4EC7-A920-79DACC78FC59}.Release|Any CPU.Build.0 = Release|Any CPU
-		{0CC3DAF7-68BC-4724-84D0-8E0C9F26EF21}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{0CC3DAF7-68BC-4724-84D0-8E0C9F26EF21}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{0CC3DAF7-68BC-4724-84D0-8E0C9F26EF21}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{0CC3DAF7-68BC-4724-84D0-8E0C9F26EF21}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FF82C150-48F5-4E34-9E28-157B16C41983}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FF82C150-48F5-4E34-9E28-157B16C41983}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FF82C150-48F5-4E34-9E28-157B16C41983}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FF82C150-48F5-4E34-9E28-157B16C41983}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
