@@ -9,7 +9,7 @@ namespace StudentInfoSystem.Core.Models.Enums;
 /// <summary>
 /// 性别枚举
 /// </summary>
-public enum Gender
+public enum Gender:byte
 {
     /// <summary>未指定</summary>
     Unknown = 0,
