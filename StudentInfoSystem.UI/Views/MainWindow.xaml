@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:component="clr-namespace:StudentInfoSystem.UI.Views.Component"
         mc:Ignorable="d"
         Title="学生信息管理系统" Height="700" Width="1100"
         WindowStyle="None" AllowsTransparency="True"
@@ -26,8 +27,12 @@
             </Grid.RowDefinitions>
 
             <!-- 顶部导航栏 -->
-            <!--<controls:TopNavigationBar x:Name="topNavBar" Grid.Row="0"/>-->
-            <Border Style="{StaticResource GlassBorder}" Grid.Row="0">
+            <component:TitleBar x:Name="AppTitleBar" Grid.Row="0"
+                        MinimizeClicked="MinimizeWindow"
+                        MaximizeClicked="MaximizeWindow"
+                        CloseClicked="CloseWindow"/>
+            
+            <!--<Border Style="{StaticResource GlassBorder}" Grid.Row="0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -35,18 +40,18 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                     <!--系统标题--> 
+                     --><!--系统标题--><!-- 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0">
                         <materialDesign:PackIcon Kind="AccountGroup" Width="32" Height="32" Foreground="#BB86FC"/>
                         <TextBlock Text="学生信息管理系统" FontSize="22" FontWeight="Bold" Margin="10,0,0,0" Foreground="White"/>
                     </StackPanel>
 
-                     <!--系统时间--> 
+                     --><!--系统时间--><!-- 
                     <TextBlock Grid.Column="1" Text="2025年8月10日 01:18:03" 
                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                FontSize="16" Foreground="#BB86FC"/>
 
-                     <!--窗口控制按钮--> 
+                     --><!--窗口控制按钮--><!-- 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,10,0">
                         <Button materialDesign:ButtonAssist.CornerRadius="5"
                                 ToolTip="最小化" Click="MinimizeWindow">
@@ -62,7 +67,7 @@
                         </Button>
                     </StackPanel>
                 </Grid>
-            </Border>
+            --><!--</Border>-->
 
             <!-- 主内容区域 -->
             <Grid Grid.Row="1" Margin="0,15,0,0">
