@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Diagnostics;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -58,24 +59,31 @@ namespace StudentInfoSystem.UI.Views
                 {
                     case "Input":
                         // 处理"输入学生信息"点击
+                        Debug.WriteLine("Menu: Input");
                         break;
                     case "Sort":
                         // 处理"学生信息排序"点击
+                        Debug.WriteLine("Menu: Sort");
                         break;
                     case "Edit":
                         // 处理"修改学生信息"点击
+                        Debug.WriteLine("Menu: Edit");
                         break;
                     case "Delete":
                         // 处理"删除学生信息"点击
+                        Debug.WriteLine("Menu: Delete");
                         break;
                     case "Search":
                         // 处理"查询学生信息"点击
+                        Debug.WriteLine("Menu: Search");
                         break;
                     case "Statistics":
                         // 处理"统计信息"点击
+                        Debug.WriteLine("Menu: Statistics");
                         break;
                     case "Settings":
                         // 处理"系统设置"点击
+                        Debug.WriteLine("Menu: Settings");
                         break;
                 }
             }

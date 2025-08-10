@@ -45,42 +45,9 @@
                                     MenuItemClicked="SideMenu_MenuItemClicked"/>
 
                 <!-- 右侧内容区域 -->
-                <Border Grid.Column="1" Style="{StaticResource GlassBorder}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-
-                        <!-- 内容标题 -->
-                        <TextBlock Text="学生信息概览" FontSize="18" FontWeight="Bold" 
-                                   Margin="15,15,15,10" Foreground="#BB86FC"/>
-
-                        <!-- 内容卡片 -->
-                        <Border Grid.Row="1" Margin="15,0,15,15" CornerRadius="10"
-                                Background="#20000000" BorderBrush="#30FFFFFF" BorderThickness="1">
-                            <Grid>
-                                <!-- 内容占位符 -->
-                                <TextBlock Text="请从左侧选择功能" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           FontSize="20" Foreground="#BB86FC" Opacity="0.7"/>
-
-                                <!-- 模拟数据表格 -->
-                                <DataGrid Margin="10" IsReadOnly="True" AutoGenerateColumns="False"
-                                          Background="Transparent" HeadersVisibility="Column"
-                                          BorderThickness="0" RowBackground="Transparent"
-                                          AlternatingRowBackground="#10FFFFFF">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="学号" Width="100" Binding="{Binding Id}"/>
-                                        <DataGridTextColumn Header="姓名" Width="120" Binding="{Binding Name}"/>
-                                        <DataGridTextColumn Header="学院" Width="150" Binding="{Binding College}"/>
-                                        <DataGridTextColumn Header="班级" Width="100" Binding="{Binding Class}"/>
-                                        <DataGridTextColumn Header="宿舍" Width="100" Binding="{Binding Dormitory}"/>
-                                    </DataGrid.Columns>
-                                </DataGrid>
-                            </Grid>
-                        </Border>
-                    </Grid>
-                </Border>
+                <component:ContentCard x:Name="MainContentCard" Grid.Column="1" 
+                                       Title="学生信息概览"
+                                       Placeholder="请从左侧选择功能"/>
             </Grid>
         </Grid>
     </Grid>
