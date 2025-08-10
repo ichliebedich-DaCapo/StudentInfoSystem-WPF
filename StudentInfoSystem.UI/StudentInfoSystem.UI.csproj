@@ -6,19 +6,29 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Resources\Styles\" />
-    <Folder Include="Resources\Converters\" />
-    <Folder Include="Views\Controls\" />
-    <Folder Include="Views\Pages\" />
+    <None Remove="Resources\Images\background.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Docs\" />
+    <Folder Include="Services\" />
+    <Folder Include="User\Scripts\" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.6" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.6" />
+    <PackageReference Include="ControlzEx" Version="7.0.1" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.0-rc5.4" />
+    <PackageReference Include="Material.Icons" Version="3.0.0-preview3.1" />
+    <PackageReference Include="MaterialDesignColors" Version="5.2.2-ci998" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.2.2-ci998" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0-preview.6.25358.103" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0-preview.6.25358.103" />
+    <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
   </ItemGroup>
 
   <ItemGroup>
@@ -27,6 +37,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\StudentInfoSystem.Core\StudentInfoSystem.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\Images\background.jpg" />
   </ItemGroup>
 
 </Project>

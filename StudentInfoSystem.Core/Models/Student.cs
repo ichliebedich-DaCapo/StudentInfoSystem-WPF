@@ -15,6 +15,7 @@ namespace StudentInfoSystem.Core.Models;
 /// 表示系统中的学生实体
 /// <para>
 /// 此类封装了学生的基本信息，包括个人资料、学籍信息和联系方式
+/// ID、Name、Gender、College、Department、Class、Dormitory、Hometown、Phone
 /// </para>
 /// <example>
 /// 创建新学生：
@@ -40,10 +41,10 @@ public class Student : ObservableObject
     public string Id
     {
         get => _id;
-        set => SetProperty(ref _id, value?.Trim());
+        set => SetProperty(ref _id, value.Trim());
     }
 
-    private string _name = string.Empty;
+    private string  _name = string.Empty;
 
     /// <summary>
     /// 学生姓名（2-4个中文字符）
@@ -53,15 +54,16 @@ public class Student : ObservableObject
     public string Name
     {
         get => _name;
-        set => SetProperty(ref _name, value?.Trim());
+        set => SetProperty(ref _name, value.Trim());
     }
 
-    private Gender _gender;
+    private Gender  _gender;
 
     /// <summary>
     /// 学生性别
     /// </summary>
-    [Required(ErrorMessage = "必须选择性别")]
+    [Required]
+    [Range(1, 2, ErrorMessage = "必须选择性别")]
     public Gender Gender
     {
         get => _gender;
@@ -77,7 +79,7 @@ public class Student : ObservableObject
     public string College
     {
         get => _college;
-        set => SetProperty(ref _college, value);
+        set => SetProperty(ref _college, value.Trim());
     }
 
     private string _department = string.Empty;
@@ -136,17 +138,7 @@ public class Student : ObservableObject
         set => SetProperty(ref _phone, value);
     }
 
-    /// <summary>
-    /// 验证学生对象的数据是否完整有效
-    /// </summary>
-    /// <param name="results">输出验证结果列表</param>
-    /// <returns>是否验证通过</returns>
-    public bool Validate(out ICollection<ValidationResult> results)
-    {
-        var context = new ValidationContext(this);
-        results = new List<ValidationResult>();
-        return Validator.TryValidateObject(this, context, results, true);
-    }
+
 }
 
 

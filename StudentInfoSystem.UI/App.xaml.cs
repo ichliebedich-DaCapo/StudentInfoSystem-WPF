@@ -5,24 +5,29 @@ using System.Configuration;
 using System.Data;
 using System.Windows;
 
-namespace StudentInfoSystem.UI
+namespace StudentInfoSystem.UI;
+
+/// <summary>
+/// Interaction logic for App.xaml
+/// </summary>
+public partial class App : Application
 {
-    /// <summary>
-    /// Interaction logic for App.xaml
-    /// </summary>
-    public partial class App : Application
+    private Bootstrapper? _bootstrapper;
+
+    protected override void OnStartup(StartupEventArgs e)
     {
-        private IServiceProvider _serviceProvider;
+        base.OnStartup(e);
 
-        protected override void OnStartup(StartupEventArgs e)
-        {
-            base.OnStartup(e);
+        // 配置依赖注入
+        // 初始化DI容器
+        _bootstrapper = new Bootstrapper();
+        _bootstrapper.Start();
 
-            // 配置依赖注入
-            var bootstrapper = new Bootstrapper();
-            _serviceProvider = bootstrapper.ConfigureServices();
-
-        }
     }
 
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _bootstrapper?.Stop();
+        base.OnExit(e);
+    }
 }
