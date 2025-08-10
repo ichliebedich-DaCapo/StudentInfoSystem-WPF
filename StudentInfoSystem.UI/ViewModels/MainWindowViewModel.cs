@@ -54,6 +54,7 @@ public class MainWindowViewModel : INotifyPropertyChanged
             {
                 "studentList" => new DefaultView(),
                 "statistics" => new StatisticsView(), // 新增统计视图
+                "settings" => new SettingsView(),
                 _ => new DefaultView()
             };
             _pageCache[pageKey] = page;
