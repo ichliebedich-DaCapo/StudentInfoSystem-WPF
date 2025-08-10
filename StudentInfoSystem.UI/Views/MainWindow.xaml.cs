@@ -18,10 +18,13 @@ namespace StudentInfoSystem.UI.Views
     /// </summary>
     public partial class MainWindow : Window
     {
+        private readonly MainWindowViewModel _viewModel;
         public MainWindow()
         {
             InitializeComponent();
-            DataContext = new MainWindowViewModel();
+            // 可以在Bootstrapper中注入依赖
+            _viewModel = new MainWindowViewModel();
+            DataContext = _viewModel;
         }
 
         // 窗口拖动方法
@@ -57,8 +60,7 @@ namespace StudentInfoSystem.UI.Views
             if (sender is string menuTag)
             {
                 Debug.WriteLine($"Menu: {menuTag}");
-
-                
+                _viewModel.ExecuteNavigation(menuTag);
             }
         }
     }

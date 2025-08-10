@@ -5,6 +5,7 @@ using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.UI.ViewModels;
 using StudentInfoSystem.UI.Views.Pages;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -41,17 +42,16 @@ public class MainWindowViewModel : INotifyPropertyChanged
         }
     }
 
-    public ICommand NavigateCommand { get; }
 
     public MainWindowViewModel()
     {
-        NavigateCommand = new RelayCommand<string>(ExecuteNavigation);
-
         // 初始化默认页面
         ExecuteNavigation("dashboard");
     }
 
-    private void ExecuteNavigation(string pageKey)
+
+    // ================================= 公开函数 ================================
+    public void ExecuteNavigation(string pageKey)
     {
         // 从缓存获取或创建新实例
         if (!_pageCache.TryGetValue(pageKey, out var page))
@@ -72,4 +72,8 @@ public class MainWindowViewModel : INotifyPropertyChanged
         //if (page is IActivatablePage activatable)
         //    activatable.OnActivated();
     }
+
+    
+
+
 }

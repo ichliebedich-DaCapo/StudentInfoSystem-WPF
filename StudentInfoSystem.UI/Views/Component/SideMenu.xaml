@@ -16,7 +16,7 @@
             <!-- 功能列表 -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="10">
-                    <Button Content="输入学生信息" Tag="Input" Style="{StaticResource FeatureCard}" Click="MenuButton_Click">
+                    <Button Content="输入学生信息" Tag="Input" Style="{StaticResource FeatureCard}" Click="MenuButton_Click" >
                         <Button.ContentTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
