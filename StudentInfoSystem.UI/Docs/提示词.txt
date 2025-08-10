@@ -1,0 +1,420 @@
+﻿我需要按照下面要求使用WPF(.NET8)开发一个学生信息管理系统：
+基本要求：定义学生（student）类，其中至少包括姓名、性别、学号、学院、系、班级、宿舍、籍贯和联系电话。
+功能要求：
+1、设计菜单实现功能选择；
+2、输入功能：输入学生信息，并保存到文件中；
+3、能按照学生的不同信息排序整理，如按学号、学院、宿舍等；
+4、能根据学号修改学生信息；
+5、能根据学号删除学生信息；
+6、查询功能：
+	1）能够根据学号查询学生信息；
+	2）能够根据姓名、学号、学院、系、班级、宿舍等分项信息查询学生记录；
+	3）按照学院、系或者班级统计学生人数、统计各籍贯地学生的情况。
+7、所有的增加、修改、删除能同步到文件；也从文件读取数据到程序。
+现在我们有四个人分工，使用分层架构设计，准备分成这四个模块：
+StudentInfoSystem.Core (WPF类库)
+StudentInfoSystem.Infrastructure (WPF类库)
+StudentInfoSystem.UI (WPF应用)
+StudentInfoSystem.Tests (xUnit测试项目)
+UI层仅仅依赖Core层，而Core层不依赖任何层，Infrastructure层依赖Core层的领域模型同时也要实现Core层中的Interface
+Core层的Services提供底层接口的组合调用形成的实现，这些实现是供UI层使用的，而Core层的Interfaces则是供Infrastructure层实现的。
+因此我这里这提供UI层的项目架构：
+├── StudentInfoSystem.UI (用户界面层)
+│   ├── ViewModels/             # MVVM视图模型
+│   │   ├── MainViewModel.cs    # 主视图模型
+│   │   ├── StudentEditorViewModel.cs # 学生编辑视图模型
+│   │   ├── StudentListViewModel.cs   # 学生列表视图模型
+│   │   ├── QueryViewModel.cs   # 查询视图模型
+│   │   ├── ReportViewModel.cs   # 统计视图模型
+│   │   └── SettingsViewModel.cs # 设置视图模型
+│   │
+│   ├── Views/                  # XAML视图定义
+│   │   ├── Controls/           # 可复用自定义控件
+│   │   │   ├── GlassCard.xaml  # 玻璃效果卡片控件
+│   │   │   ├── ModernButton.xaml # 现代化按钮控件
+│   │   │   └── SearchBox.xaml  # 高级搜索框
+│   │   │
+│   │   ├── Pages/              # 功能页面
+│   │   │   ├── DashboardView.xaml # 仪表盘
+│   │   │   ├── StudentListView.xaml # 学生列表
+│   │   │   ├── StudentEditView.xaml # 学生编辑
+│   │   │   ├── QueryView.xaml  # 查询页面
+│   │   │   ├── ReportView.xaml # 统计报告
+│   │   │   └── SettingsView.xaml # 设置页面
+│   │   │
+│   │   ├── MainWindow.xaml     # 主窗口
+│   │   ├── Bootstrapper.cs     # 依赖注入和初始化
+│   │   └── App.xaml            # 应用定义
+│   │
+│   ├── Services/               # UI层服务
+│   │   ├── ThemeService.cs     # 主题管理（玻璃效果实现）
+│   │   ├── NavigationService.cs # 页面导航服务
+│   │   └── DialogService.cs    # 对话框服务
+│   │
+│   ├── Resources/              # 资源文件
+│   │   ├── Styles/             # 样式和模板
+│   │   │   ├── GlassStyles.xaml # 玻璃态效果资源
+│   │   │   ├── ColorPalette.xaml # 色彩方案
+│   │   │   ├── Animations.xaml # 动画效果
+│   │   │   └── ControlTemplates.xaml # 控件模板
+│   │   │
+│   │   └── Converters/         # 值转换器
+│   │       ├── BoolToVisibilityConverter.cs 
+│   │       └── NullPlaceholderConverter.cs
+│   ├── Effects/                      # 新增特效库
+│   │   ├── AcrylicEffect.cs
+│   │   └── MicaEffect.cs
+│   ├── User/
+│   │   ├── Scripts/
+│   │       ├── copy_xaml_cs_to_desktop.bat
+│   │       └── Mica.ps1
+│   ├── AppConfig.cs            # 应用配置（UI相关）
+│   └── Bootstrapper.cs         # 依赖注入初始化
+
+我负责的是UI层，我想要实现非常高级的界面（玻璃态等效果），暂时不需要实现任何功能。
+那么这个界面如何开发？
+我已经将扁平化之后的文件发给你了
+
+
+
+
+
+功能要求：
+1、设计菜单实现功能选择；
+2、输入功能：输入学生信息，并保存到文件中；
+3、能按照学生的不同信息排序整理，如按学号、学院、宿舍等；
+4、能根据学号修改学生信息；
+5、能根据学号删除学生信息；
+6、查询功能：
+	1）能够根据学号查询学生信息；
+	2）能够根据姓名、学号、学院、系、班级、宿舍等分项信息查询学生记录；
+	3）按照学院、系或者班级统计学生人数、统计各籍贯地学生的情况。
+7、所有的增加、修改、删除能同步到文件；也从文件读取数据到程序。
+我需要按照上面要求使用WPF(.NET8)开发一个学生信息管理系统，现在我们有四个人分工，使用分层架构设计，准备分成这四个模块：
+StudentInfoSystem.Core (WPF类库)
+StudentInfoSystem.Infrastructure (WPF类库)
+StudentInfoSystem.UI (WPF应用)
+StudentInfoSystem.Tests (xUnit测试项目)
+UI层仅仅依赖Core层，而Core层不依赖任何层，Infrastructure层依赖Core层的领域模型同时也要实现Core层中的Interface
+Core层的Services提供底层接口的组合调用形成的实现，这些实现是供UI层使用的，而Core层的Interfaces则是供Infrastructure层实现的。
+因此我这里这提供UI层的项目架构：
+├── StudentInfoSystem.UI (用户界面层)
+│   ├── Services/               # UI层服务
+│   ├── Resources/              # 资源文件
+│   │   ├── Styles/             # 样式和模板
+│   │   └── Converters/         # 值转换器
+│   ├── Effects/                      # 新增特效库
+│   ├── ViewModels/             # MVVM视图模型
+│   ├── Views/                  # XAML视图定义
+│   │   ├── Controls/           # 可复用自定义控件
+│   │   ├── Pages/              # 功能页面
+│   │   └── MainWindow.xaml     # 主窗口
+│   ├── User/
+│   │   ├── Scripts/
+│   ├── AppConfig.cs            # 应用配置（UI相关）
+│   ├── Bootstrapper.cs         # 依赖注入初始化
+│   └── App.xaml            # 应用定义
+我已经将扁平化之后的所有文件发给你了，不同层级目录用下划线代替，比如Views_MainWindow.xaml.cs表示Views/MainWindow.xaml.cs文件，同时我把所有.xaml文件的后缀名均改成了.txt方便你接收
+我负责的是UI层，我想要实现非常高级的玻璃态界面（可以再添加渐变等效果），并且有浅色和深色两个主题自由切换。基本布局是：
+①目前我能想到的是分成两个图层，第一个图层是背景图层，奠定了整个界面主题的基调，第二个图层处在第一个图层的上层，用于显示工具栏和导航功能及其对应的界面
+②左边侧边栏是导航功能，它是一个玻璃态圆角的卡片，其右边就是对应导航功能的视图的玻璃态圆角的卡片
+③上面是工具栏分为左右两部分，左边包含了设置等功能，右边是最小化、最大化和关闭这三个最基本的功能。我没有图片文件，所以图标需要使用自带的图标或者文字图标。
+④整个应用的外框是圆角边框，剪切时容易出问题，所以务必处理好
+现在的问题是整个界面的文字模糊不清，而且根本无法看清图层层次
+此外，不需要实现任何实际功能,为避免一次修改太多文件导致异常，你先修改或创建MainWindow和一些样式文件以及第一个导航功能对应的视图界面，并且把下一步的设计思路显式说明清楚
+
+---------------------------------------- 框架 ---------------------------------------
+【第三方库】UI采用Material Design In XAML Toolkit库
+UI层
+Core层：增删改+持久化（JY）、查询（ZX）、排序（SL）
+ZX​​：
+实现 StudentService.cs(IStudentService接口)
+实现排序功能
+编写单元测试
+SL​​：
+实现 QueryService.cs(IQueryService接口)
+实现复杂查询逻辑
+编写单元测试
+​​JY​​：
+实现 FileRepository.cs(IRepository接口)
+实现JSON文件读写
+实现 StatisticsService.cs
+
+StudentInfoSystem.Core/
+├── Models/
+│   ├── Student.cs
+│   ├── SearchCriteria.cs
+│   └── Enums/
+│       ├── SearchField.cs
+│       └── SortOption.cs
+│
+├── Interfaces/
+│   ├── IStudentService.cs
+│   ├── IQueryService.cs
+│   ├── IStatisticsService.cs
+│   ├── IRepository.cs
+│   └── IMockable.cs
+│
+├── MockImplementations/      # 你实现的Mock服务
+│   ├── MockStudentService.cs
+│   ├── MockQueryService.cs
+│   ├── MockStatisticsService.cs
+│   └── MockRepository.cs
+│
+├── Implementations/          # 队友将实现的真实服务
+│   ├── StudentService.cs     (队友A)
+│   ├── QueryService.cs       (队友B)
+│   ├── StatisticsService.cs  (队友C)
+│   └── FileRepository.cs     (队友C)
+│
+└── Exceptions/
+    └── StudentNotFoundException.cs
+
+---------------------------------------- 框架 ---------------------------------------
+
+
+
+功能要求：
+1、设计菜单实现功能选择；
+2、输入功能：输入学生信息，并保存到文件中；
+3、能按照学生的不同信息排序整理，如按学号、学院、宿舍等；
+4、能根据学号修改学生信息；
+5、能根据学号删除学生信息；
+6、查询功能：
+	1）能够根据学号查询学生信息；
+	2）能够根据姓名、学号、学院、系、班级、宿舍等分项信息查询学生记录；
+	3）按照学院、系或者班级统计学生人数、统计各籍贯地学生的情况。
+7、所有的增加、修改、删除能同步到文件；也从文件读取数据到程序。
+我需要按照上面要求使用C#(.NET8)开发一个学生信息管理系统，现在我们有四个人分工，使用分层架构设计，准备分成这四个模块：
+StudentInfoSystem.Core (WPF类库)
+StudentInfoSystem.Tests (xUnit测试项目，给Core层提供测试以开发类库)
+StudentInfoSystem.UI (WPF应用)
+根据各自能力分配，我负责UI层，其他队友负责Core层的不同部分。UI部分我打算使用Material Design In XAML Toolkit库构建一个优美玻璃态多层次感的现代化界面
+StudentInfoSystem.UI/ (用户界面层)
+├── Services/               # UI层服务
+├── Resources/              # 资源文件
+│   ├── Styles/             # 样式和模板
+│   │   └──  GlassStyles.xaml  # 玻璃态样式
+│   └── Converters/         # 值转换器
+├── Effects/                # 新增特效库
+├── ViewModels/             # MVVM视图模型
+│   ├── MainViewModel.cs
+│   └── SettingsViewModel.cs
+├── Views/                  # XAML视图定义
+│   ├── Controls/           # 可复用自定义控件
+│   ├── Pages/              # 功能页面
+│   └── MainWindow.xaml     # 主窗口
+├── User/
+│   ├── Scripts/
+├── AppConfig.cs            # 应用配置（UI相关）
+├── Bootstrapper.cs         # 依赖注入初始化
+└── App.xaml            # 应用定义
+为保证UI开发不被阻塞，我需要先实现Models、Interfaces和MockImplementations，以搭建一个基础的框架，注释要清晰且必要
+StudentInfoSystem.Core/
+├── Models/
+│   ├── Student.cs
+│   ├── SearchCriteria.cs
+│   └── Enums/
+│       ├── Gender.cs	# 性别枚举
+│       ├── SearchField.cs
+│       └── SortOption.cs
+│
+├── Interfaces/
+│   ├── IStudentService.cs
+│   ├── IQueryService.cs
+│   ├── IStatisticsService.cs
+│   ├── IRepository.cs # 仓储接口，用于数据持久化
+│   └── IMockable.cs
+│
+├── MockImplementations/      # 你实现的Mock服务
+│   ├── MockStudentService.cs
+│   ├── MockQueryService.cs
+│   ├── MockStatisticsService.cs
+│   └── MockRepository.cs
+│
+├── Implementations/          # 队友将实现的真实服务
+│   ├── StudentService.cs     (队友A)
+│   ├── QueryService.cs       (队友B)
+│   ├── StatisticsService.cs  (队友C)
+│   └── FileRepository.cs     (队友C)
+│
+└── Exceptions/
+    └── StudentNotFoundException.cs
+
+
+
+# ---------------------------------- 工作指令 -------------------------------
+你是一个C#开发专家，有过丰富的团队开发经验。你需要配合我完成学生信息管理系统的开发，使用的是.NET8运行时，这是其功能要求：
+1、设计菜单实现功能选择；
+2、输入功能：输入学生信息，并保存到文件中；
+3、能按照学生的不同信息排序整理，如按学号、学院、宿舍等；
+4、能根据学号修改学生信息；
+5、能根据学号删除学生信息；
+6、查询功能：
+	1）能够根据学号查询学生信息；
+	2）能够根据姓名、学号、学院、系、班级、宿舍等分项信息查询学生记录；
+	3）按照学院、系或者班级统计学生人数、统计各籍贯地学生的情况。
+7、所有的增加、修改、删除能同步到文件；也从文件读取数据到程序。
+整个工程分为WPF项目（前端）和WPF类库（后端），其结构为：
+StudentInfoSystem.Core (WPF类库)
+StudentInfoSystem.Tests (xUnit测试项目，给Core层提供测试以开发类库)
+StudentInfoSystem.UI (WPF应用)
+编写代码时确保注释必要且清晰
+
+
+
+
+你是一个C#开发专家，有过丰富的团队开发经验。你需要配合我完成学生信息管理系统的开发，使用的是.NET8运行时，这是其功能要求：
+1、设计菜单实现功能选择；
+2、输入功能：输入学生信息，并保存到文件中；
+3、能按照学生的不同信息排序整理，如按学号、学院、宿舍等；
+4、能根据学号修改学生信息；
+5、能根据学号删除学生信息；
+6、查询功能：
+	1）能够根据学号查询学生信息；
+	2）能够根据姓名、学号、学院、系、班级、宿舍等分项信息查询学生记录；
+	3）按照学院、系或者班级统计学生人数、统计各籍贯地学生的情况。
+7、所有的增加、修改、删除能同步到文件；也从文件读取数据到程序。
+整个工程分为WPF项目（前端）和WPF类库（后端），其结构为：
+StudentInfoSystem.Core (WPF类库)
+StudentInfoSystem.Tests (xUnit测试项目，给Core层提供测试以开发类库)
+StudentInfoSystem.UI (WPF应用)
+根据各自能力分配，我负责UI层，其他队友负责Core层的不同部分。UI部分我打算使用Material Design In XAML Toolkit库构建一个优美玻璃态多层次感的现代化界面
+StudentInfoSystem.UI/ (用户界面层)
+├── Services/               # UI层服务
+├── Resources/              # 资源文件
+│   ├── Styles/             # 样式和模板
+│   │   └──  GlassStyles.xaml  # 玻璃态样式
+│   └── Converters/         # 值转换器
+├── Effects/                # 新增特效库
+├── ViewModels/             # MVVM视图模型
+│   ├── MainViewModel.cs
+│   └── SettingsViewModel.cs
+├── Views/                  # XAML视图定义
+│   ├── Controls/           # 可复用自定义控件
+│   ├── Pages/              # 功能页面
+│   └── MainWindow.xaml     # 主窗口
+├── User/
+│   ├── Scripts/
+├── AppConfig.cs            # 应用配置（UI相关）
+├── Bootstrapper.cs         # 依赖注入初始化
+└── App.xaml            # 应用定义
+为保证UI开发不被阻塞，我需要先实现Models、Interfaces和MockImplementations，以搭建一个基础的框架，注释要清晰且必要
+StudentInfoSystem.Core/
+├── Models/
+│   ├── Student.cs
+│   ├── SearchCriteria.cs
+│   └── Enums/
+│       ├── Gender.cs	# 性别枚举
+│       ├── SearchField.cs
+│       └── SortOption.cs
+│
+├── Interfaces/
+│   ├── IStudentService.cs
+│   ├── IQueryService.cs
+│   ├── IStatisticsService.cs
+│   ├── IRepository.cs # 仓储接口，用于数据持久化
+│   └── IMockable.cs
+│
+├── MockImplementations/      # 你实现的Mock服务
+│   ├── MockStudentService.cs
+│   ├── MockQueryService.cs
+│   ├── MockStatisticsService.cs
+│   └── MockRepository.cs
+│
+├── Implementations/          # 队友将实现的真实服务
+│   ├── StudentService.cs     (队友A)
+│   ├── QueryService.cs       (队友B)
+│   ├── StatisticsService.cs  (队友C)
+│   └── FileRepository.cs     (队友C)
+│
+└── Exceptions/
+    └── StudentNotFoundException.cs
+现在我和你正讨论Core层的开发，编写代码时确保注释必要且清晰
+# ---------------------------------- 工作指令 -------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+功能要求：
+1、设计菜单实现功能选择；
+2、输入功能：输入学生信息，并保存到文件中；
+3、能按照学生的不同信息排序整理，如按学号、学院、宿舍等；
+4、能根据学号修改学生信息；
+5、能根据学号删除学生信息；
+6、查询功能：
+	1）能够根据学号查询学生信息；
+	2）能够根据姓名、学号、学院、系、班级、宿舍等分项信息查询学生记录；
+	3）按照学院、系或者班级统计学生人数、统计各籍贯地学生的情况。
+7、所有的增加、修改、删除能同步到文件；也从文件读取数据到程序。
+我需要按照上面要求使用C#(.NET8)开发一个学生信息管理系统，现在我们有四个人分工，使用分层架构设计，准备分成这四个模块：
+StudentInfoSystem.Core (WPF类库)
+StudentInfoSystem.Tests (xUnit测试项目，给Core层提供测试以开发类库)
+StudentInfoSystem.UI (WPF应用)
+根据各自能力分配，我负责UI层，其他队友负责Core层的不同部分。UI部分我打算使用Material Design In XAML Toolkit库构建一个优美多层次感的现代化界面
+StudentInfoSystem.UI/ (用户界面层)
+├── Services/               # UI层服务
+├── Resources/              # 资源文件
+│   ├── Styles/             # 样式和模板
+│   │   └──  GlassStyles.xaml  # 玻璃态样式
+│   └── Converters/         # 值转换器
+├── Effects/                # 新增特效库
+├── ViewModels/             # MVVM视图模型
+│   ├── MainViewModel.cs
+│   └── SettingsViewModel.cs
+├── Views/                  # XAML视图定义
+│   ├── Controls/           # 可复用自定义控件
+│   ├── Pages/              # 功能页面
+│   └── MainWindow.xaml     # 主窗口
+├── User/
+│   ├── Scripts/
+├── AppConfig.cs            # 应用配置（UI相关）
+├── Bootstrapper.cs         # 依赖注入初始化
+└── App.xaml            # 应用定义
+为保证UI开发不被阻塞，我需要实现Models、Interfaces和MockImplementations，以搭建一个基础的框架
+StudentInfoSystem.Core/
+├── Models/
+│   ├── Student.cs
+│   ├── SearchCriteria.cs
+│   └── Enums/
+│       ├── Gender.cs	# 性别枚举
+│       ├── SearchField.cs
+│       └── SortOption.cs
+│
+├── Interfaces/
+│   ├── IStudentService.cs
+│   ├── IQueryService.cs
+│   ├── IStatisticsService.cs
+│   ├── IRepository.cs # 仓储接口，用于数据持久化
+│   └── IMockable.cs
+│
+├── MockImplementations/      # 你实现的Mock服务
+│   ├── MockStudentService.cs
+│   ├── MockQueryService.cs
+│   ├── MockStatisticsService.cs
+│   └── MockRepository.cs
+│
+├── Implementations/          # 队友将实现的真实服务
+│   ├── StudentService.cs     (队友A)
+│   ├── QueryService.cs       (队友B)
+│   ├── StatisticsService.cs  (队友C)
+│   └── FileRepository.cs     (队友C)
+│
+└── Exceptions/
+    └── StudentNotFoundException.cs
+现在我已经完成了Core层的基本框架，现在准备搭建UI界面，暂时不考虑实际功能，需要考虑的是界面布局和多层次感。
+整体布局是上方是一个导航栏，下方是内容区域，内容区域分为左右两个部分，左侧是功能列表，右侧是功能详情，至于怎么体现多层次感需要你考虑。
+你需要完成的MainWindow这个主体，至于更为细节的组件暂且不考虑，用原生组件实现即可，因为我们首要考虑的是界面布局和层次感
+
+
+
+

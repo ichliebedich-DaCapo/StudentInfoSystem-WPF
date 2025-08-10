@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 
 namespace StudentInfoSystem.Core.Interfaces;
 
-public interface IDataService
+public interface IRepository
 {
-    void SaveData<T>(T data, string filePath);
-    T LoadData<T>(string filePath);
+    void Save<T>(T data, string filePath);
+    T Load<T>(string filePath);
 }

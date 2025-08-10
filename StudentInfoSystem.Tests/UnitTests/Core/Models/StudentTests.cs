@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using FluentAssertions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+// 使用自定义的命名空间
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
 
@@ -19,6 +20,13 @@ namespace StudentInfoSystem.Tests.UnitTests.Core.Models
             // 这个输出会显示在"测试输出"窗口中
             Console.WriteLine("开始执行测试...");
 
+        }
+
+        [TestMethod]
+        public void AlwaysPassingTest()
+        {
+            Console.WriteLine("这个测试应该总是通过");
+            Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsTrue(true);
         }
 
 

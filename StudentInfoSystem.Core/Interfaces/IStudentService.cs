@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace StudentInfoSystem.Core.Interfaces;
 
 
-public interface IStudentRepository
+public interface IStudentService
 {
     IEnumerable<Student> GetAll();
     Student GetById(string studentId);
