@@ -2,9 +2,9 @@
 
 namespace StudentInfoSystem.UI.Views.Pages;
 
-public partial class DefaultView : UserControl
+public partial class StudentListView : UserControl
 {
-    public DefaultView()
+    public StudentListView()
     {
         InitializeComponent();
         LoadData();

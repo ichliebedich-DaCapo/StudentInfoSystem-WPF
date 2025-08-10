@@ -2,22 +2,24 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Controls;
+using System.Windows;
+using System.Collections.Generic;
+
+using StudentInfoSystem.UI.Views.Component;
 
 namespace StudentInfoSystem.UI.ViewModels;
 
 public class MainWindowViewModel : INotifyPropertyChanged
 {
-    // 使用null!告诉编译器我们会确保非空
     private Dictionary<string, UserControl> _pageCache = null!;
     private UserControl _currentPage = null!;
 
-    // 匹配接口的可空声明
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public MainWindowViewModel()
     {
         _pageCache = []; // 明确初始化
-        DefaultNavigation();
+        NavigationInit();
     }
 
     public UserControl CurrentPage
@@ -39,8 +41,16 @@ public class MainWindowViewModel : INotifyPropertyChanged
     }
 
     // ============================= 私有成员函数 =============================
-    private void DefaultNavigation()
+    private void NavigationInit()
     {
+        // 初始化所有页面
+        _pageCache = new Dictionary<string, UserControl>
+        {
+            { "studentList", new StudentListView() },
+            { "statistics", new StatisticsView() },
+            { "settings", new SettingsView() },
+        };
+
         ExecuteNavigation("studentList");
     }
 
@@ -50,17 +60,44 @@ public class MainWindowViewModel : INotifyPropertyChanged
     {
         if (!_pageCache.TryGetValue(pageKey, out var page))
         {
+            // 创建页面实例，防止页面丢失
             page = pageKey switch
             {
-                "studentList" => new DefaultView(),
-                "statistics" => new StatisticsView(), // 新增统计视图
+                "studentList" => new StudentListView(),
+                "statistics" => new StatisticsView(),
                 "settings" => new SettingsView(),
-                _ => new DefaultView()
+                _ => new StudentListView() // 使用专门的错误页面
             };
             _pageCache[pageKey] = page;
+
+            // 显示通知窗口
+            ShowPageNotFoundNotification(pageKey);
         }
         CurrentPage = page;
     }
 
+    // ============================= 私有辅助函数 =============================
+    private void ShowPageNotFoundNotification(string pageKey)
+    {
+        // 创建自定义通知窗口
+        var notification = new NotificationWindow(
+            title: "页面加载问题",
+            message: $"找不到请求的页面: {pageKey}\n已加载默认页面作为替代",
+            icon: "Alert"
+        );
 
+        // 显示通知（非阻塞式）
+        notification.Show();
+
+        // 可选：3秒后自动关闭
+        var timer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(3)
+        };
+        timer.Tick += (sender, e) => {
+            notification.Close();
+            timer.Stop();
+        };
+        timer.Start();
+    }
 }
