@@ -66,6 +66,7 @@ namespace StudentInfoSystem.UI.Views
             }
         }
 
+        // 窗体加载处理，变成真正的圆角矩形
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             UpdateWindowClip();
@@ -80,10 +81,12 @@ namespace StudentInfoSystem.UI.Views
             if (WindowState != WindowState.Maximized)
             {
                 // 创建圆角矩形几何图形
-                RectangleGeometry clipGeometry = new RectangleGeometry(
+                var cornerRadius = (CornerRadius)Application.Current.Resources["WindowCornerRadius"];
+                double radiusValue = cornerRadius.TopLeft;
+                RectangleGeometry clipGeometry = new(
                     new Rect(0, 0, ActualWidth, ActualHeight),
-                    15, // 圆角X半径
-                    15  // 圆角Y半径
+                    radiusValue, // 圆角X半径
+                    radiusValue  // 圆角Y半径
                 );
                 Clip = clipGeometry;
             }

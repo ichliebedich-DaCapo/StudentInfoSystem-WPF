@@ -14,14 +14,14 @@
     <!-- 移除外层Border，直接在Window上应用效果 -->
     <Grid>
         <!-- 圆角背景层 -->
-        <Border CornerRadius="15" Background="#0A0A1A" Opacity="0.6">
+        <Border CornerRadius="{StaticResource  WindowCornerRadius}" Background="#0A0A1A" Opacity="0.6">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="20" ShadowDepth="0" Color="Black" Opacity="0.3"/>
+                <StaticResource ResourceKey="WindowShadowEffect"/>
             </Border.Effect>
         </Border>
 
         <!-- 背景图片层 -->
-        <Border CornerRadius="15" Margin="0">
+        <Border CornerRadius="{StaticResource  WindowCornerRadius}" Margin="0">
             <Border.Background>
                 <ImageBrush ImageSource="/Resources/Images/background.jpg" Stretch="UniformToFill" Opacity="0.2"/>
             </Border.Background>
