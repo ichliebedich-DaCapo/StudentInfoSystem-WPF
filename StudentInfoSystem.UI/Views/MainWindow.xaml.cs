@@ -59,7 +59,9 @@ namespace StudentInfoSystem.UI.Views
         {
             if (sender is string menuTag)
             {
+#if DEBUG
                 Debug.WriteLine($"Menu: {menuTag}");
+#endif
                 _viewModel.ExecuteNavigation(menuTag);
             }
         }
