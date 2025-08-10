@@ -1,34 +1,25 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using Microsoft.Extensions.DependencyInjection;
-using StudentInfoSystem.Core.Interfaces;
-using StudentInfoSystem.UI.ViewModels;
-using StudentInfoSystem.UI.Views.Pages;
+﻿using StudentInfoSystem.UI.Views.Pages;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 
 namespace StudentInfoSystem.UI.ViewModels;
 
 public class MainWindowViewModel : INotifyPropertyChanged
 {
-    // 页面实例缓存池
-    private readonly Dictionary<string, UserControl> _pageCache = [];
+    // 使用null!告诉编译器我们会确保非空
+    private Dictionary<string, UserControl> _pageCache = null!;
+    private UserControl _currentPage = null!;
 
-    // 实现 INotifyPropertyChanged 接口
-    public event PropertyChangedEventHandler PropertyChanged;
+    // 匹配接口的可空声明
+    public event PropertyChangedEventHandler? PropertyChanged;
 
-    // 属性变更通知方法
-    protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+    public MainWindowViewModel()
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        _pageCache = []; // 明确初始化
+        ExecuteNavigation("studentList");
     }
 
-
-    private UserControl _currentPage;
     public UserControl CurrentPage
     {
         get => _currentPage;
@@ -42,38 +33,22 @@ public class MainWindowViewModel : INotifyPropertyChanged
         }
     }
 
-
-    public MainWindowViewModel()
+    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
-        // 初始化默认页面
-        ExecuteNavigation("dashboard");
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
-
-    // ================================= 公开函数 ================================
     public void ExecuteNavigation(string pageKey)
     {
-        // 从缓存获取或创建新实例
         if (!_pageCache.TryGetValue(pageKey, out var page))
         {
             page = pageKey switch
             {
                 //"dashboard" => new DashboardView(),
-                //"monitor" => new MonitorView(),
-                //"reports" => new ReportsView(),
                 _ => new DefaultView()
             };
             _pageCache[pageKey] = page;
         }
-
         CurrentPage = page;
-
-        //// 通知页面激活（可选）
-        //if (page is IActivatablePage activatable)
-        //    activatable.OnActivated();
     }
-
-    
-
-
 }
