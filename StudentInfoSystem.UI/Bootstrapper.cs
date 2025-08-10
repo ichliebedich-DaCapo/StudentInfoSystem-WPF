@@ -32,7 +32,7 @@ namespace StudentInfoSystem.UI
                     services.AddSingleton<IRepository, MockRepository>();
 
                     // 注册视图模型
-                    services.AddSingleton<MainViewModel>();
+                    //services.AddSingleton<MainWindowViewModel>();
                     services.AddSingleton<StudentListViewModel>();
                     // 添加其他需要的ViewModel
                 })
@@ -47,8 +47,10 @@ namespace StudentInfoSystem.UI
             mockService.InitializeMockData();
 
             // 启动主窗口
-            var mainWindow = new MainWindow();
-            mainWindow.DataContext = AppHost.Services.GetRequiredService<MainViewModel>();
+            var mainWindow = new MainWindow
+            {
+                //DataContext = AppHost.Services.GetRequiredService<MainWindowViewModel>()
+            };
             mainWindow.Show();
         }
 

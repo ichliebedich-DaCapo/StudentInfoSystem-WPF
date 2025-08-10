@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using StudentInfoSystem.UI.ViewModels;
+using System.Diagnostics;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -20,7 +21,7 @@ namespace StudentInfoSystem.UI.Views
         public MainWindow()
         {
             InitializeComponent();
-
+            DataContext = new MainWindowViewModel();
         }
 
         // 窗口拖动方法
