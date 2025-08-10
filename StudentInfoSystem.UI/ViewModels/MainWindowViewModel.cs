@@ -71,33 +71,28 @@ public class MainWindowViewModel : INotifyPropertyChanged
             _pageCache[pageKey] = page;
 
             // 显示通知窗口
-            ShowPageNotFoundNotification(pageKey);
+            ShowPageNotFoundAlert(pageKey);
         }
         CurrentPage = page;
     }
 
     // ============================= 私有辅助函数 =============================
-    private void ShowPageNotFoundNotification(string pageKey)
+    // ============================= 私有辅助函数 =============================
+    private static void ShowPageNotFoundAlert(string pageKey)
     {
-        // 创建自定义通知窗口
-        var notification = new NotificationWindow(
-            title: "页面加载问题",
-            message: $"找不到请求的页面: {pageKey}\n已加载默认页面作为替代",
-            icon: "Alert"
-        );
-
-        // 显示通知（非阻塞式）
-        notification.Show();
-
-        // 可选：3秒后自动关闭
-        var timer = new System.Windows.Threading.DispatcherTimer
+        var pageString = pageKey switch
         {
-            Interval = TimeSpan.FromSeconds(3)
+            "studentList" => "学生列表",
+            "statistics" => "统计",
+            "settings" => "设置",
+            _ => "未找到页面"
         };
-        timer.Tick += (sender, e) => {
-            notification.Close();
-            timer.Stop();
-        };
-        timer.Start();
+
+        MessageBox.Show(
+            $"找不到请求的页面: {pageString}\n已加载默认页面作为替代",
+            "页面加载问题",
+            MessageBoxButton.OK,
+            MessageBoxImage.Warning
+        );
     }
 }
