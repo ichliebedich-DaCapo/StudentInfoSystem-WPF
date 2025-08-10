@@ -45,9 +45,6 @@
                                     MenuItemClicked="SideMenu_MenuItemClicked"/>
 
                 <!-- 右侧内容区域 -->
-                <!--<component:ContentCard x:Name="MainContentCard" Grid.Column="1" 
-                                       Title="学生信息概览"
-                                       Placeholder="请从左侧选择功能"/>-->
                 <ContentControl Content="{Binding CurrentPage}" Grid.Column="1" />
             </Grid>
         </Grid>
