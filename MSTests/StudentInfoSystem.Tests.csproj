@@ -16,7 +16,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\StudentInfoSystem.Core\StudentInfoSystem.Core.csproj" />
-    <ProjectReference Include="..\StudentInfoSystem.UI\StudentInfoSystem.UI.csproj" />
   </ItemGroup>
 
 </Project>

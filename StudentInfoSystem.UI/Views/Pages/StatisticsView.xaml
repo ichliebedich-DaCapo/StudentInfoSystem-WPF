@@ -3,122 +3,99 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:local="clr-namespace:StudentInfoSystem.UI.Views.Pages"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+             d:DesignHeight="700" d:DesignWidth="1000">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style TargetType="TextBlock" x:Key="SectionTitle">
+                <Setter Property="FontSize" Value="18"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="#BB86FC"/>
+                <Setter Property="Margin" Value="0,0,0,10"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
 
-        <!-- 标题 -->
-        <TextBlock Text="数据统计概览" 
-                   FontSize="20" 
-                   FontWeight="Bold"
-                   Foreground="#BB86FC"
-                   Margin="10"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="15">
+        <Grid>
+            <!-- 标题和过滤选项 -->
+            <StackPanel Margin="0,0,0,20">
+                <TextBlock Text="数据统计分析" FontSize="24" FontWeight="Bold" Foreground="#BB86FC"/>
 
-        <!-- 统计卡片容器 -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="10">
-                <!-- 学院分布饼图 -->
-                <Border Style="{StaticResource GlassBorder}" Margin="0,0,0,15">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal" Margin="0,15,0,0">
+                    <ComboBox Width="200" Margin="0,0,10,0"
+                              ItemsSource="{Binding Colleges}"
+                              SelectedItem="{Binding SelectedCollege}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
 
-                        <TextBlock Text="学院分布" 
-                                   FontWeight="SemiBold"
-                                   Margin="10,10,10,5"
-                                   Foreground="White"/>
+                    <ComboBox Width="200" 
+                              ItemsSource="{Binding AcademicYears}"
+                              SelectedItem="{Binding SelectedYear}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
 
-                        <lvc:PieChart Grid.Row="1" 
-                                      InnerRadius="70"
-                                      LegendLocation="Right"
-                                      Margin="10">
-                            <lvc:PieChart.Series>
-                                <lvc:PieSeries Values="30" 
-                                               Title="计算机学院"
-                                               DataLabels="True"/>
-                                <lvc:PieSeries Values="25" 
-                                               Title="软件学院"
-                                               DataLabels="True"/>
-                                <lvc:PieSeries Values="20" 
-                                               Title="人工智能学院"
-                                               DataLabels="True"/>
-                                <lvc:PieSeries Values="15" 
-                                               Title="电子信息学院"
-                                               DataLabels="True"/>
-                                <lvc:PieSeries Values="10" 
-                                               Title="机械工程学院"
-                                               DataLabels="True"/>
-                            </lvc:PieChart.Series>
-                        </lvc:PieChart>
-                    </Grid>
-                </Border>
-
-                <!-- 柱状图容器 -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- 年级分布 -->
-                    <Border Style="{StaticResource GlassBorder}" Margin="0,0,7.5,0">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Text="年级分布" 
-                                       FontWeight="SemiBold"
-                                       Margin="10,10,10,5"
-                                       Foreground="White"/>
-
-                            <lvc:CartesianChart Grid.Row="1" Margin="10">
-                                <lvc:CartesianChart.Series>
-                                    <lvc:ColumnSeries Values="120, 95, 80, 60" 
-                                                      Title="人数"/>
-                                </lvc:CartesianChart.Series>
-                                <lvc:CartesianChart.AxisX>
-                                    <lvc:Axis Labels="2020级, 2021级, 2022级, 2023级"/>
-                                </lvc:CartesianChart.AxisX>
-                            </lvc:CartesianChart>
-                        </Grid>
-                    </Border>
-
-                    <!-- 性别分布 -->
-                    <Border Style="{StaticResource GlassBorder}" Grid.Column="1" Margin="7.5,0,0,0">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Text="性别分布" 
-                                       FontWeight="SemiBold"
-                                       Margin="10,10,10,5"
-                                       Foreground="White"/>
-
-                            <lvc:CartesianChart Grid.Row="1" Margin="10">
-                                <lvc:CartesianChart.Series>
-                                    <lvc:RowSeries Values="180, 140" 
-                                                    Title="人数"
-                                                    DataLabels="True"/>
-                                </lvc:CartesianChart.Series>
-                                <lvc:CartesianChart.AxisY>
-                                    <lvc:Axis Labels="男生, 女生"/>
-                                </lvc:CartesianChart.AxisY>
-                            </lvc:CartesianChart>
-                        </Grid>
-                    </Border>
-                </Grid>
+                    <Button Content="刷新数据" Margin="10,0,0,0" Padding="10,5"
+                            Command="{Binding RefreshCommand}"/>
+                </StackPanel>
             </StackPanel>
-        </ScrollViewer>
-    </Grid>
+
+            <!-- 统计卡片网格 -->
+            <ItemsControl ItemsSource="{Binding StatisticsCards}" Margin="0,50,0,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" Rows="2" Margin="0,0,0,20"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource GlassBorder}" Padding="15" Margin="10">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}"/>
+
+                                <!-- 动态图表类型 -->
+                                <lvc:PieChart Series="{Binding PieSeries}" 
+                                              Height="200"
+                                              Margin="0,10,0,0"/>
+
+                                <lvc:CartesianChart Series="{Binding CartesianSeries}" 
+                                                    Height="200"
+                                                    Margin="0,10,0,0"
+                                                    XAxes="{Binding XAxes}"
+                                                    YAxes="{Binding YAxes}"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- 底部详细图表 -->
+            <Grid Margin="0,350,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="学院对比分析" Style="{StaticResource SectionTitle}" Grid.Row="0"/>
+
+                <lvc:CartesianChart Series="{Binding CollegeComparisonSeries}" 
+                                     Grid.Row="1" 
+                                     Height="300" 
+                                     Margin="0,10,0,0"
+                                     XAxes="{Binding CollegeComparisonXAxis}">
+                </lvc:CartesianChart>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
 </UserControl>
