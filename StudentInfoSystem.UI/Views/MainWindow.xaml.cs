@@ -48,5 +48,37 @@ namespace StudentInfoSystem.UI.Views
         {
             Close();
         }
+
+        // 菜单项点击处理
+        private void SideMenu_MenuItemClicked(object sender, RoutedEventArgs e)
+        {
+            if (sender is string menuTag)
+            {
+                switch (menuTag)
+                {
+                    case "Input":
+                        // 处理"输入学生信息"点击
+                        break;
+                    case "Sort":
+                        // 处理"学生信息排序"点击
+                        break;
+                    case "Edit":
+                        // 处理"修改学生信息"点击
+                        break;
+                    case "Delete":
+                        // 处理"删除学生信息"点击
+                        break;
+                    case "Search":
+                        // 处理"查询学生信息"点击
+                        break;
+                    case "Statistics":
+                        // 处理"统计信息"点击
+                        break;
+                    case "Settings":
+                        // 处理"系统设置"点击
+                        break;
+                }
+            }
+        }
     }
 }
