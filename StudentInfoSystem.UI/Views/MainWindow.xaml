@@ -32,42 +32,6 @@
                         MaximizeClicked="MaximizeWindow"
                         CloseClicked="CloseWindow"/>
             
-            <!--<Border Style="{StaticResource GlassBorder}" Grid.Row="0">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/> 
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                     --><!--系统标题--><!-- 
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0">
-                        <materialDesign:PackIcon Kind="AccountGroup" Width="32" Height="32" Foreground="#BB86FC"/>
-                        <TextBlock Text="学生信息管理系统" FontSize="22" FontWeight="Bold" Margin="10,0,0,0" Foreground="White"/>
-                    </StackPanel>
-
-                     --><!--系统时间--><!-- 
-                    <TextBlock Grid.Column="1" Text="2025年8月10日 01:18:03" 
-                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                               FontSize="16" Foreground="#BB86FC"/>
-
-                     --><!--窗口控制按钮--><!-- 
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,10,0">
-                        <Button materialDesign:ButtonAssist.CornerRadius="5"
-                                ToolTip="最小化" Click="MinimizeWindow">
-                            <materialDesign:PackIcon Kind="WindowMinimize" Width="20" Height="20" Foreground="White"/>
-                        </Button>
-                        <Button materialDesign:ButtonAssist.CornerRadius="5"
-                                ToolTip="最大化" Click="MaximizeWindow" Margin="5,0">
-                            <materialDesign:PackIcon Kind="WindowMaximize" Width="20" Height="20" Foreground="White"/>
-                        </Button>
-                        <Button materialDesign:ButtonAssist.CornerRadius="5"
-                                ToolTip="关闭" Click="CloseWindow" Margin="5,0">
-                            <materialDesign:PackIcon Kind="Close" Width="20" Height="20" Foreground="White"/>
-                        </Button>
-                    </StackPanel>
-                </Grid>
-            --><!--</Border>-->
 
             <!-- 主内容区域 -->
             <Grid Grid.Row="1" Margin="0,15,0,0">
