@@ -8,64 +8,65 @@
         mc:Ignorable="d"
         Title="学生信息管理系统" Height="700" Width="1100"
         WindowStyle="None" AllowsTransparency="True"
-        Background="Transparent" ResizeMode="CanResizeWithGrip">
+        Background="Transparent" ResizeMode="CanResizeWithGrip"
+        Loaded="Window_Loaded" SizeChanged="Window_SizeChanged">
 
-    <!-- 外层圆角矩形容器 -->
-    <Border CornerRadius="15" Margin="10" Background="Transparent">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="20" ShadowDepth="0" Color="Black" Opacity="0.3"/>
-        </Border.Effect>
+    <!-- 移除外层Border，直接在Window上应用效果 -->
+    <Grid>
+        <!-- 圆角背景层 -->
+        <Border CornerRadius="15" Background="#0A0A1A" Opacity="0.6">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="20" ShadowDepth="0" Color="Black" Opacity="0.3"/>
+            </Border.Effect>
+        </Border>
 
-        <Grid>
-            <!-- 背景层 -->
-            <Grid>
-                <Grid.Background>
-                    <ImageBrush ImageSource="/Resources/Images/background.jpg" Stretch="UniformToFill" Opacity="0.2"/>
-                </Grid.Background>
-                <Rectangle Fill="#0A0A1A" Opacity="0.6" RadiusX="15" RadiusY="15"/>
-            </Grid>
+        <!-- 背景图片层 -->
+        <Border CornerRadius="15" Margin="0">
+            <Border.Background>
+                <ImageBrush ImageSource="/Resources/Images/background.jpg" Stretch="UniformToFill" Opacity="0.2"/>
+            </Border.Background>
+        </Border>
 
-            <!-- 主内容布局 -->
-            <Grid Margin="15">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
+        <!-- 主内容布局 -->
+        <Grid Margin="15">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-                <!-- 顶部导航栏 -->
-                <component:TitleBar x:Name="AppTitleBar" Grid.Row="0"
-                            MinimizeClicked="MinimizeWindow"
-                            MaximizeClicked="MaximizeWindow"
-                            CloseClicked="CloseWindow"
-                            Background="Transparent"/>
+            <!-- 顶部导航栏 -->
+            <component:TitleBar x:Name="AppTitleBar" Grid.Row="0"
+                        MinimizeClicked="MinimizeWindow"
+                        MaximizeClicked="MaximizeWindow"
+                        CloseClicked="CloseWindow"
+                        Background="Transparent"/>
 
-                <!-- 主内容区域 -->
-                <Grid Grid.Row="1" Margin="0,15,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="250"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
+            <!-- 主内容区域 -->
+            <Grid Grid.Row="1" Margin="0,15,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="250"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-                    <!-- 左侧功能菜单 -->
-                    <Border Grid.Column="0" Margin="0,0,10,0" CornerRadius="10" 
-                            Background="#1A1A2E" Opacity="0.9">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="Black" Opacity="0.2"/>
-                        </Border.Effect>
-                        <component:SideMenu x:Name="AppSideMenu" 
-                                    MenuItemClicked="SideMenu_MenuItemClicked"/>
-                    </Border>
+                <!-- 左侧功能菜单 -->
+                <Border Grid.Column="0" Margin="0,0,10,0" CornerRadius="10" 
+                        Background="#1A1A2E" Opacity="0.9">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="Black" Opacity="0.2"/>
+                    </Border.Effect>
+                    <component:SideMenu x:Name="AppSideMenu" 
+                                MenuItemClicked="SideMenu_MenuItemClicked"/>
+                </Border>
 
-                    <!-- 右侧内容区域 -->
-                    <Border Grid.Column="1" CornerRadius="10" 
-                            Background="#1A1A2E" Opacity="0.9">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="Black" Opacity="0.2"/>
-                        </Border.Effect>
-                        <ContentControl Content="{Binding CurrentPage}" Margin="10"/>
-                    </Border>
-                </Grid>
+                <!-- 右侧内容区域 -->
+                <Border Grid.Column="1" CornerRadius="10" 
+                        Background="#1A1A2E" Opacity="0.9">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="Black" Opacity="0.2"/>
+                    </Border.Effect>
+                    <ContentControl Content="{Binding CurrentPage}" Margin="10"/>
+                </Border>
             </Grid>
         </Grid>
-    </Border>
+    </Grid>
 </Window>

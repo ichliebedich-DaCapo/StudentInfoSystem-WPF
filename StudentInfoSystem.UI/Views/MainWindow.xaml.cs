@@ -65,5 +65,34 @@ namespace StudentInfoSystem.UI.Views
                 _viewModel.ExecuteNavigation(menuTag);
             }
         }
+
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            UpdateWindowClip();
+        }
+        private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            UpdateWindowClip();
+        }
+        private void UpdateWindowClip()
+        {
+            // 仅在非最大化状态下应用圆角裁剪
+            if (WindowState != WindowState.Maximized)
+            {
+                // 创建圆角矩形几何图形
+                RectangleGeometry clipGeometry = new RectangleGeometry(
+                    new Rect(0, 0, ActualWidth, ActualHeight),
+                    15, // 圆角X半径
+                    15  // 圆角Y半径
+                );
+                Clip = clipGeometry;
+            }
+            else
+            {
+                // 最大化时移除裁剪恢复直角
+                Clip = null;
+            }
+        }
+
     }
 }
