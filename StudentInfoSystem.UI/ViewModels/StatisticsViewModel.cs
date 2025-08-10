@@ -15,16 +15,21 @@ namespace StudentInfoSystem.UI.ViewModels
 {
     public class StatisticsViewModel : INotifyPropertyChanged
     {
-        public ObservableCollection<StatisticsCard> StatisticsCards { get; } = new();
-        public ObservableCollection<FilterOption> Colleges { get; } = new();
-        public ObservableCollection<FilterOption> AcademicYears { get; } = new();
+        public ObservableCollection<StatisticsCard> StatisticsCards { get; } = [];
+        public ObservableCollection<FilterOption> Colleges { get; } = [];
+        public ObservableCollection<FilterOption> AcademicYears { get; } = [];
 
-        private FilterOption _selectedCollege;
-        public FilterOption SelectedCollege
+        // 字段声明为可为空
+        private FilterOption? _selectedCollege;
+        private FilterOption? _selectedYear;
+
+        public FilterOption? SelectedCollege
         {
             get => _selectedCollege;
             set
             {
+                if (value == null) return; // 空值检查
+
                 if (_selectedCollege != value)
                 {
                     _selectedCollege = value;
@@ -34,12 +39,13 @@ namespace StudentInfoSystem.UI.ViewModels
             }
         }
 
-        private FilterOption _selectedYear;
-        public FilterOption SelectedYear
+        public FilterOption? SelectedYear
         {
             get => _selectedYear;
             set
             {
+                if (value == null) return; // 空值检查
+
                 if (_selectedYear != value)
                 {
                     _selectedYear = value;
@@ -51,8 +57,8 @@ namespace StudentInfoSystem.UI.ViewModels
 
         public ICommand RefreshCommand => new RelayCommand(RefreshData);
 
-        public ISeries[] CollegeComparisonSeries { get; private set; } = Array.Empty<ISeries>();
-        public Axis[] CollegeComparisonXAxis { get; private set; } = Array.Empty<Axis>();
+        public ISeries[] CollegeComparisonSeries { get; private set; } = [];
+        public Axis[] CollegeComparisonXAxis { get; private set; } = [];
 
         public StatisticsViewModel()
         {
@@ -89,124 +95,124 @@ namespace StudentInfoSystem.UI.ViewModels
             StatisticsCards.Add(new StatisticsCard
             {
                 Title = "学院分布",
-                PieSeries = new ISeries[]
-                {
-                    new PieSeries<double> { Values = new[] { 30d }, Name = "计算机学院" },
-                    new PieSeries<double> { Values = new[] { 25d }, Name = "软件学院" },
-                    new PieSeries<double> { Values = new[] { 20d }, Name = "人工智能学院" },
-                    new PieSeries<double> { Values = new[] { 15d }, Name = "电子信息学院" },
-                    new PieSeries<double> { Values = new[] { 10d }, Name = "机械工程学院" }
-                }
+                PieSeries =
+                [
+                    new PieSeries<double> { Values = [30d], Name = "计算机学院" },
+                    new PieSeries<double> { Values = [25d], Name = "软件学院" },
+                    new PieSeries<double> { Values = [20d], Name = "人工智能学院" },
+                    new PieSeries<double> { Values = [15d], Name = "电子信息学院" },
+                    new PieSeries<double> { Values = [10d], Name = "机械工程学院" }
+                ]
             });
 
             // 年级分布 - 柱状图
             StatisticsCards.Add(new StatisticsCard
             {
                 Title = "年级分布",
-                CartesianSeries = new ISeries[]
-                {
+                CartesianSeries =
+                [
                     new ColumnSeries<double>
                     {
-                        Values = new double[] { 120, 95, 80, 60 },
+                        Values = [120, 95, 80, 60],
                         Name = "学生人数",
                         Fill = new SolidColorPaint(SKColor.Parse("#BB86FC"))
                     }
-                },
-                XAxes = new[]
-                {
+                ],
+                XAxes =
+                [
                     new Axis
                     {
-                        Labels = new[] { "2020级", "2021级", "2022级", "2023级" },
+                        Labels = ["2020级", "2021级", "2022级", "2023级"],
                         LabelsRotation = 0,
                         TextSize = 12
                     }
-                },
-                YAxes = new[]
-                {
+                ],
+                YAxes =
+                [
                     new Axis
                     {
                         Labeler = value => value.ToString("N0")
                     }
-                }
+                ]
             });
 
             // 性别比例 - 横向柱状图
             StatisticsCards.Add(new StatisticsCard
             {
                 Title = "性别比例",
-                CartesianSeries = new ISeries[]
-                {
+                CartesianSeries =
+                [
                     new RowSeries<double>
                     {
-                        Values = new double[] { 180, 140 },
+                        Values = [180, 140],
                         Name = "人数",
                         Fill = new SolidColorPaint(SKColor.Parse("#03DAC6"))
                     }
-                },
-                YAxes = new[]
-                {
+                ],
+                YAxes =
+                [
                     new Axis
                     {
-                        Labels = new[] { "男", "女" },
+                        Labels = ["男", "女"],
                         ShowSeparatorLines = false
                     }
-                },
-                XAxes = new[]
-                {
+                ],
+                XAxes =
+                [
                     new Axis
                     {
                         Labeler = value => value.ToString("N0")
                     }
-                }
+                ]
             });
 
             // 宿舍使用率 - 折线图
             StatisticsCards.Add(new StatisticsCard
             {
                 Title = "宿舍使用率",
-                CartesianSeries = new ISeries[]
-                {
+                CartesianSeries =
+                [
                     new LineSeries<double>
                     {
-                        Values = new double[] { 85, 90, 92, 95, 93 },
+                        Values = [85, 90, 92, 95, 93],
                         Name = "使用率 (%)",
                         Stroke = new SolidColorPaint(SKColor.Parse("#CF6679"), 3),
                         Fill = null,
                         GeometrySize = 8
                     }
-                },
-                XAxes = new[]
-                {
+                ],
+                XAxes =
+                [
                     new Axis
                     {
-                        Labels = new[] { "3月", "4月", "5月", "6月", "7月" },
+                        Labels = ["3月", "4月", "5月", "6月", "7月"],
                         TextSize = 12
                     }
-                },
-                YAxes = new[]
-                {
+                ],
+                YAxes =
+                [
                     new Axis
                     {
                         Labeler = value => $"{value}%",
                         MinLimit = 0,
                         MaxLimit = 100
                     }
-                }
+                ]
             });
         }
 
         private void InitializeCollegeComparison()
         {
             // 学院对比分析数据
-            CollegeComparisonSeries = new ISeries[]
-            {
+            CollegeComparisonSeries =
+            [
                 new ColumnSeries<double>
                 {
-                    Values = new double[] { 150, 120, 100, 90, 80 },
+                    Values = [150, 120, 100, 90, 80],
                     Name = "学生人数",
                     Fill = new SolidColorPaint(SKColor.Parse("#018786"))
                 }
-            };
+            ];
 
             CollegeComparisonXAxis =
             [
@@ -233,8 +239,10 @@ namespace StudentInfoSystem.UI.ViewModels
             OnPropertyChanged(nameof(CollegeComparisonXAxis));
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        // 事件声明为可为空
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
@@ -243,10 +251,10 @@ namespace StudentInfoSystem.UI.ViewModels
     public class StatisticsCard
     {
         public string Title { get; set; } = string.Empty;
-        public ISeries[] PieSeries { get; set; } = Array.Empty<ISeries>();
-        public ISeries[] CartesianSeries { get; set; } = Array.Empty<ISeries>();
-        public Axis[] XAxes { get; set; } = Array.Empty<Axis>();
-        public Axis[] YAxes { get; set; } = Array.Empty<Axis>();
+        public ISeries[] PieSeries { get; set; } = [];
+        public ISeries[] CartesianSeries { get; set; } = [];
+        public Axis[] XAxes { get; set; } = [];
+        public Axis[] YAxes { get; set; } = [];
     }
 
     public class FilterOption
@@ -266,19 +274,22 @@ namespace StudentInfoSystem.UI.ViewModels
     public class RelayCommand : ICommand
     {
         private readonly Action _execute;
-        private readonly Func<bool> _canExecute;
+        private readonly Func<bool>? _canExecute;
 
-        public RelayCommand(Action execute, Func<bool> canExecute = null)
+        public RelayCommand(Action execute, Func<bool>? canExecute = null)
         {
             _execute = execute;
             _canExecute = canExecute;
         }
 
-        public bool CanExecute(object parameter) => _canExecute == null || _canExecute();
+        // 参数改为 object? 以匹配接口
+        public bool CanExecute(object? parameter) => _canExecute == null || _canExecute();
 
-        public void Execute(object parameter) => _execute();
+        // 参数改为 object? 以匹配接口
+        public void Execute(object? parameter) => _execute();
 
-        public event EventHandler CanExecuteChanged
+        // 事件改为可为空
+        public event EventHandler? CanExecuteChanged
         {
             add => CommandManager.RequerySuggested += value;
             remove => CommandManager.RequerySuggested -= value;

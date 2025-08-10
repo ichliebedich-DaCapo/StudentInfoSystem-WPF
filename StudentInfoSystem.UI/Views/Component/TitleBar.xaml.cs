@@ -12,9 +12,9 @@ public partial class TitleBar : UserControl
     }
 
     // 窗口控制事件
-    public event RoutedEventHandler MinimizeClicked;
-    public event RoutedEventHandler MaximizeClicked;
-    public event RoutedEventHandler CloseClicked;
+    public event RoutedEventHandler? MinimizeClicked;
+    public event RoutedEventHandler? MaximizeClicked;
+    public event RoutedEventHandler? CloseClicked;
 
     private void Minimize_Click(object sender, RoutedEventArgs e) =>
         MinimizeClicked?.Invoke(this, e);
