@@ -18,6 +18,7 @@
     <Folder Include="Services\" />
     <Folder Include="User\Scripts\" />
     <Folder Include="Views\Component\" />
+    <Folder Include="Views\Pages\" />
   </ItemGroup>
 
   <ItemGroup>
