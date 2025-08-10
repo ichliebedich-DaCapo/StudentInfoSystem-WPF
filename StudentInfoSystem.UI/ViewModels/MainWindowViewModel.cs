@@ -47,8 +47,8 @@ public class MainWindowViewModel : INotifyPropertyChanged
     {
         NavigateCommand = new RelayCommand<string>(ExecuteNavigation);
 
-        // 预初始化常用页面
-        _pageCache["dashboard"] = new DefaultView();
+        // 初始化默认页面
+        ExecuteNavigation("dashboard");
     }
 
     private void ExecuteNavigation(string pageKey)
