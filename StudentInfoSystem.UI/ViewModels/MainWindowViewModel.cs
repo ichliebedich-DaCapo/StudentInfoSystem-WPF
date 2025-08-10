@@ -17,7 +17,7 @@ public class MainWindowViewModel : INotifyPropertyChanged
     public MainWindowViewModel()
     {
         _pageCache = []; // 明确初始化
-        ExecuteNavigation("studentList");
+        DefaultNavigation();
     }
 
     public UserControl CurrentPage
@@ -38,17 +38,28 @@ public class MainWindowViewModel : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
+    // ============================= 私有成员函数 =============================
+    private void DefaultNavigation()
+    {
+        ExecuteNavigation("studentList");
+    }
+
+
+    // ============================= 公共函数 =============================
     public void ExecuteNavigation(string pageKey)
     {
         if (!_pageCache.TryGetValue(pageKey, out var page))
         {
             page = pageKey switch
             {
-                //"dashboard" => new DashboardView(),
+                "studentList" => new DefaultView(),
+                "statistics" => new StatisticsView(), // 新增统计视图
                 _ => new DefaultView()
             };
             _pageCache[pageKey] = page;
         }
         CurrentPage = page;
     }
+
+
 }

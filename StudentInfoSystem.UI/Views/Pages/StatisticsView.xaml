@@ -1,0 +1,124 @@
+﻿<UserControl x:Class="StudentInfoSystem.UI.Views.Pages.StatisticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 标题 -->
+        <TextBlock Text="数据统计概览" 
+                   FontSize="20" 
+                   FontWeight="Bold"
+                   Foreground="#BB86FC"
+                   Margin="10"/>
+
+        <!-- 统计卡片容器 -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10">
+                <!-- 学院分布饼图 -->
+                <Border Style="{StaticResource GlassBorder}" Margin="0,0,0,15">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="学院分布" 
+                                   FontWeight="SemiBold"
+                                   Margin="10,10,10,5"
+                                   Foreground="White"/>
+
+                        <lvc:PieChart Grid.Row="1" 
+                                      InnerRadius="70"
+                                      LegendLocation="Right"
+                                      Margin="10">
+                            <lvc:PieChart.Series>
+                                <lvc:PieSeries Values="30" 
+                                               Title="计算机学院"
+                                               DataLabels="True"/>
+                                <lvc:PieSeries Values="25" 
+                                               Title="软件学院"
+                                               DataLabels="True"/>
+                                <lvc:PieSeries Values="20" 
+                                               Title="人工智能学院"
+                                               DataLabels="True"/>
+                                <lvc:PieSeries Values="15" 
+                                               Title="电子信息学院"
+                                               DataLabels="True"/>
+                                <lvc:PieSeries Values="10" 
+                                               Title="机械工程学院"
+                                               DataLabels="True"/>
+                            </lvc:PieChart.Series>
+                        </lvc:PieChart>
+                    </Grid>
+                </Border>
+
+                <!-- 柱状图容器 -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 年级分布 -->
+                    <Border Style="{StaticResource GlassBorder}" Margin="0,0,7.5,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="年级分布" 
+                                       FontWeight="SemiBold"
+                                       Margin="10,10,10,5"
+                                       Foreground="White"/>
+
+                            <lvc:CartesianChart Grid.Row="1" Margin="10">
+                                <lvc:CartesianChart.Series>
+                                    <lvc:ColumnSeries Values="120, 95, 80, 60" 
+                                                      Title="人数"/>
+                                </lvc:CartesianChart.Series>
+                                <lvc:CartesianChart.AxisX>
+                                    <lvc:Axis Labels="2020级, 2021级, 2022级, 2023级"/>
+                                </lvc:CartesianChart.AxisX>
+                            </lvc:CartesianChart>
+                        </Grid>
+                    </Border>
+
+                    <!-- 性别分布 -->
+                    <Border Style="{StaticResource GlassBorder}" Grid.Column="1" Margin="7.5,0,0,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="性别分布" 
+                                       FontWeight="SemiBold"
+                                       Margin="10,10,10,5"
+                                       Foreground="White"/>
+
+                            <lvc:CartesianChart Grid.Row="1" Margin="10">
+                                <lvc:CartesianChart.Series>
+                                    <lvc:RowSeries Values="180, 140" 
+                                                    Title="人数"
+                                                    DataLabels="True"/>
+                                </lvc:CartesianChart.Series>
+                                <lvc:CartesianChart.AxisY>
+                                    <lvc:Axis Labels="男生, 女生"/>
+                                </lvc:CartesianChart.AxisY>
+                            </lvc:CartesianChart>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
