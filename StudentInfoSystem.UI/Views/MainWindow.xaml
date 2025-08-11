@@ -14,7 +14,7 @@
     <!-- 移除外层Border，直接在Window上应用效果 -->
     <Grid>
         <!-- 圆角背景层 -->
-        <Border CornerRadius="{StaticResource  WindowCornerRadius}" Background="#0A0A1A" Opacity="0.6">
+        <Border CornerRadius="{StaticResource  WindowCornerRadius}" Background="{DynamicResource BackgroundBrush}" Opacity="0.6">
             <Border.Effect>
                 <StaticResource ResourceKey="WindowShadowEffect"/>
             </Border.Effect>
@@ -49,7 +49,7 @@
 
                 <!-- 左侧功能菜单 -->
                 <Border Grid.Column="0" Margin="0,0,10,0" CornerRadius="10" 
-                        Background="#1A1A2E" Opacity="0.9">
+                        Background="{DynamicResource CardBackgroundBrush}" Opacity="0.9">
                     <Border.Effect>
                         <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="Black" Opacity="0.2"/>
                     </Border.Effect>
@@ -59,7 +59,7 @@
 
                 <!-- 右侧内容区域 -->
                 <Border Grid.Column="1" CornerRadius="10" 
-                        Background="#1A1A2E" Opacity="0.9">
+                        Background="{DynamicResource CardBackgroundBrush}" Opacity="0.9">
                     <Border.Effect>
                         <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="Black" Opacity="0.2"/>
                     </Border.Effect>
