@@ -33,19 +33,7 @@ namespace StudentInfoSystem.UI.ViewModels
             }
         }
 
-        private bool _isDarkTheme;
-        public bool IsDarkTheme
-        {
-            get => _isDarkTheme;
-            set
-            {
-                if (SetField(ref _isDarkTheme, value))
-                {
-                    // 应用主题变更
-                    ApplyTheme();
-                }
-            }
-        }
+
 
         private string _language = "中文";
         public string Language
@@ -77,8 +65,6 @@ namespace StudentInfoSystem.UI.ViewModels
         {
             // 初始化默认主题颜色
             _selectedThemeColor = ThemeColors[0];
-            _isDarkTheme = true; // 默认深色主题
-
 
             // 初始化命令
             ResetSettingsCommand = new RelayCommand(ResetSettings);
@@ -115,22 +101,11 @@ namespace StudentInfoSystem.UI.ViewModels
             OnPropertyChanged(nameof(SelectedThemeColor));
         }
 
-        private void ApplyTheme()
-        {
-            var paletteHelper = new PaletteHelper();
-            var theme = paletteHelper.GetTheme();
-            
-            paletteHelper.SetTheme(theme);
-
-            // 发送全局通知更新UI
-            OnPropertyChanged(nameof(IsDarkTheme));
-        }
 
         private void ResetSettings()
         {
             // 重置到默认设置
             SelectedThemeColor = ThemeColors[0];
-            IsDarkTheme = true;
             Language = "中文";
             AutoSaveEnabled = true;
             SaveInterval = 15;
