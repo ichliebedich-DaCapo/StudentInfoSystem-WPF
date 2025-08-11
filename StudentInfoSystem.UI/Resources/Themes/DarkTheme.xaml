@@ -1,12 +1,15 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- 深色主题画笔 -->
-    <SolidColorBrush x:Key="PrimaryBrush" Color="#BB86FC"/>
-    <SolidColorBrush x:Key="SecondaryBrush" Color="#03DAC6"/>
-    <SolidColorBrush x:Key="BackgroundBrush" Color="#121212"/>
-    <SolidColorBrush x:Key="SurfaceBrush" Color="#1E1E1E"/>
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="White"/>
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#BBBBBB"/>
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#4361ee"/>
+    <SolidColorBrush x:Key="SecondaryBrush" Color="#3f37c9"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#4895ef"/>
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#1d1e2c"/>
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1AFFFFFF"/>
+    <!-- 10% 白色 -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#f8f9fa"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#19FFFFFF"/>
+    <!-- 10% 白色 -->
 
     <!-- 玻璃效果 -->
     <SolidColorBrush x:Key="GlassBrush" Color="#60FFFFFF"/>

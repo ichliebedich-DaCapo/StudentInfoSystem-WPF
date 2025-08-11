@@ -1,0 +1,26 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 卡片样式 -->
+    <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="20"/>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect BlurRadius="20" Opacity="0.3" ShadowDepth="0"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 特殊玻璃面板 -->
+    <Style x:Key="GlassPanelStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
+        <Setter Property="Opacity" Value="0.9"/>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <BlurEffect Radius="5"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
