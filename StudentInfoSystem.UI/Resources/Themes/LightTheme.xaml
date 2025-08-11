@@ -1,10 +1,15 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- 基础色系 -->
-    <Color x:Key="WindowBackgroundColor">#adaeac</Color>
+    <Color x:Key="WindowBackgroundColor">#7dcfb6</Color>
 
     <!-- 标准化笔刷 -->
-    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{StaticResource WindowBackgroundColor}"/>
+    <LinearGradientBrush x:Key="WindowBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#7dcfb6" Offset="0.0"/>
+        <!-- HTML中的薄荷绿 -->
+        <GradientStop Color="#c7f0db" Offset="1.0"/>
+        <!-- HTML中的浅薄荷绿 -->
+    </LinearGradientBrush>
 
     <!-- 文本色系 - 使用深灰增加可读性 -->
     <SolidColorBrush x:Key="TitleForeground" Color="#263238"/>
@@ -17,16 +22,20 @@
     <SolidColorBrush x:Key="ButtonForegroundBrush" Color="White"/>
     <SolidColorBrush x:Key="IconButtonBackground" Color="#252538"/>
 
-
     <!-- 玻璃效果 - 浅色主题下使用轻微阴影 -->
     <SolidColorBrush x:Key="GlassBrush" Color="#80F5F7FA"/>
     <SolidColorBrush x:Key="GlassBorderBrush" Color="#20000000"/>
     
     <!-- 添加玻璃效果参数 -->
-    <Color x:Key="GlassTopColor">#40FFFFFF</Color>
-    <Color x:Key="GlassBottomColor">#20FFFFFF</Color>
-    <Color x:Key="GlassBorderTopColor">#70FFFFFF</Color>
-    <Color x:Key="GlassBorderBottomColor">#40FFFFFF</Color>
-    <Color x:Key="GlassShadowColor">#000000</Color>
+    <Color x:Key="GlassTopColor">#90FFFFFF</Color>
+    <!-- 更透明的白色 -->
+    <Color x:Key="GlassBottomColor">#60FFFFFF</Color>
+    <!-- 半透明白色 -->
+    <Color x:Key="GlassBorderTopColor">#B0FFFFFF</Color>
+    <!-- 亮白色边框 -->
+    <Color x:Key="GlassBorderBottomColor">#80FFFFFF</Color>
+    <!-- 半透明白色边框 -->
+    <Color x:Key="GlassShadowColor">#20000000</Color>
+    <!-- 更淡的阴影 -->
 
 </ResourceDictionary>
