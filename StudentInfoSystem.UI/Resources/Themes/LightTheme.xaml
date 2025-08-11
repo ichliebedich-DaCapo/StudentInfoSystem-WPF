@@ -1,7 +1,7 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- 基础色系 -->
-    <Color x:Key="WindowBackgroundColor">#1d1e2c</Color>
+    <Color x:Key="WindowBackgroundColor">#adaeac</Color>
 
     <!-- 标准化笔刷 -->
     <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{StaticResource WindowBackgroundColor}"/>
