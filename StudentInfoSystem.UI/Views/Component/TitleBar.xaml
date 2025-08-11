@@ -75,11 +75,10 @@
                 </Button>
 
                 <Button x:Name="CloseButton" 
-                Style="{StaticResource WindowControlButton}" 
-                Click="Close_Click"
-                ToolTip="关闭">
-                    <materialDesign:PackIcon Kind="Close" 
-                                     Width="14" Height="14"/>
+                    Style="{StaticResource WindowControlButton}" 
+                    Click="Close_Click"
+                    ToolTip="关闭">
+                    <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
                 </Button>
             </StackPanel>
         </Grid>

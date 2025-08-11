@@ -15,6 +15,7 @@
     <SolidColorBrush x:Key="ButtonHoverBrush" Color="#26E6D4"/>
     <SolidColorBrush x:Key="ButtonPressedBrush" Color="#00C9B1"/>
     <SolidColorBrush x:Key="ButtonForegroundBrush" Color="White"/>
+    <SolidColorBrush x:Key="IconButtonBackground" Color="#252538"/>
 
 
     <!-- 玻璃效果 - 浅色主题下使用轻微阴影 -->

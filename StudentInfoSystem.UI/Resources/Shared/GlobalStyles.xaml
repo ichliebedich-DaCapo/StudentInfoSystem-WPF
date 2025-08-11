@@ -2,19 +2,6 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- 基础按钮样式 -->
-    <Style x:Key="BaseButtonStyle" TargetType="Button">
-        <Setter Property="Padding" Value="12,8"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-    </Style>
-
-    <!-- 主按钮样式 -->
-    <Style x:Key="SideMenuButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
-        <Setter Property="Background" Value="{DynamicResource ButtonBackgroundBrush}"/>
-        <Setter Property="Foreground" Value="{DynamicResource ButtonForegroundBrush}"/>
-    </Style>
 
     <!-- 圆角定义 -->
     <CornerRadius x:Key="ButtonCornerRadius">8</CornerRadius>
@@ -22,6 +9,41 @@
 
     <!-- 按钮阴影效果 -->
     <DropShadowEffect x:Key="ButtonShadow" BlurRadius="8" Opacity="0.2" ShadowDepth="2" Direction="270"/>
+
+
+    <!-- 按钮悬停缩放动画 -->
+    <Style x:Key="ButtonScaleAnimation" TargetType="Button">
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <ScaleTransform ScaleX="1" ScaleY="1"/>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                             To="1.1" Duration="0:0:0.2"/>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                             To="1.1" Duration="0:0:0.2"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                             To="1" Duration="0:0:0.2"/>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                             To="1" Duration="0:0:0.2"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
 
     <!-- 标准按钮样式 -->
     <Style x:Key="RoundedButtonStyle" TargetType="Button">
@@ -72,7 +94,8 @@
     </Style>
 
     <!-- 圆形图标按钮样式 (用于主题切换等图标按钮) -->
-    <Style x:Key="CircleIconButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundedButtonStyle}">
+    <Style x:Key="CircleIconButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonScaleAnimation}">
+        <Setter Property="Background" Value="{DynamicResource IconButtonBackground}"/>
         <Setter Property="Width" Value="36"/>
         <Setter Property="Height" Value="36"/>
         <Setter Property="Padding" Value="0"/>
@@ -121,23 +144,25 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="border" 
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="4">
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="4">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource ButtonHoverBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource ButtonHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource ButtonPressedBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource ButtonPressedBrush}"/>
                         </Trigger>
-                        <!-- 关闭按钮特殊效果 -->
-                        <!--<Trigger Property="Name" Value="CloseButton">
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#e81123"/>
-                                <Setter Property="Foreground" Value="White"/>
-                            </Trigger>
+
+                        <!-- 修复：使用x:Name触发关闭按钮特殊效果 --><!--
+                        <Trigger SourceName="CloseButton" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#e81123"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+                        <Trigger SourceName="CloseButton" Property="IsPressed" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#f1707a"/>
                         </Trigger>-->
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
