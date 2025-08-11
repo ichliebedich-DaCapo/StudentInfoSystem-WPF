@@ -12,18 +12,26 @@ public static class ThemeService
     {
         var app = Application.Current;
 
-        // 清除现有主题资源
-        app.Resources.MergedDictionaries.Clear();
+        // 只移除动态资源（主题和GlobalStyles），避免样式不存在导致抛出异常
+        var dynamicResources = app.Resources.MergedDictionaries
+            .Where(d => d.Source != null && (
+                d.Source.ToString().Contains("Themes/") ||
+                d.Source.ToString().Contains("Shared/GlobalStyles")
+            )).ToList();
 
-        // 加载新主题资源字典
+        foreach (var resource in dynamicResources)
+        {
+            app.Resources.MergedDictionaries.Remove(resource);
+        }
+
+        // 添加新主题资源
         var themeUri = isDarkTheme
             ? new Uri("/Resources/Themes/DarkTheme.xaml", UriKind.Relative)
             : new Uri("/Resources/Themes/LightTheme.xaml", UriKind.Relative);
-
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = themeUri });
 
-        // 添加按钮样式资源
-        var buttonsUri = new Uri("/Resources/Styles/GlobalStyles.xaml", UriKind.Relative);
-        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = buttonsUri });
+        // 添加GlobalStyles
+        var globalUri = new Uri("/Resources/Shared/GlobalStyles.xaml", UriKind.Relative);
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = globalUri });
     }
 }

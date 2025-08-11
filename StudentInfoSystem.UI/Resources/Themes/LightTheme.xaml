@@ -1,37 +1,24 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- 浅色主题画笔 -->
-    <SolidColorBrush x:Key="PrimaryBrush" Color="#7dcfb6"/>
-    <SolidColorBrush x:Key="SecondaryBrush" Color="#a8e6cf"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#ffd3b6"/>
-    <SolidColorBrush x:Key="BackgroundBrush" Color="#f9f9f9"/>
+    <!-- 基础色系 -->
+    <Color x:Key="PrimaryColor">#7dcfb6</Color>
+    <Color x:Key="SecondaryColor">#a8e6cf</Color>
+    <Color x:Key="BackgroundColor">#f9f9f9</Color>
+    <Color x:Key="CardColor">#FFFFFF</Color>
 
-    <!--按钮和卡片的颜色应该相近，但不应该相同-->
-    <!--按钮-->
+    <!-- 文本色系 -->
+    <SolidColorBrush x:Key="TitleForeground" Color="#333333"/>
+    <SolidColorBrush x:Key="BodyForeground" Color="#555555"/>
+
+    <!-- 按钮状态色 -->
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="#e0f0ea"/>
+    <SolidColorBrush x:Key="ButtonPressedBrush" Color="#c8e0d8"/>
     <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#7dcfb6"/>
     <SolidColorBrush x:Key="ButtonForegroundBrush" Color="#ffffff"/>
 
-    <!--卡片-->
-    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#a8e6cf"/>
-    <SolidColorBrush x:Key="CardBorderBrush" Color="#10000000"/>
-    
-    <!-- 玻璃效果 -->
-    <SolidColorBrush x:Key="GlassBrush" Color="#20FFFFFF"/>
-    <SolidColorBrush x:Key="GlassBorderBrush" Color="#10000000"/>
 
-    <!-- 控件样式 -->
-    <Style TargetType="Border" x:Key="GlassBorder">
-        <Setter Property="Background" Value="{StaticResource GlassBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="10"/>
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect BlurRadius="20" 
-                                  Opacity="0.1" 
-                                  ShadowDepth="0" 
-                                  Color="#40000000"/>
-            </Setter.Value>
-        </Setter>
-    </Style>
+    <!-- 玻璃效果 -->
+    <SolidColorBrush x:Key="GlassBrush" Color="#40FFFFFF"/>
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="#20FFFFFF"/>
+    
 </ResourceDictionary>

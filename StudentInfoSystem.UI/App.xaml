@@ -3,8 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:StudentInfoSystem.UI"
              xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <!--原启动代码-->
-    <!--StartupUri="Views/MainWindow.xaml"-->
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -15,7 +13,8 @@
                 <!--<ResourceDictionary Source="pack://application:,,,/MaterialDesignColors;component/Themes/Recommended/Accent/MaterialDesignColor.Lime.xaml" />-->
 
                 
-                <!-- 再加载样式 -->
+                <!-- 加载静态样式 -->
+                <ResourceDictionary Source="/Resources/Styles/WindowControlButton.xaml" />
 
             </ResourceDictionary.MergedDictionaries>
 

@@ -38,18 +38,17 @@
             </Button>
 
             <!-- 窗口控制按钮 -->
-            <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="0,0,10,0">
-                <Button materialDesign:ButtonAssist.CornerRadius="5"
-                        ToolTip="最小化" Click="Minimize_Click">
-                    <materialDesign:PackIcon Kind="WindowMinimize" Width="20" Height="20" Foreground="White"/>
+            <StackPanel Grid.Column="3" Orientation="Horizontal">
+                <Button Style="{StaticResource WindowControlButton}" Click="Minimize_Click" ToolTip="最小化">
+                    <materialDesign:PackIcon Kind="WindowMinimize" Width="14" Height="14"/>
                 </Button>
-                <Button materialDesign:ButtonAssist.CornerRadius="5"
-                        ToolTip="最大化" Click="Maximize_Click" Margin="5,0">
-                    <materialDesign:PackIcon Kind="WindowMaximize" Width="20" Height="20" Foreground="White"/>
+
+                <Button Style="{StaticResource WindowControlButton}" Click="Maximize_Click" ToolTip="最大化">
+                    <materialDesign:PackIcon x:Name="MaximizeIcon" Kind="WindowMaximize" Width="14" Height="14"/>
                 </Button>
-                <Button materialDesign:ButtonAssist.CornerRadius="5"
-                        ToolTip="关闭" Click="Close_Click" Margin="5,0">
-                    <materialDesign:PackIcon Kind="Close" Width="20" Height="20" Foreground="White"/>
+
+                <Button Style="{StaticResource WindowControlButton}" Click="Close_Click" ToolTip="关闭">
+                    <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
                 </Button>
             </StackPanel>
         </Grid>
