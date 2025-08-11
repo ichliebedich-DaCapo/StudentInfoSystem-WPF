@@ -17,25 +17,9 @@
 
             <!-- 系统标题 - 添加渐变效果 -->
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0">
-                <materialDesign:PackIcon Kind="AccountGroup" Width="32" Height="32">
-                    <materialDesign:PackIcon.Foreground>
-                        <!-- 使用渐变画笔 -->
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#03DAC6" Offset="0.0"/>
-                            <!-- 薄荷绿 -->
-                            <GradientStop Color="#FFD7AA" Offset="1.0"/>
-                            <!-- 暖金色 -->
-                        </LinearGradientBrush>
-                    </materialDesign:PackIcon.Foreground>
+                <materialDesign:PackIcon Kind="AccountGroup" Width="32" Height="32" Foreground="{DynamicResource TitleBarIconBrush}">
                 </materialDesign:PackIcon>
-                <TextBlock Text="学生信息管理系统" FontSize="22" FontWeight="Bold" Margin="10,0,0,0">
-                    <TextBlock.Foreground>
-                        <!-- 标题文字同样使用渐变 -->
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#03DAC6" Offset="0.0"/>
-                            <GradientStop Color="#FFD7AA" Offset="0.7"/>
-                        </LinearGradientBrush>
-                    </TextBlock.Foreground>
+                <TextBlock Text="学生信息管理系统" FontSize="22" FontWeight="Bold" Margin="10,0,0,0" Foreground="{DynamicResource TitleBarGradientBrush}">
                 </TextBlock>
             </StackPanel>
 

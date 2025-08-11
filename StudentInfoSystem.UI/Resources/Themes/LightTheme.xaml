@@ -10,10 +10,27 @@
         <GradientStop Color="#c7f0db" Offset="1.0"/>
         <!-- HTML中的浅薄荷绿 -->
     </LinearGradientBrush>
+   
 
     <!-- 文本色系 - 使用深灰增加可读性 -->
     <SolidColorBrush x:Key="TitleForeground" Color="#263238"/>
     <SolidColorBrush x:Key="BodyForeground" Color="#BB86FC"/>
+
+    <!--标题栏-->
+    <LinearGradientBrush x:Key="TitleBarGradientBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#00695C" Offset="0.0"/>
+        <!-- 深青色 -->
+        <GradientStop Color="#00897B" Offset="0.5"/>
+        <!-- 中等青色 -->
+        <GradientStop Color="#4DB6AC" Offset="1.0"/>
+        <!-- 浅青色 -->
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TitleBarIconBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#004D40" Offset="0.0"/>
+        <!-- 深绿 -->
+        <GradientStop Color="#00796B" Offset="1.0"/>
+        <!-- 中绿 -->
+    </LinearGradientBrush>
 
     <!-- 按钮状态色 - 使用薄荷绿为主色 -->
     <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#03DAC6"/>

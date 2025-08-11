@@ -10,6 +10,19 @@
     <SolidColorBrush x:Key="TitleForeground" Color="#E0F7FA"/>
     <SolidColorBrush x:Key="BodyForeground" Color="#B2EBF2"/>
 
+    <LinearGradientBrush x:Key="TitleBarGradientBrush"  StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#03DAC6" Offset="0.0"/>
+        <!-- 薄荷绿 -->
+        <GradientStop Color="#FFD7AA" Offset="1.0"/>
+        <!-- 暖金色 -->
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TitleBarIconBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#03DAC6" Offset="0.0"/>
+        <!-- 薄荷绿 -->
+        <GradientStop Color="#FFD7AA" Offset="1.0"/>
+        <!-- 暖金色 -->
+    </LinearGradientBrush>
+
     <!-- 按钮状态色 - 增加对比度 -->
     <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#4895ef"/>
     <SolidColorBrush x:Key="ButtonHoverBrush" Color="#5FA3F0"/>
