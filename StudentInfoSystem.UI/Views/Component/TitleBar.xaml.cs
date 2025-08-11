@@ -10,9 +10,9 @@ namespace StudentInfoSystem.UI.Views.Component;
 public partial class TitleBar : UserControl
 {
     public TitleBar()
-    {
-        SetThemeIcon(AppSettings.Instance.IsDarkTheme);
+    { 
         InitializeComponent();
+        SetThemeIcon(AppSettings.Instance.IsDarkTheme);
         UpdateTime();
     }
 

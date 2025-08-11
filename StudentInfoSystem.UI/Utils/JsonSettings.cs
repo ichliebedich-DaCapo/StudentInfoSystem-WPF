@@ -12,9 +12,9 @@ public static class JsonSettings
 {
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
+        ReferenceHandler = ReferenceHandler.IgnoreCycles, // 忽略循环引用
         WriteIndented = true,
         IgnoreReadOnlyProperties = true,
-        ReferenceHandler = ReferenceHandler.Preserve,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         Converters = { new JsonStringEnumConverter() }
     };
@@ -59,11 +59,14 @@ public static class JsonSettings
         catch (Exception ex)
         {
             Debug.WriteLine($"保存设置失败: {ex.Message}");
-            MessageBox.Show(
-            "保存设置失败",
-            "设置问题",
-            MessageBoxButton.OK,
-            MessageBoxImage.Warning);
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                MessageBox.Show(
+                    "保存设置失败",
+                    "设置问题",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            });
         }
     }
 

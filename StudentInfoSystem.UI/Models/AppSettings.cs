@@ -16,8 +16,18 @@ namespace StudentInfoSystem.UI.Models;
 
 public class AppSettings : INotifyPropertyChanged
 {
-    private static AppSettings _instance;
-    public static AppSettings Instance => _instance ??= JsonSettings.Load<AppSettings>();
+    private static readonly Lazy<AppSettings> _lazyInstance = new(() =>
+    {
+        try
+        {
+            return JsonSettings.Load<AppSettings>();
+        }
+        catch
+        {
+            return new AppSettings(); // 降级处理
+        }
+    });
+    public static AppSettings Instance => _lazyInstance.Value;
 
     // 所有属性都需要实现属性变更通知
 
@@ -38,13 +48,18 @@ public class AppSettings : INotifyPropertyChanged
     }
 
     // 自动保存方法
-    private void AutoSave()
+    private CancellationTokenSource? _saveToken;
+    private async void AutoSave()
     {
-        // 防抖保存
-        Task.Delay(500).ContinueWith(async _ =>
+        _saveToken?.Cancel();
+        _saveToken = new CancellationTokenSource();
+
+        try
         {
+            await Task.Delay(500, _saveToken.Token);
             await JsonSettings.SaveAsync(this);
-        });
+        }
+        catch (TaskCanceledException) { /* 正常取消 */ }
     }
     // ===================================== 设置 ======================================
 

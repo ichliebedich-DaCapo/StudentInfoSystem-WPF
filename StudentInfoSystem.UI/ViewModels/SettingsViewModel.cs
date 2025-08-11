@@ -106,12 +106,5 @@ namespace StudentInfoSystem.UI.ViewModels
             set => AppSettings.Instance.IsBackgroundImageEnabled = value;
         }
 
-        public bool IsDarkTheme
-        {
-            get => AppSettings.Instance.IsDarkTheme;
-            set => AppSettings.Instance.IsDarkTheme = value;
-        }
-
-
     }
 }
