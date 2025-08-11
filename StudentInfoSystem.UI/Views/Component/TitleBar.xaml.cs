@@ -1,4 +1,6 @@
 ﻿using MaterialDesignThemes.Wpf;
+using StudentInfoSystem.UI.Models;
+using StudentInfoSystem.UI.Services;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -9,6 +11,7 @@ public partial class TitleBar : UserControl
 {
     public TitleBar()
     {
+        SetThemeIcon(AppSettings.Instance.IsDarkTheme);
         InitializeComponent();
         UpdateTime();
     }
@@ -17,7 +20,6 @@ public partial class TitleBar : UserControl
     public event RoutedEventHandler? MinimizeClicked;
     public event RoutedEventHandler? MaximizeClicked;
     public event RoutedEventHandler? CloseClicked;
-    public event EventHandler ThemeToggled;
 
     private void Minimize_Click(object sender, RoutedEventArgs e) =>
         MinimizeClicked?.Invoke(this, e);
@@ -38,11 +40,14 @@ public partial class TitleBar : UserControl
     // 切换主题
     private void ThemeToggle_Click(object sender, RoutedEventArgs e)
     {
-        ThemeToggled?.Invoke(this, EventArgs.Empty);
+        var newTheme = !AppSettings.Instance.IsDarkTheme;
+        AppSettings.Instance.IsDarkTheme = newTheme;
+        SetThemeIcon(newTheme);
     }
     // 更新方法，用于设置正确的图标
     public void SetThemeIcon(bool isDarkTheme)
     {
+        ThemeService.ApplyTheme(isDarkTheme);
         ThemeIcon.Kind = isDarkTheme ? PackIconKind.WeatherSunny : PackIconKind.WeatherNight;
     }
 }

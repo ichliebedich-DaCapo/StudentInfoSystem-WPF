@@ -20,12 +20,19 @@
         </Border>
 
         <!-- 2. 中间层：半透明图片层 -->
-        <Border CornerRadius="{StaticResource WindowCornerRadius}" 
-            Opacity="0.25">
-            <!-- 降低透明度让底层颜色更明显，后续添加一个设置用于设置它 -->
+        <Border x:Name="BackgroundImageBorder" CornerRadius="{StaticResource WindowCornerRadius}" Margin="0">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBackgroundVisible}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <Border.Background>
-                <ImageBrush ImageSource="/Resources/Images/background.jpg" 
-                        Stretch="UniformToFill"/>
+                <ImageBrush ImageSource="/Resources/Images/background.jpg" Stretch="UniformToFill" Opacity="0.25"/>
             </Border.Background>
         </Border>
 

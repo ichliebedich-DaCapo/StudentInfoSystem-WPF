@@ -1,13 +1,14 @@
-﻿using System;
+﻿using StudentInfoSystem.UI.Utils;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading.Tasks;
 
 namespace StudentInfoSystem.UI.Models;
 
@@ -15,13 +16,43 @@ namespace StudentInfoSystem.UI.Models;
 
 public class AppSettings : INotifyPropertyChanged
 {
+    private static AppSettings _instance;
+    public static AppSettings Instance => _instance ??= JsonSettings.Load<AppSettings>();
+
+    // 所有属性都需要实现属性变更通知
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        AutoSave();
+    }
+
+    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
+        field = value;
+        OnPropertyChanged(propertyName);
+        return true;
+    }
+
+    // 自动保存方法
+    private void AutoSave()
+    {
+        // 防抖保存
+        Task.Delay(500).ContinueWith(async _ =>
+        {
+            await JsonSettings.SaveAsync(this);
+        });
+    }
     // ===================================== 设置 ======================================
+
 
     private string _language = "zh-CN";
     private Dictionary<string, bool> _featureToggles = [];
     private double _uiScaling = 1.0;
 
-    public event PropertyChangedEventHandler? PropertyChanged;
 
     [JsonIgnore]
     public Dictionary<string, bool> FeatureToggles
@@ -30,19 +61,6 @@ public class AppSettings : INotifyPropertyChanged
         set => SetField(ref _featureToggles, value);
     }
 
-    private bool _isDarkTheme = true;
-    public bool IsDarkTheme
-    {
-        get => _isDarkTheme;
-        set
-        {
-            if (SetField(ref _isDarkTheme, value))
-            {
-                // 主题改变时通知UI更新
-                OnPropertyChanged();
-            }
-        }
-    }
 
     public string Language
     {
@@ -60,17 +78,15 @@ public class AppSettings : INotifyPropertyChanged
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
 
-    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
 
-    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+
+    
+
+    private bool _isDarkTheme = true;
+    public bool IsDarkTheme
     {
-        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
-        field = value;
-        OnPropertyChanged(propertyName);
-        return true;
+        get => _isDarkTheme;
+        set => SetField(ref _isDarkTheme, value);
     }
 
     // 背景图片按钮是否启用

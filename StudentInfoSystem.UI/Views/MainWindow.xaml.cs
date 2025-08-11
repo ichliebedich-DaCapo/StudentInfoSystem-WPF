@@ -25,32 +25,21 @@ public partial class MainWindow : Window
 {
 
     private readonly MainWindowViewModel _viewModel;// 视图模型
-    private readonly AppSettings _settings;// 应用设置
+    
     public MainWindow()
     {
         // ======================== 前置工作 ========================
-        // 从JSON加载设置
-        _settings = JsonSettings.Load<AppSettings>();
-
-        // 应用保存的主题
-        ThemeService.ApplyTheme(_settings.IsDarkTheme);
 
         // ======================== 前置工作 ========================
 
         InitializeComponent();
 
         // ************************ 后置初始化 ************************
-        // 监听设置变化
-        _settings.PropertyChanged += SettingsChanged;
 
         // 可以在Bootstrapper中注入依赖
         _viewModel = new MainWindowViewModel();
         DataContext = _viewModel;
 
-        AppTitleBar.ThemeToggled += OnThemeToggled;
-
-        // 初始化主题图标
-        AppTitleBar.SetThemeIcon(_settings.IsDarkTheme);
         // ************************ 后置初始化 ************************
     }
 
@@ -124,55 +113,5 @@ public partial class MainWindow : Window
         }
     }
 
-    private readonly Debouncer _saveDebouncer = new(TimeSpan.FromSeconds(1));
-    private void SettingsChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        //if (e.PropertyName == nameof(AppSettings.IsDarkTheme))
-        //{
-        //    ThemeService.ApplyTheme(_settings.IsDarkTheme);
-        //}
-
-        //// 自动保存设置（实际应使用防抖）
-        //JsonSettings.Save(_settings);
-
-        // 使用防抖器避免频繁保存
-        _saveDebouncer.Debounce(() =>
-        {
-            Dispatcher.InvokeAsync(() => JsonSettings.SaveAsync(_settings));
-        });
-    }
-
-    private void OnThemeToggled(object sender, EventArgs e)
-    {
-        // 切换主题
-        _settings.IsDarkTheme = !_settings.IsDarkTheme;
-
-        // 应用新主题
-        ThemeService.ApplyTheme(_settings.IsDarkTheme);
-
-        // 更新主题图标
-        AppTitleBar.SetThemeIcon(_settings.IsDarkTheme);
-    }
 }
 
-// 防抖器实现
-internal class Debouncer
-{
-    private readonly TimeSpan _delay;
-    private CancellationTokenSource? _cts;
-
-    public Debouncer(TimeSpan delay) => _delay = delay;
-
-    public void Debounce(Action action)
-    {
-        _cts?.Cancel();
-        _cts = new CancellationTokenSource();
-
-        Task.Delay(_delay, _cts.Token)
-            .ContinueWith(t =>
-            {
-                if (t.IsCompletedSuccessfully)
-                    action();
-            }, TaskScheduler.FromCurrentSynchronizationContext());
-    }
-}

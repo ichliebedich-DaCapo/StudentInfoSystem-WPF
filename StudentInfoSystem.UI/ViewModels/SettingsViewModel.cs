@@ -1,9 +1,10 @@
-﻿using System.ComponentModel;
+﻿using MaterialDesignThemes.Wpf;
+using StudentInfoSystem.UI.Models;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows.Media;
-using MaterialDesignThemes.Wpf;
-using System.Windows.Input;
 using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
 
 namespace StudentInfoSystem.UI.ViewModels
 {
@@ -96,6 +97,19 @@ namespace StudentInfoSystem.UI.ViewModels
             field = value;
             OnPropertyChanged(propertyName);
             return true;
+        }
+
+        // 直接绑定到单例设置
+        public bool IsBackgroundImageEnabled
+        {
+            get => AppSettings.Instance.IsBackgroundImageEnabled;
+            set => AppSettings.Instance.IsBackgroundImageEnabled = value;
+        }
+
+        public bool IsDarkTheme
+        {
+            get => AppSettings.Instance.IsDarkTheme;
+            set => AppSettings.Instance.IsDarkTheme = value;
         }
 
 
