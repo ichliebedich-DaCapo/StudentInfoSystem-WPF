@@ -12,6 +12,8 @@
                 <ColumnDefinition Width="Auto"/>
                 <!-- 主题切换按钮 -->
                 <ColumnDefinition Width="Auto"/>
+                <!--账号登录-->
+                <ColumnDefinition Width="Auto"/>
                 <!-- 窗口控制按钮 -->
             </Grid.ColumnDefinitions>
 
@@ -26,21 +28,27 @@
             <!-- 系统时间 -->
             <TextBlock x:Name="TimeDisplay" Grid.Column="1" 
                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                       FontSize="16" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                       FontSize="14" FontWeight="Medium" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
 
             <!-- 主题切换按钮 - 使用新的圆形样式 -->
             <Button x:Name="ThemeToggleButton" Grid.Column="2" Style="{DynamicResource CircleIconButtonStyle}"
-            Click="ThemeToggle_Click"
-            Margin="0,0,5,0"
-            ToolTip="切换主题">
+            Click="ThemeToggle_Click" Margin="0,0,5,0" ToolTip="切换主题">
                 <materialDesign:PackIcon x:Name="ThemeIcon" 
-                                 Kind="WeatherNight" 
-                                 Width="20" Height="20"
-                                 Foreground="{DynamicResource BodyForeground}"/>
+                 Kind="WeatherNight" Width="20" Height="20"
+                 Foreground="{DynamicResource BodyForeground}"/>
+            </Button>
+            
+            <!-- 头像按钮 -->
+            <Button x:Name="AvatarButton" Grid.Column="3" 
+                Style="{DynamicResource CircleIconButtonStyle}"
+                Click="AvatarButton_Click" Margin="5,0" ToolTip="用户账号">
+                <!-- 使用Segoe MDL2 Assets字体中的用户图标 -->
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE13D;"  FontSize="16"
+                Foreground="{DynamicResource BodyForeground}" VerticalAlignment="Center"/>
             </Button>
 
             <!-- 窗口控制按钮 -->
-            <StackPanel Grid.Column="3" Orientation="Horizontal">
+            <StackPanel Grid.Column="4" Orientation="Horizontal">
                 <Button x:Name="MinimizeButton" 
                 Style="{DynamicResource WindowControlButton}" 
                 Click="Minimize_Click"

@@ -42,6 +42,36 @@ public partial class MainWindow : Window
 
         // ************************ 后置初始化 ************************
     }
+    // 窗体加载处理，变成真正的圆角矩形
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        UpdateWindowClip();
+    }
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateWindowClip();
+    }
+    private void UpdateWindowClip()
+    {
+        // 仅在非最大化状态下应用圆角裁剪
+        if (WindowState != WindowState.Maximized)
+        {
+            // 创建圆角矩形几何图形
+            var cornerRadius = (CornerRadius)Application.Current.Resources["WindowCornerRadius"];
+            double radiusValue = cornerRadius.TopLeft;
+            RectangleGeometry clipGeometry = new(
+                new Rect(0, 0, ActualWidth, ActualHeight),
+                radiusValue, // 圆角X半径
+                radiusValue  // 圆角Y半径
+            );
+            Clip = clipGeometry;
+        }
+        else
+        {
+            // 最大化时移除裁剪恢复直角
+            Clip = null;
+        }
+    }
 
     // 窗口拖动方法
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
@@ -82,35 +112,9 @@ public partial class MainWindow : Window
         }
     }
 
-    // 窗体加载处理，变成真正的圆角矩形
-    private void Window_Loaded(object sender, RoutedEventArgs e)
+    private void UserAvatar_Click(object sender, RoutedEventArgs e)
     {
-        UpdateWindowClip();
-    }
-    private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        UpdateWindowClip();
-    }
-    private void UpdateWindowClip()
-    {
-        // 仅在非最大化状态下应用圆角裁剪
-        if (WindowState != WindowState.Maximized)
-        {
-            // 创建圆角矩形几何图形
-            var cornerRadius = (CornerRadius)Application.Current.Resources["WindowCornerRadius"];
-            double radiusValue = cornerRadius.TopLeft;
-            RectangleGeometry clipGeometry = new(
-                new Rect(0, 0, ActualWidth, ActualHeight),
-                radiusValue, // 圆角X半径
-                radiusValue  // 圆角Y半径
-            );
-            Clip = clipGeometry;
-        }
-        else
-        {
-            // 最大化时移除裁剪恢复直角
-            Clip = null;
-        }
+
     }
 
 }

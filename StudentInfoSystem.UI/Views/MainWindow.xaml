@@ -47,7 +47,8 @@
             <component:TitleBar x:Name="AppTitleBar" Grid.Row="0"
                         MinimizeClicked="MinimizeWindow"
                         MaximizeClicked="MaximizeWindow"
-                        CloseClicked="CloseWindow"/>
+                        CloseClicked="CloseWindow"
+                         UserAvatarClicked="UserAvatar_Click"/>
 
             <!-- 主内容区域 -->
             <Grid Grid.Row="1" Margin="0,15,0,0">

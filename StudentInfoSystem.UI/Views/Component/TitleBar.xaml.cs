@@ -67,4 +67,12 @@ public partial class TitleBar : UserControl
         ThemeService.ApplyTheme(isDarkTheme);
         ThemeIcon.Kind = isDarkTheme ? PackIconKind.WeatherSunny : PackIconKind.WeatherNight;
     }
+
+    public event RoutedEventHandler? UserAvatarClicked;
+
+    // 头像点击事件处理
+    private void AvatarButton_Click(object sender, RoutedEventArgs e)
+    {
+        UserAvatarClicked?.Invoke(this, e);
+    }
 }
