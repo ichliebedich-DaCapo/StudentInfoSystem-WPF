@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Media;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Media;
 
 namespace StudentInfoSystem.UI.Services;
@@ -22,13 +15,24 @@ public static class ThemeService
 
         // 加载新主题
         var themeUri = isDarkTheme
-            ? new Uri("Themes/DarkTheme.json", UriKind.Relative)
-            : new Uri("Themes/LightTheme.json", UriKind.Relative);
+            ? new Uri("/Resources/Themes/DarkTheme.xaml", UriKind.Relative)
+            : new Uri("/Resources/Themes/LightTheme.xaml", UriKind.Relative);
 
-        LoadThemeFromJson(themeUri);
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = themeUri });
 
-        // 动态调整玻璃效果
-        UpdateGlassEffect(isDarkTheme);
+        // 手动设置Material Design主题
+        if (isDarkTheme)
+        {
+            // 深色主题
+            Application.Current.Resources["PrimaryHueMidBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#BB86FC"));
+            Application.Current.Resources["PrimaryHueMidForeground"] = Brushes.White;
+        }
+        else
+        {
+            // 浅色主题
+            Application.Current.Resources["PrimaryHueMidBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6200EE"));
+            Application.Current.Resources["PrimaryHueMidForeground"] = Brushes.White;
+        }
     }
 
     private static void LoadThemeFromJson(Uri themeUri)

@@ -43,6 +43,11 @@ public partial class MainWindow : Window
         // 可以在Bootstrapper中注入依赖
         _viewModel = new MainWindowViewModel();
         DataContext = _viewModel;
+
+        AppTitleBar.ThemeToggled += OnThemeToggled;
+
+        // 初始化主题图标
+        AppTitleBar.SetThemeIcon(_settings.IsDarkTheme);
     }
 
     // 窗口拖动方法
@@ -131,6 +136,18 @@ public partial class MainWindow : Window
         {
             Dispatcher.InvokeAsync(() => JsonSettings.SaveAsync(_settings));
         });
+    }
+
+    private void OnThemeToggled(object sender, EventArgs e)
+    {
+        // 切换主题
+        _settings.IsDarkTheme = !_settings.IsDarkTheme;
+
+        // 应用新主题
+        ThemeService.ApplyTheme(_settings.IsDarkTheme);
+
+        // 更新主题图标
+        AppTitleBar.SetThemeIcon(_settings.IsDarkTheme);
     }
 }
 

@@ -21,6 +21,18 @@
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        FontSize="16" Foreground="#BB86FC"/>
 
+            <!-- 在窗口控制按钮之前添加 -->
+            <!-- 在窗口控制按钮之前添加主题切换按钮 -->
+            <Button x:Name="ThemeToggleButton" Grid.Column="1" 
+                materialDesign:ButtonAssist.CornerRadius="5"
+                Click="ThemeToggle_Click"
+                Margin="0,0,5,0">
+                <materialDesign:PackIcon x:Name="ThemeIcon" 
+                             Kind="WeatherNight" 
+                             Width="20" Height="20" 
+                             Foreground="White"/>
+            </Button>
+
             <!-- 窗口控制按钮 -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,10,0">
                 <Button materialDesign:ButtonAssist.CornerRadius="5"

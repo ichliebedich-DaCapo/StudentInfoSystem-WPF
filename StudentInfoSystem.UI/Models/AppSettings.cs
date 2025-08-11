@@ -16,7 +16,7 @@ namespace StudentInfoSystem.UI.Models;
 public class AppSettings : INotifyPropertyChanged
 {
     // ===================================== 设置 ======================================
-    private bool _isDarkTheme = true;
+
     private string _language = "zh-CN";
     private Dictionary<string, bool> _featureToggles = [];
     private double _uiScaling = 1.0;
@@ -30,10 +30,18 @@ public class AppSettings : INotifyPropertyChanged
         set => SetField(ref _featureToggles, value);
     }
 
+    private bool _isDarkTheme = true;
     public bool IsDarkTheme
     {
         get => _isDarkTheme;
-        set => SetField(ref _isDarkTheme, value);
+        set
+        {
+            if (SetField(ref _isDarkTheme, value))
+            {
+                // 主题改变时通知UI更新
+                OnPropertyChanged();
+            }
+        }
     }
 
     public string Language
