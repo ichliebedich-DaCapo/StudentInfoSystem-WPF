@@ -22,6 +22,9 @@
         <GradientStop Color="#FFD7AA" Offset="1.0"/>
         <!-- 暖金色 -->
     </LinearGradientBrush>
+    <!-- 紫色 -->
+    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#BB86FC"/>
+    
 
     <!-- 按钮状态色 - 增加对比度 -->
     <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#4895ef"/>

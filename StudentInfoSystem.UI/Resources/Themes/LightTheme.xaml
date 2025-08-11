@@ -31,6 +31,9 @@
         <GradientStop Color="#00796B" Offset="1.0"/>
         <!-- 中绿 -->
     </LinearGradientBrush>
+    <!-- 深青色 -->
+    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#018786"/>
+    
 
     <!-- 按钮状态色 - 使用薄荷绿为主色 -->
     <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#03DAC6"/>
