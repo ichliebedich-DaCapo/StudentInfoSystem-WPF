@@ -1,10 +1,10 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- 基础色系 -->
-    <Color x:Key="PrimaryColor">#7dcfb6</Color>
-    <Color x:Key="SecondaryColor">#a8e6cf</Color>
-    <Color x:Key="BackgroundColor">#f9f9f9</Color>
-    <Color x:Key="CardColor">#FFFFFF</Color>
+    <Color x:Key="WindowBackgroundColor">#1d1e2c</Color>
+
+    <!-- 标准化笔刷 -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{StaticResource WindowBackgroundColor}"/>
 
     <!-- 文本色系 -->
     <SolidColorBrush x:Key="TitleForeground" Color="#333333"/>
@@ -20,5 +20,11 @@
     <!-- 玻璃效果 -->
     <SolidColorBrush x:Key="GlassBrush" Color="#40FFFFFF"/>
     <SolidColorBrush x:Key="GlassBorderBrush" Color="#20FFFFFF"/>
-    
+    <!-- 添加玻璃效果参数 -->
+    <Color x:Key="GlassTopColor">#40FFFFFF</Color>
+    <Color x:Key="GlassBottomColor">#20FFFFFF</Color>
+    <Color x:Key="GlassBorderTopColor">#70FFFFFF</Color>
+    <Color x:Key="GlassBorderBottomColor">#40FFFFFF</Color>
+    <Color x:Key="GlassShadowColor">#000000</Color>
+
 </ResourceDictionary>

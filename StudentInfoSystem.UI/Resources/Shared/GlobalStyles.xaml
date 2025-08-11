@@ -17,7 +17,7 @@
     </Style>
 
 
-    <!-- 卡片样式 -->
+    <!-- 卡片样式 --><!--
     <Style x:Key="CardStyle" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
@@ -31,7 +31,7 @@
         </Setter>
     </Style>
 
-    <!-- 特殊玻璃面板 -->
+    --><!-- 特殊玻璃面板 --><!--
     <Style x:Key="GlassPanelStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
         <Setter Property="Opacity" Value="0.9"/>
         <Setter Property="Effect">
@@ -39,6 +39,47 @@
                 <BlurEffect Radius="5"/>
             </Setter.Value>
         </Setter>
+    </Style>-->
+
+    <!-- 文档3：添加玻璃卡片样式 -->
+    <Style x:Key="GlassCardStyle" TargetType="Border">
+        <!-- 其他设置保持不变 -->
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                    <GradientStop Color="{DynamicResource GlassTopColor}" Offset="0"/>
+                    <GradientStop Color="{DynamicResource GlassBottomColor}" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="BorderBrush">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="{DynamicResource GlassBorderTopColor}" Offset="0"/>
+                    <GradientStop Color="{DynamicResource GlassBorderBottomColor}" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect BlurRadius="20" 
+                              ShadowDepth="0" 
+                              Opacity="0.3" 
+                              Color="{DynamicResource GlassShadowColor}"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 侧边栏专用样式 -->
+    <Style x:Key="SideMenuGlassCardStyle" BasedOn="{StaticResource GlassCardStyle}" TargetType="Border">
+        <Setter Property="Margin" Value="0,0,10,0"/>
+        <Setter Property="Padding" Value="10"/>
+    </Style>
+
+    <!-- 内容区域专用样式 -->
+    <Style x:Key="ContentGlassCardStyle" BasedOn="{StaticResource GlassCardStyle}" TargetType="Border">
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Padding" Value="15"/>
     </Style>
 
 
