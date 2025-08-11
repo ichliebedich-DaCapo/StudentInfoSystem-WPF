@@ -17,9 +17,6 @@
         <Border CornerRadius="{StaticResource WindowCornerRadius}" 
             Background="{DynamicResource WindowBackgroundBrush}" 
             Opacity="1.0">
-            <Border.Effect>
-                <StaticResource ResourceKey="WindowShadowEffect"/>
-            </Border.Effect>
         </Border>
 
         <!-- 2. 中间层：半透明图片层 -->
@@ -31,7 +28,6 @@
                         Stretch="UniformToFill"/>
             </Border.Background>
         </Border>
-
 
         <!-- 3. 最上层：主内容布局 -->
         <Grid Margin="15">
@@ -54,21 +50,13 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- 左侧功能菜单 -->
-                <Border Grid.Column="0" Margin="0,0,10,0" CornerRadius="10" Style="{DynamicResource ContentGlassCardStyle}"
-                        Background="{DynamicResource CardBackgroundBrush}" Opacity="0.9">
-                    <!--<Border.Effect>
-                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="Black" Opacity="0.2"/>
-                    </Border.Effect>-->
+                <Border Grid.Column="0" Margin="0,0,10,0" CornerRadius="10" Style="{DynamicResource ContentGlassCardStyle}">
                     <component:SideMenu x:Name="AppSideMenu" 
                                 MenuItemClicked="SideMenu_MenuItemClicked"/>
                 </Border>
 
                 <!-- 右侧内容区域 -->
-                <Border Grid.Column="1" CornerRadius="10" Style="{DynamicResource ContentGlassCardStyle}"
-                        Background="{DynamicResource CardBackgroundBrush}" Opacity="0.9">
-                    <!--<Border.Effect>
-                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="Black" Opacity="0.2"/>
-                    </Border.Effect>-->
+                <Border Grid.Column="1" CornerRadius="10" Style="{DynamicResource ContentGlassCardStyle}">
                     <ContentControl Content="{Binding CurrentPage}" Margin="10"/>
                 </Border>
             </Grid>
