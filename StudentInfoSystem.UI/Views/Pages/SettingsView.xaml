@@ -7,7 +7,7 @@
              d:DesignHeight="600" d:DesignWidth="800">
 
     <UserControl.Resources>
-        <!-- 简单的开关样式（不依赖MaterialDesign） -->
+        <!-- 开关样式 -->
         <Style x:Key="ToggleSwitchStyle" TargetType="CheckBox">
             <Setter Property="Template">
                 <Setter.Value>
@@ -31,17 +31,21 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="thumb" Property="Fill" Value="#BB86FC"/>
+                                <Setter TargetName="thumb" Property="Fill" 
+                                        Value="{DynamicResource PrimaryHueMidBrush}"/>
                                 <Setter TargetName="thumb" Property="RenderTransform">
                                     <Setter.Value>
                                         <TranslateTransform X="10" />
                                     </Setter.Value>
                                 </Setter>
-                                <Setter Property="Background" Value="#1E1E2E"/>
+                                <Setter Property="Background" 
+                                        Value="{DynamicResource CardBackgroundBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="False">
-                                <Setter TargetName="thumb" Property="Fill" Value="#CCCCCC"/>
-                                <Setter Property="Background" Value="#555555"/>
+                                <Setter TargetName="thumb" Property="Fill" 
+                                        Value="{DynamicResource BodyForeground}"/>
+                                <Setter Property="Background" 
+                                        Value="{DynamicResource CardBorderBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -53,31 +57,78 @@
         <Style x:Key="CardStyle" TargetType="Border">
             <Setter Property="Margin" Value="10,15"/>
             <Setter Property="Padding" Value="0"/>
-            <Setter Property="Background" Value="#ffffff"/>
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="BorderThickness" Value="1"/> 
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <TranslateTransform X="0" Y="0"/>
+                </Setter.Value>
+            </Setter>
             <Setter Property="Effect">
                 <Setter.Value>
                     <DropShadowEffect BlurRadius="10" Opacity="0.1" ShadowDepth="2"/>
                 </Setter.Value>
             </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Y"
+                                                 To="-5" Duration="0:0:0.3"
+                                                 AccelerationRatio="0.3"/>
+                                <DoubleAnimation Storyboard.TargetProperty="Effect.(DropShadowEffect.BlurRadius)"
+                                                 To="15" Duration="0:0:0.3"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Y"
+                                                 To="0" Duration="0:0:0.3"
+                                                 DecelerationRatio="0.3"/>
+                                <DoubleAnimation Storyboard.TargetProperty="Effect.(DropShadowEffect.BlurRadius)"
+                                                 To="10" Duration="0:0:0.3"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <!-- 卡片标题样式 -->
         <Style x:Key="CardHeaderStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#BB86FC"/>
-            <Setter Property="Margin" Value="15,15,15,10"/> 
-            <Setter Property="Padding" Value="0,0,0,10"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}"/>
+            <Setter Property="Margin" Value="15,15,15,10"/>
         </Style>
+
+        <!-- 卡片标题模板（带图标和分割线） -->
+        <DataTemplate x:Key="CardHeaderTemplate">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="Segoe MDL2 Assets"
+                               Text="{Binding Icon}"
+                               Margin="0,0,8,0"
+                               Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                    <TextBlock Text="{Binding Title}" 
+                               Style="{StaticResource CardHeaderStyle}"/>
+                </StackPanel>
+                <Separator Background="{DynamicResource CardBorderBrush}" 
+                           Margin="15,5,15,10"/>
+            </StackPanel>
+        </DataTemplate>
 
         <!-- 设置项容器样式 -->
         <Style x:Key="SettingItemContainer" TargetType="Border">
             <Setter Property="Margin" Value="15,10,15,5"/>
             <Setter Property="Padding" Value="10,10"/>
             <Setter Property="BorderThickness" Value="0 0 0 1"/>
-            <Setter Property="BorderBrush" Value="#555555"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="Background" Value="Transparent"/>
         </Style>
 
@@ -85,7 +136,7 @@
         <Style x:Key="ActionButtonCenter" TargetType="Button">
             <Setter Property="Margin" Value="10,8"/>
             <Setter Property="Padding" Value="15,8"/>
-            <Setter Property="Background" Value="#BB86FC"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="MinWidth" Value="140"/>
@@ -98,40 +149,40 @@
             </Setter>
         </Style>
 
-        <!-- 文本标签样式 -->
+        <!-- 设置项标题样式 -->
         <Style x:Key="SettingTitleStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="Foreground" Value="#BB86FC"/>
+            <Setter Property="Foreground" Value="{DynamicResource BodyForeground}"/>
             <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
     </UserControl.Resources>
 
-    <Grid  >
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- 1. 重构顶部标题区域 -->
+        <!-- 顶部标题区域 -->
         <StackPanel Grid.Row="0" Margin="15,20">
             <TextBlock Text="系统设置" 
                        FontSize="24"
                        FontWeight="Bold"
-                       Foreground="#BB86FC"
+                       Foreground="{DynamicResource PrimaryHueMidBrush}"
                        HorizontalAlignment="Center"/>
 
             <TextBlock Text="配置系统外观和行为选项" 
                        FontSize="14"
-                       Foreground="#B2EBF2"
+                       Foreground="{DynamicResource BodyForeground}"
                        HorizontalAlignment="Center"
                        Margin="0,8,0,15"/>
 
-            <Separator Background="#555555" Margin="0,0,0,10"/>
+            <Separator Background="{DynamicResource CardBorderBrush}" Margin="0,0,0,10"/>
         </StackPanel>
 
-        <!-- 2. 设置内容区域 -->
+        <!-- 内容区域 -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,5">
             <Grid Margin="15,0">
                 <Grid.ColumnDefinitions>
@@ -144,7 +195,9 @@
                     <!-- 外观设置卡片 -->
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <TextBlock Text="外观设置" Style="{StaticResource CardHeaderStyle}"/>
+                            <!-- 使用带图标的标题 -->
+                            <ContentControl Content="{Binding AppearanceHeader}" 
+                                           ContentTemplate="{StaticResource CardHeaderTemplate}"/>
 
                             <!-- 背景图片设置项 -->
                             <Border Style="{StaticResource SettingItemContainer}">
@@ -153,7 +206,10 @@
 
                                     <!-- 启用开关 -->
                                     <StackPanel Orientation="Horizontal" Margin="0,10,0,5">
-                                        <TextBlock Text="启用背景图片" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock Text="启用背景图片" 
+                                                   VerticalAlignment="Center" 
+                                                   Margin="0,0,10,0"
+                                                   Foreground="{DynamicResource BodyForeground}"/>
                                         <CheckBox x:Name="BackgroundToggle" 
                                                   Style="{StaticResource ToggleSwitchStyle}"
                                                   IsChecked="{Binding ShowBackgroundImage}"/>
@@ -169,7 +225,8 @@
 
                                         <TextBox Grid.Column="0" 
                                                  Text="{Binding BackgroundImagePath}"
-                                                 Padding="5"/>
+                                                 Padding="5"
+                                                 Foreground="{DynamicResource BodyForeground}"/>
 
                                         <Button Grid.Column="1" 
                                                 Content="浏览..." 
@@ -184,7 +241,9 @@
                     <!-- 数据设置卡片 -->
                     <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0">
                         <StackPanel>
-                            <TextBlock Text="数据设置" Style="{StaticResource CardHeaderStyle}"/>
+                            <!-- 使用带图标的标题 -->
+                            <ContentControl Content="{Binding DataHeader}" 
+                                           ContentTemplate="{StaticResource CardHeaderTemplate}"/>
 
                             <!-- 自动保存设置项 -->
                             <Border Style="{StaticResource SettingItemContainer}">
@@ -192,20 +251,26 @@
                                     <TextBlock Text="自动保存" Style="{StaticResource SettingTitleStyle}"/>
 
                                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                        <TextBlock Text="启用自动保存" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock Text="启用自动保存" 
+                                                   VerticalAlignment="Center" 
+                                                   Margin="0,0,10,0"
+                                                   Foreground="{DynamicResource BodyForeground}"/>
                                         <CheckBox Style="{StaticResource ToggleSwitchStyle}"
                                                   IsChecked="{Binding AutoSaveEnabled}"/>
                                     </StackPanel>
 
                                     <StackPanel Margin="0,15,0,0">
-                                        <TextBlock Text="保存间隔 (分钟)" Margin="0,0,0,5"/>
+                                        <TextBlock Text="保存间隔 (分钟)" 
+                                                   Margin="0,0,0,5"
+                                                   Foreground="{DynamicResource BodyForeground}"/>
                                         <Slider Minimum="1" Maximum="60" 
                                                 Value="{Binding SaveInterval}"
                                                 TickFrequency="5"
                                                 IsSnapToTickEnabled="True"/>
                                         <TextBlock Text="{Binding SaveInterval, StringFormat='{}{0}分钟'}"
                                                    HorizontalAlignment="Center"
-                                                   Margin="0,5,0,0"/>
+                                                   Margin="0,5,0,0"
+                                                   Foreground="{DynamicResource BodyForeground}"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -218,9 +283,11 @@
                     <!-- 系统操作卡片 -->
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <TextBlock Text="系统操作" Style="{StaticResource CardHeaderStyle}"/>
+                            <!-- 使用带图标的标题 -->
+                            <ContentControl Content="{Binding SystemHeader}" 
+                                           ContentTemplate="{StaticResource CardHeaderTemplate}"/>
 
-                            <!-- 居中排列的按钮 -->
+                            <!-- 操作按钮 -->
                             <StackPanel HorizontalAlignment="Center" Margin="0,10">
                                 <Button Content="重置设置" 
                                         Style="{StaticResource ActionButtonCenter}"
@@ -242,7 +309,9 @@
                     <!-- 高级设置卡片 -->
                     <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0">
                         <StackPanel>
-                            <TextBlock Text="高级设置" Style="{StaticResource CardHeaderStyle}"/>
+                            <!-- 使用带图标的标题 -->
+                            <ContentControl Content="{Binding AdvancedHeader}" 
+                                           ContentTemplate="{StaticResource CardHeaderTemplate}"/>
 
                             <!-- 安全设置项 -->
                             <Border Style="{StaticResource SettingItemContainer}">
@@ -250,8 +319,11 @@
                                     <TextBlock Text="安全设置" Style="{StaticResource SettingTitleStyle}"/>
 
                                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                        <TextBlock Text="自动锁定时间" VerticalAlignment="Center"/>
-                                        <ComboBox Margin="10,0,0,0" Width="100">
+                                        <TextBlock Text="自动锁定时间" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource BodyForeground}"/>
+                                        <ComboBox Margin="10,0,0,0" Width="100"
+                                                  Foreground="{DynamicResource BodyForeground}">
                                             <ComboBoxItem>5分钟</ComboBoxItem>
                                             <ComboBoxItem>15分钟</ComboBoxItem>
                                             <ComboBoxItem>30分钟</ComboBoxItem>
@@ -265,14 +337,14 @@
             </Grid>
         </ScrollViewer>
 
-        <!-- 底部信息区域 -->
+        <!-- 底部信息 -->
         <Border Grid.Row="2"  Padding="10">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <TextBlock Text="学生信息管理系统 v1.0.0" 
-                           Foreground="#B2EBF2"
+                           Foreground="{DynamicResource BodyForeground}"
                            Margin="0,0,10,0"/>
                 <TextBlock Text="© 2025 信息工程学院 | 东2-223重工" 
-                           Foreground="#B2EBF2"/>
+                           Foreground="{DynamicResource BodyForeground}"/>
             </StackPanel>
         </Border>
     </Grid>
