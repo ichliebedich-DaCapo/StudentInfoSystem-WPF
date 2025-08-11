@@ -6,9 +6,9 @@
     <!-- 标准化笔刷 -->
     <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{StaticResource WindowBackgroundColor}"/>
 
-    <!-- 文本色系 -->
-    <SolidColorBrush x:Key="TitleForeground" Color="#333333"/>
-    <SolidColorBrush x:Key="BodyForeground" Color="#555555"/>
+    <!-- 文本色系 - 使用深灰增加可读性 -->
+    <SolidColorBrush x:Key="TitleForeground" Color="#263238"/>
+    <SolidColorBrush x:Key="BodyForeground" Color="#BB86FC"/>
 
     <!-- 按钮状态色 - 使用薄荷绿为主色 -->
     <SolidColorBrush x:Key="ButtonHoverBrush" Color="#E0F7FA"/>
