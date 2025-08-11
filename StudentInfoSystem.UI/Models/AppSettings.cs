@@ -1,0 +1,69 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace StudentInfoSystem.UI.Models;
+
+
+
+public class AppSettings : INotifyPropertyChanged
+{
+    // ===================================== 设置 ======================================
+    private bool _isDarkTheme = true;
+    private string _language = "zh-CN";
+    private Dictionary<string, bool> _featureToggles = [];
+    private double _uiScaling = 1.0;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    [JsonIgnore]
+    public Dictionary<string, bool> FeatureToggles
+    {
+        get => _featureToggles;
+        set => SetField(ref _featureToggles, value);
+    }
+
+    public bool IsDarkTheme
+    {
+        get => _isDarkTheme;
+        set => SetField(ref _isDarkTheme, value);
+    }
+
+    public string Language
+    {
+        get => _language;
+        set => SetField(ref _language, value);
+    }
+
+    public double UiScaling
+    {
+        get => _uiScaling;
+        set => SetField(ref _uiScaling, value);
+    }
+
+    // 支持任意类型的数据存储
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+
+    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
+        field = value;
+        OnPropertyChanged(propertyName);
+        return true;
+    }
+
+    // ===================================== 配置信息 ======================================
+}
