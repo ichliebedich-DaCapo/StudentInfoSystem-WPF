@@ -3,49 +3,36 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="800">
 
     <UserControl.Resources>
-        <!-- 开关样式 -->
-        <Style x:Key="ToggleSwitchStyle" TargetType="CheckBox">
+        <!-- 改进的开关样式 - 使用MaterialDesign的ToggleButton -->
+        <Style x:Key="ModernToggleSwitch" TargetType="ToggleButton">
+            <Setter Property="Width" Value="50"/>
+            <Setter Property="Height" Value="25"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
+                    <ControlTemplate TargetType="ToggleButton">
                         <Border Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
+                                CornerRadius="12.5"
                                 BorderThickness="1"
-                                CornerRadius="10"
-                                Width="40"
-                                Height="20">
-                            <Ellipse x:Name="thumb" 
-                                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                     Width="18" Height="18"
-                                     Fill="White"
-                                     Margin="{TemplateBinding Padding}">
-                                <Ellipse.RenderTransform>
-                                    <TranslateTransform X="-10" />
-                                </Ellipse.RenderTransform>
-                            </Ellipse>
+                                BorderBrush="{DynamicResource PrimaryHueMidBrush}">
+                            <Grid>
+                                <Ellipse x:Name="thumb" 
+                                         Width="21" Height="21"
+                                         HorizontalAlignment="Left"
+                                         VerticalAlignment="Center"
+                                         Margin="2"
+                                         Fill="{DynamicResource PrimaryHueMidBrush}"/>
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="thumb" Property="Fill" 
-                                        Value="{DynamicResource PrimaryHueMidBrush}"/>
-                                <Setter TargetName="thumb" Property="RenderTransform">
-                                    <Setter.Value>
-                                        <TranslateTransform X="10" />
-                                    </Setter.Value>
-                                </Setter>
-                                <Setter Property="Background" 
-                                        Value="{DynamicResource CardBackgroundBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="False">
-                                <Setter TargetName="thumb" Property="Fill" 
-                                        Value="{DynamicResource BodyForeground}"/>
-                                <Setter Property="Background" 
-                                        Value="{DynamicResource CardBorderBrush}"/>
+                                <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="thumb" Property="Fill" Value="White"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -106,22 +93,6 @@
             <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}"/>
             <Setter Property="Margin" Value="15,15,15,10"/>
         </Style>
-
-        <!-- 卡片标题模板（带图标和分割线） -->
-        <DataTemplate x:Key="CardHeaderTemplate">
-            <StackPanel>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock FontFamily="Segoe MDL2 Assets"
-                               Text="{Binding Icon}"
-                               Margin="0,0,8,0"
-                               Foreground="{DynamicResource PrimaryHueMidBrush}"/>
-                    <TextBlock Text="{Binding Title}" 
-                               Style="{StaticResource CardHeaderStyle}"/>
-                </StackPanel>
-                <Separator Background="{DynamicResource CardBorderBrush}" 
-                           Margin="15,5,15,10"/>
-            </StackPanel>
-        </DataTemplate>
 
         <!-- 设置项容器样式 -->
         <Style x:Key="SettingItemContainer" TargetType="Border">
@@ -184,20 +155,22 @@
 
         <!-- 内容区域 -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,5">
-            <Grid Margin="15,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
+            <UniformGrid Columns="2" Margin="15,0">
                 <!-- 左侧列 -->
-                <StackPanel Grid.Column="0">
+                <StackPanel>
                     <!-- 外观设置卡片 -->
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <!-- 使用带图标的标题 -->
-                            <ContentControl Content="{Binding AppearanceHeader}" 
-                                           ContentTemplate="{StaticResource CardHeaderTemplate}"/>
+                            <!-- 卡片标题带图标和分割线 -->
+                            <StackPanel Margin="15,15,15,10">
+                                <StackPanel Orientation="Horizontal">
+                                    <md:PackIcon Kind="Palette" Width="20" Height="20"
+                                                  Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="外观设置" Style="{StaticResource CardHeaderStyle}"/>
+                                </StackPanel>
+                                <Separator Background="{DynamicResource CardBorderBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
 
                             <!-- 背景图片设置项 -->
                             <Border Style="{StaticResource SettingItemContainer}">
@@ -210,9 +183,9 @@
                                                    VerticalAlignment="Center" 
                                                    Margin="0,0,10,0"
                                                    Foreground="{DynamicResource BodyForeground}"/>
-                                        <CheckBox x:Name="BackgroundToggle" 
-                                                  Style="{StaticResource ToggleSwitchStyle}"
-                                                  IsChecked="{Binding ShowBackgroundImage}"/>
+                                        <ToggleButton x:Name="BackgroundToggle" 
+                                                      Style="{StaticResource ModernToggleSwitch}"
+                                                      IsChecked="{Binding ShowBackgroundImage}"/>
                                     </StackPanel>
 
                                     <!-- 背景图片路径 -->
@@ -241,9 +214,16 @@
                     <!-- 数据设置卡片 -->
                     <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0">
                         <StackPanel>
-                            <!-- 使用带图标的标题 -->
-                            <ContentControl Content="{Binding DataHeader}" 
-                                           ContentTemplate="{StaticResource CardHeaderTemplate}"/>
+                            <!-- 卡片标题带图标和分割线 -->
+                            <StackPanel Margin="15,15,15,10">
+                                <StackPanel Orientation="Horizontal">
+                                    <md:PackIcon Kind="Database" Width="20" Height="20"
+                                                  Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="数据设置" Style="{StaticResource CardHeaderStyle}"/>
+                                </StackPanel>
+                                <Separator Background="{DynamicResource CardBorderBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
 
                             <!-- 自动保存设置项 -->
                             <Border Style="{StaticResource SettingItemContainer}">
@@ -255,8 +235,8 @@
                                                    VerticalAlignment="Center" 
                                                    Margin="0,0,10,0"
                                                    Foreground="{DynamicResource BodyForeground}"/>
-                                        <CheckBox Style="{StaticResource ToggleSwitchStyle}"
-                                                  IsChecked="{Binding AutoSaveEnabled}"/>
+                                        <ToggleButton Style="{StaticResource ModernToggleSwitch}"
+                                                      IsChecked="{Binding AutoSaveEnabled}"/>
                                     </StackPanel>
 
                                     <StackPanel Margin="0,15,0,0">
@@ -279,13 +259,20 @@
                 </StackPanel>
 
                 <!-- 右侧列 -->
-                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                <StackPanel Margin="10,0,0,0">
                     <!-- 系统操作卡片 -->
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <!-- 使用带图标的标题 -->
-                            <ContentControl Content="{Binding SystemHeader}" 
-                                           ContentTemplate="{StaticResource CardHeaderTemplate}"/>
+                            <!-- 卡片标题带图标和分割线 -->
+                            <StackPanel Margin="15,15,15,10">
+                                <StackPanel Orientation="Horizontal">
+                                    <md:PackIcon Kind="Cog" Width="20" Height="20"
+                                                  Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="系统操作" Style="{StaticResource CardHeaderStyle}"/>
+                                </StackPanel>
+                                <Separator Background="{DynamicResource CardBorderBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
 
                             <!-- 操作按钮 -->
                             <StackPanel HorizontalAlignment="Center" Margin="0,10">
@@ -306,35 +293,35 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- 高级设置卡片 -->
+                    <!-- 更多设置卡片 -->
                     <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0">
                         <StackPanel>
-                            <!-- 使用带图标的标题 -->
-                            <ContentControl Content="{Binding AdvancedHeader}" 
-                                           ContentTemplate="{StaticResource CardHeaderTemplate}"/>
-
-                            <!-- 安全设置项 -->
-                            <Border Style="{StaticResource SettingItemContainer}">
-                                <StackPanel>
-                                    <TextBlock Text="安全设置" Style="{StaticResource SettingTitleStyle}"/>
-
-                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                        <TextBlock Text="自动锁定时间" 
-                                                   VerticalAlignment="Center"
-                                                   Foreground="{DynamicResource BodyForeground}"/>
-                                        <ComboBox Margin="10,0,0,0" Width="100"
-                                                  Foreground="{DynamicResource BodyForeground}">
-                                            <ComboBoxItem>5分钟</ComboBoxItem>
-                                            <ComboBoxItem>15分钟</ComboBoxItem>
-                                            <ComboBoxItem>30分钟</ComboBoxItem>
-                                        </ComboBox>
-                                    </StackPanel>
+                            <!-- 卡片标题带图标和分割线 -->
+                            <StackPanel Margin="15,15,15,10">
+                                <StackPanel Orientation="Horizontal">
+                                    <md:PackIcon Kind="DotsHorizontal" Width="20" Height="20"
+                                                  Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="更多设置" Style="{StaticResource CardHeaderStyle}"/>
                                 </StackPanel>
+                                <Separator Background="{DynamicResource CardBorderBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
+
+                            <!-- 开发中提示 -->
+                            <Border Style="{StaticResource SettingItemContainer}" Height="120">
+                                <Grid>
+                                    <TextBlock Text="开发中，敬请期待..." 
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               FontStyle="Italic"
+                                               Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                               FontSize="16"/>
+                                </Grid>
                             </Border>
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Grid>
+            </UniformGrid>
         </ScrollViewer>
 
         <!-- 底部信息 -->
