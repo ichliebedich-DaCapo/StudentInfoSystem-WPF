@@ -16,10 +16,6 @@
 
                 
                 <!-- 再加载样式 -->
-                <!--<ResourceDictionary Source="/Resources/Styles/GlassStyles.xaml"/>-->
-                <!--<ResourceDictionary Source="/Resources/Styles/ButtonStyles.xaml"/>-->
-                <ResourceDictionary Source="/Resources/Styles/CardStyles.xaml"/>
-
 
             </ResourceDictionary.MergedDictionaries>
 

@@ -21,7 +21,7 @@ public static class ThemeService
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = themeUri });
 
         // 添加按钮样式资源
-        var buttonsUri = new Uri("/Resources/Styles/ButtonStyles.xaml", UriKind.Relative);
+        var buttonsUri = new Uri("/Resources/Styles/GlobalStyles.xaml", UriKind.Relative);
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = buttonsUri });
     }
 }
