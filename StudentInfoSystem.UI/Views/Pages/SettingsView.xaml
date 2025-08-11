@@ -224,7 +224,7 @@
                     </Border>
 
                     <!-- 数据设置卡片 -->
-                    <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0">
+                    <Border Style="{StaticResource CardStyle}" >
                         <StackPanel>
                             <!-- 卡片标题带图标和分割线 -->
                             <StackPanel Margin="15,5,15,10">
@@ -305,7 +305,7 @@
                     </Border>
 
                     <!-- 更多设置卡片 -->
-                    <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0">
+                    <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
                             <!-- 卡片标题带图标和分割线 -->
                             <StackPanel Margin="15,15,15,10">
