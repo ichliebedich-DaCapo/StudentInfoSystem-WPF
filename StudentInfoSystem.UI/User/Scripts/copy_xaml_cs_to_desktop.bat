@@ -1,20 +1,20 @@
-ï»¿@echo off
+@echo off
 setlocal enabledelayedexpansion
 
 echo Script execution started
 echo.
 
-REM è®¾ç½®è§„èŒƒåŒ–çš„åŸºç¡€ç›®å½•è·¯å¾„
+REM ÉèÖÃ¹æ·¶»¯µÄ»ù´¡Ä¿Â¼Â·¾¶
 for %%A in ("%~dp0..\..") do set "BASE_DIR=%%~fA"
 echo Base directory: %BASE_DIR%
 echo.
 
-REM è®¾ç½®æ¡Œé¢ç›®æ ‡ç›®å½•
+REM ÉèÖÃ×ÀÃæÄ¿±êÄ¿Â¼
 set "DEST_DIR=%USERPROFILE%\Desktop\StudentInfoSystem.UI"
 echo Target directory: %DEST_DIR%
 echo.
 
-REM æ¸…ç†å¹¶é‡å»ºç›®æ ‡ç›®å½•
+REM ÇåÀí²¢ÖØ½¨Ä¿±êÄ¿Â¼
 if exist "%DEST_DIR%" (
     echo Clearing target directory...
     rmdir /s /q "%DEST_DIR%"
@@ -23,7 +23,7 @@ echo Creating target directory...
 mkdir "%DEST_DIR%"
 echo.
 
-REM æ–‡ä»¶å¤„ç†ä¸»å¾ªçŽ¯
+REM ÎÄ¼þ´¦ÀíÖ÷Ñ­»·
 echo Scanning and copying files...
 set file_count=0
 set skip_count=0
@@ -31,14 +31,14 @@ set skip_count=0
 for /f "delims=" %%F in ('dir /b /s /a-d "%BASE_DIR%\*.cs" "%BASE_DIR%\*.xaml"') do (
     set "file_path=%%F"
     
-    REM èŽ·å–ç›¸å¯¹è·¯å¾„å¹¶è½¬æ¢ä¸ºæ‰å¹³æ–‡ä»¶å
+    REM »ñÈ¡Ïà¶ÔÂ·¾¶²¢×ª»»Îª±âÆ½ÎÄ¼þÃû
     set "rel_path=!file_path:%BASE_DIR%\=!"
     set "flat_name=!rel_path:\=_!"
     
-    REM ç‰¹æ®Šå¤„ç†XAMLæ–‡ä»¶æ‰©å±•å
+    REM ÌØÊâ´¦ÀíXAMLÎÄ¼þÀ©Õ¹Ãû
     if "%%~xF"==".xaml" set "flat_name=!flat_name:.xaml=.txt!"
     
-    REM è·³è¿‡ä¸éœ€è¦çš„æ–‡ä»¶ï¼ˆä»¥binæˆ–objå¼€å¤´ï¼‰
+    REM Ìø¹ý²»ÐèÒªµÄÎÄ¼þ£¨ÒÔbin»òobj¿ªÍ·£©
     if "!flat_name:~0,3!"=="bin" (
         echo Skipping bin file: !flat_name!
         set /a skip_count+=1
@@ -46,7 +46,7 @@ for /f "delims=" %%F in ('dir /b /s /a-d "%BASE_DIR%\*.cs" "%BASE_DIR%\*.xaml"')
         echo Skipping obj file: !flat_name!
         set /a skip_count+=1
     ) else (
-        REM å¤åˆ¶æœ‰æ•ˆæ–‡ä»¶
+        REM ¸´ÖÆÓÐÐ§ÎÄ¼þ
         set /a file_count+=1
         echo Copying [!file_count!]: %%~nxF as !flat_name!
         copy /y "%%F" "%DEST_DIR%\!flat_name!" >nul
@@ -59,7 +59,7 @@ echo   Total files processed: %file_count%
 echo   Files skipped: %skip_count%
 echo.
 
-REM æ˜¾ç¤ºæœ€ç»ˆç»“æžœ
+REM ÏÔÊ¾×îÖÕ½á¹û
 echo Final directory contents:
 dir /b "%DEST_DIR%"
 echo.
