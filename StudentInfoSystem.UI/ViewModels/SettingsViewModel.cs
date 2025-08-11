@@ -22,23 +22,7 @@ namespace StudentInfoSystem.UI.ViewModels
         }
 
 
-        // 主题颜色集合
-        public SolidColorBrush[] ThemeColors { get; } =
-        {
-            new SolidColorBrush(Color.FromRgb(187, 134, 252)), // 紫色
-            new SolidColorBrush(Color.FromRgb(3, 218, 198)),   // 青色
-            new SolidColorBrush(Color.FromRgb(207, 102, 121)), // 粉色
-            new SolidColorBrush(Color.FromRgb(1, 135, 134)),   // 深青
-            new SolidColorBrush(Color.FromRgb(255, 152, 0))    // 橙色
-        };
 
-
-        private string _language = "中文";
-        public string Language
-        {
-            get => _language;
-            set => SetField(ref _language, value);
-        }
 
         private bool _autoSaveEnabled = true;
         public bool AutoSaveEnabled
@@ -63,7 +47,6 @@ namespace StudentInfoSystem.UI.ViewModels
         private void ResetSettings()
         {
             // 重置到默认设置
-            Language = "中文";
             AutoSaveEnabled = true;
             SaveInterval = 15;
 

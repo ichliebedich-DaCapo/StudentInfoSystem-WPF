@@ -10,6 +10,7 @@
     <SolidColorBrush x:Key="TitleForeground" Color="#E0F7FA"/>
     <SolidColorBrush x:Key="BodyForeground" Color="#B2EBF2"/>
 
+    <!--======================= 标题栏 =======================-->
     <LinearGradientBrush x:Key="TitleBarGradientBrush"  StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#03DAC6" Offset="0.0"/>
         <!-- 薄荷绿 -->
@@ -24,7 +25,13 @@
     </LinearGradientBrush>
     <!-- 紫色 -->
     <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#BB86FC"/>
+
+    <!--======================= 卡片 =======================-->
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#252540"/>
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1E1E2E"/>
     
+
+
 
     <!-- 按钮状态色 - 增加对比度 -->
     <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#4895ef"/>
