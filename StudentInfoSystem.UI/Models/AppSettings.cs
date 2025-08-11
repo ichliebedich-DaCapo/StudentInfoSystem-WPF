@@ -73,5 +73,14 @@ public class AppSettings : INotifyPropertyChanged
         return true;
     }
 
+    // 背景图片按钮是否启用
+
+    private bool _isBackgroundImageEnabled = true;
+    public bool IsBackgroundImageEnabled
+    {
+        get => _isBackgroundImageEnabled;
+        set => SetField(ref _isBackgroundImageEnabled, value);
+    }
+
     // ===================================== 配置信息 ======================================
 }

@@ -19,21 +19,6 @@ namespace StudentInfoSystem.UI.ViewModels
             new SolidColorBrush(Color.FromRgb(255, 152, 0))    // 橙色
         };
 
-        private SolidColorBrush _selectedThemeColor;
-        public SolidColorBrush SelectedThemeColor
-        {
-            get => _selectedThemeColor;
-            set
-            {
-                if (SetField(ref _selectedThemeColor, value))
-                {
-                    // 应用主题颜色变更
-                    ApplyThemeColor();
-                }
-            }
-        }
-
-
 
         private string _language = "中文";
         public string Language
@@ -64,7 +49,7 @@ namespace StudentInfoSystem.UI.ViewModels
         public SettingsViewModel()
         {
             // 初始化默认主题颜色
-            _selectedThemeColor = ThemeColors[0];
+
 
             // 初始化命令
             ResetSettingsCommand = new RelayCommand(ResetSettings);
@@ -72,40 +57,10 @@ namespace StudentInfoSystem.UI.ViewModels
             ImportDataCommand = new RelayCommand(ImportData);
         }
 
-        private void ApplyThemeColor()
-        {
-            if (SelectedThemeColor == null) return;
-
-            // 获取当前资源字典
-            var resources = Application.Current.Resources;
-
-            // 更新主色调
-            resources["PrimaryHueMidBrush"] = new SolidColorBrush(SelectedThemeColor.Color);
-            resources["PrimaryHueMidForeground"] = Brushes.White;
-
-            // 更新强调色
-            var accentColor = Color.FromArgb(SelectedThemeColor.Color.A,
-                (byte)(SelectedThemeColor.Color.R * 0.7),
-                (byte)(SelectedThemeColor.Color.G * 0.7),
-                (byte)(SelectedThemeColor.Color.B * 0.7));
-            resources["SecondaryAccentBrush"] = new SolidColorBrush(accentColor);
-
-            // 应用Material Design主题
-            var paletteHelper = new PaletteHelper();
-            var theme = paletteHelper.GetTheme();
-            theme.SetPrimaryColor(SelectedThemeColor.Color);
-            theme.SetSecondaryColor(accentColor);
-            paletteHelper.SetTheme(theme);
-
-            // 发送全局通知更新UI
-            OnPropertyChanged(nameof(SelectedThemeColor));
-        }
-
 
         private void ResetSettings()
         {
             // 重置到默认设置
-            SelectedThemeColor = ThemeColors[0];
             Language = "中文";
             AutoSaveEnabled = true;
             SaveInterval = 15;
@@ -142,7 +97,7 @@ namespace StudentInfoSystem.UI.ViewModels
             OnPropertyChanged(propertyName);
             return true;
         }
+
+
     }
-
-
 }
