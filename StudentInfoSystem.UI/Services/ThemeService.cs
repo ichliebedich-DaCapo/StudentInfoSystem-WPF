@@ -15,8 +15,8 @@ public static class ThemeService
         // 只移除动态资源（主题和GlobalStyles），避免样式不存在导致抛出异常
         var dynamicResources = app.Resources.MergedDictionaries
             .Where(d => d.Source != null && (
-                d.Source.ToString().Contains("Themes/") ||
-                d.Source.ToString().Contains("Shared/GlobalStyles")
+                d.Source.ToString().Contains("Resources/Themes/") ||
+                d.Source.ToString().Contains("Resources/Shared/")
             )).ToList();
 
         foreach (var resource in dynamicResources)
