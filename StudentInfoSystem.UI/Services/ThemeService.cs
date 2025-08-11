@@ -19,13 +19,6 @@ public static class ThemeService
             : new Uri("/Resources/Themes/LightTheme.xaml", UriKind.Relative);
 
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = themeUri });
-
-        // 应用基础背景色到主窗口
-        var backgroundBrush = isDarkTheme
-            ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#121212"))
-            : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F5F5F5"));
-
-        app.Resources["PrimaryBackgroundBrush"] = backgroundBrush;
     }
 
     private static void LoadThemeFromJson(Uri themeUri)
