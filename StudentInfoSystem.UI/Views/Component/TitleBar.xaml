@@ -57,16 +57,32 @@
 
             <!-- 窗口控制按钮 -->
             <StackPanel Grid.Column="3" Orientation="Horizontal">
-                <Button Style="{StaticResource WindowControlButton}" Click="Minimize_Click" ToolTip="最小化">
-                    <materialDesign:PackIcon Kind="WindowMinimize" Width="14" Height="14"/>
+                <Button Style="{StaticResource WindowControlButton}" 
+                        Click="Minimize_Click"
+                        ToolTip="最小化"
+                        Background="Transparent">
+                    <materialDesign:PackIcon Kind="WindowMinimize" 
+                                  Foreground="{DynamicResource BodyForeground}"
+                                  Width="14" Height="14"/>
                 </Button>
 
-                <Button Style="{StaticResource WindowControlButton}" Click="Maximize_Click" ToolTip="最大化">
-                    <materialDesign:PackIcon x:Name="MaximizeIcon" Kind="WindowMaximize" Width="14" Height="14"/>
+                <Button Style="{StaticResource WindowControlButton}" 
+                        Click="Maximize_Click"
+                        ToolTip="最大化"
+                        Background="Transparent">
+                    <materialDesign:PackIcon x:Name="MaximizeIcon" 
+                                  Kind="WindowMaximize" 
+                                  Foreground="{DynamicResource BodyForeground}"
+                                  Width="14" Height="14"/>
                 </Button>
 
-                <Button Style="{StaticResource WindowControlButton}" Click="Close_Click" ToolTip="关闭">
-                    <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
+                <Button Style="{StaticResource WindowControlButton}" 
+                        Click="Close_Click"
+                        ToolTip="关闭"
+                        Background="Transparent">
+                    <materialDesign:PackIcon Kind="Close" 
+                                  Foreground="{DynamicResource BodyForeground}"
+                                  Width="14" Height="14"/>
                 </Button>
             </StackPanel>
         </Grid>
