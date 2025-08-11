@@ -6,6 +6,8 @@ namespace StudentInfoSystem.UI.Services;
 
 public static class ThemeService
 {
+
+
     public static void ApplyTheme(bool isDarkTheme)
     {
         var app = Application.Current;
