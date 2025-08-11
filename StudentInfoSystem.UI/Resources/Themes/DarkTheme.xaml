@@ -11,10 +11,10 @@
     <SolidColorBrush x:Key="BodyForeground" Color="#B2EBF2"/>
 
     <!-- 按钮状态色 - 增加对比度 -->
-    <SolidColorBrush x:Key="ButtonHoverBrush" Color="#585868"/>
-    <SolidColorBrush x:Key="ButtonPressedBrush" Color="#6f6f7f"/>
     <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#4895ef"/>
-    <SolidColorBrush x:Key="ButtonForegroundBrush" Color="#ffffff"/>
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="#5FA3F0"/>
+    <SolidColorBrush x:Key="ButtonPressedBrush" Color="#3D7BD5"/>
+    <SolidColorBrush x:Key="ButtonForegroundBrush" Color="White"/>
 
     <!-- 玻璃效果 - 增加透明度 -->
     <SolidColorBrush x:Key="GlassBrush" Color="#30FFFFFF"/>

@@ -44,45 +44,42 @@
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        FontSize="16" Foreground="{DynamicResource BodyForeground}"/>
 
-            <!-- 在窗口控制按钮之前添加主题切换按钮 -->
-            <Button x:Name="ThemeToggleButton" Grid.Column="2" 
-                materialDesign:ButtonAssist.CornerRadius="5"
-                Click="ThemeToggle_Click"
-                Margin="0,0,5,0">
+            <!-- 主题切换按钮 - 使用新的圆形样式 -->
+            <Button x:Name="ThemeToggleButton" Grid.Column="2" Style="{DynamicResource CircleIconButtonStyle}"
+            Click="ThemeToggle_Click"
+            Margin="0,0,5,0"
+            ToolTip="切换主题">
                 <materialDesign:PackIcon x:Name="ThemeIcon" 
-                             Kind="WeatherNight" 
-                             Width="20" Height="20" 
-                             Foreground="White"/>
+                                 Kind="WeatherNight" 
+                                 Width="20" Height="20"
+                                 Foreground="{DynamicResource BodyForeground}"/>
             </Button>
 
             <!-- 窗口控制按钮 -->
             <StackPanel Grid.Column="3" Orientation="Horizontal">
-                <Button Style="{StaticResource WindowControlButton}" 
-                        Click="Minimize_Click"
-                        ToolTip="最小化"
-                        Background="Transparent">
+                <Button x:Name="MinimizeButton" 
+                Style="{StaticResource WindowControlButton}" 
+                Click="Minimize_Click"
+                ToolTip="最小化">
                     <materialDesign:PackIcon Kind="WindowMinimize" 
-                                  Foreground="{DynamicResource BodyForeground}"
-                                  Width="14" Height="14"/>
+                                     Width="14" Height="14"/>
                 </Button>
 
-                <Button Style="{StaticResource WindowControlButton}" 
-                        Click="Maximize_Click"
-                        ToolTip="最大化"
-                        Background="Transparent">
+                <Button x:Name="MaximizeButton" 
+                Style="{StaticResource WindowControlButton}" 
+                Click="Maximize_Click"
+                ToolTip="最大化">
                     <materialDesign:PackIcon x:Name="MaximizeIcon" 
-                                  Kind="WindowMaximize" 
-                                  Foreground="{DynamicResource BodyForeground}"
-                                  Width="14" Height="14"/>
+                                     Kind="WindowMaximize" 
+                                     Width="14" Height="14"/>
                 </Button>
 
-                <Button Style="{StaticResource WindowControlButton}" 
-                        Click="Close_Click"
-                        ToolTip="关闭"
-                        Background="Transparent">
+                <Button x:Name="CloseButton" 
+                Style="{StaticResource WindowControlButton}" 
+                Click="Close_Click"
+                ToolTip="关闭">
                     <materialDesign:PackIcon Kind="Close" 
-                                  Foreground="{DynamicResource BodyForeground}"
-                                  Width="14" Height="14"/>
+                                     Width="14" Height="14"/>
                 </Button>
             </StackPanel>
         </Grid>
