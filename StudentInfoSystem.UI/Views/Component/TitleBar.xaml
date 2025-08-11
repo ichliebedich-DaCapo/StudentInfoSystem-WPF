@@ -58,7 +58,7 @@
             <!-- 窗口控制按钮 -->
             <StackPanel Grid.Column="3" Orientation="Horizontal">
                 <Button x:Name="MinimizeButton" 
-                Style="{StaticResource WindowControlButton}" 
+                Style="{DynamicResource WindowControlButton}" 
                 Click="Minimize_Click"
                 ToolTip="最小化">
                     <materialDesign:PackIcon Kind="WindowMinimize" 
@@ -66,7 +66,7 @@
                 </Button>
 
                 <Button x:Name="MaximizeButton" 
-                Style="{StaticResource WindowControlButton}" 
+                Style="{DynamicResource WindowControlButton}" 
                 Click="Maximize_Click"
                 ToolTip="最大化">
                     <materialDesign:PackIcon x:Name="MaximizeIcon" 
@@ -74,10 +74,9 @@
                                      Width="14" Height="14"/>
                 </Button>
 
-                <Button x:Name="CloseButton" 
-                    Style="{StaticResource WindowControlButton}" 
-                    Click="Close_Click"
-                    ToolTip="关闭">
+                <!-- 在标题栏中单独处理关闭按钮效果 -->
+                <Button x:Name="CloseButton"  Click="Close_Click" ToolTip="关闭" Style="{DynamicResource WindowCloseButtonStyle}">
+                    <!-- 添加关闭按钮的特殊样式 -->
                     <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
                 </Button>
             </StackPanel>
