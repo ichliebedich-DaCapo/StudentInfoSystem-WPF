@@ -5,12 +5,17 @@
     <SolidColorBrush x:Key="SecondaryBrush" Color="#3f37c9"/>
     <SolidColorBrush x:Key="AccentBrush" Color="#4895ef"/>
     <SolidColorBrush x:Key="BackgroundBrush" Color="#1d1e2c"/>
-    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1AFFFFFF"/>
-    <!-- 10% 白色 -->
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#f8f9fa"/>
-    <SolidColorBrush x:Key="BorderBrush" Color="#19FFFFFF"/>
-    <!-- 10% 白色 -->
+    
+    <!--按钮和卡片的颜色应该相近，但不应该相同-->
+    <!--按钮-->
+    <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#4895ef"/>
+    <SolidColorBrush x:Key="ButtonForegroundBrush" Color="#ffffff"/>
+    
 
+    <!--卡片-->
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#3f37c9"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#10000000"/>
+    
     <!-- 玻璃效果 -->
     <SolidColorBrush x:Key="GlassBrush" Color="#60FFFFFF"/>
     <SolidColorBrush x:Key="GlassBorderBrush" Color="#40FFFFFF"/>
@@ -26,7 +31,7 @@
                 <DropShadowEffect BlurRadius="20" 
                                   Opacity="0.3" 
                                   ShadowDepth="0" 
-                                  Color="Black"/>
+                                  Color="#40000000"/>
             </Setter.Value>
         </Setter>
     </Style>

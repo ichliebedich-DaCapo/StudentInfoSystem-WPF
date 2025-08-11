@@ -5,12 +5,16 @@
     <SolidColorBrush x:Key="SecondaryBrush" Color="#a8e6cf"/>
     <SolidColorBrush x:Key="AccentBrush" Color="#ffd3b6"/>
     <SolidColorBrush x:Key="BackgroundBrush" Color="#f9f9f9"/>
-    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#E6FFFFFF"/>
-    <!-- 90% 白色 -->
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#333333"/>
-    <SolidColorBrush x:Key="BorderBrush" Color="#19000000"/>
-    <!-- 10% 黑色 -->
 
+    <!--按钮和卡片的颜色应该相近，但不应该相同-->
+    <!--按钮-->
+    <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#7dcfb6"/>
+    <SolidColorBrush x:Key="ButtonForegroundBrush" Color="#ffffff"/>
+
+    <!--卡片-->
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#a8e6cf"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#10000000"/>
+    
     <!-- 玻璃效果 -->
     <SolidColorBrush x:Key="GlassBrush" Color="#20FFFFFF"/>
     <SolidColorBrush x:Key="GlassBorderBrush" Color="#10000000"/>

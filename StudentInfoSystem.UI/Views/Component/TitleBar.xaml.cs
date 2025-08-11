@@ -44,6 +44,5 @@ public partial class TitleBar : UserControl
     public void SetThemeIcon(bool isDarkTheme)
     {
         ThemeIcon.Kind = isDarkTheme ? PackIconKind.WeatherSunny : PackIconKind.WeatherNight;
-        ThemeIcon.Foreground = isDarkTheme ? Brushes.White : Brushes.Black;
     }
 }
