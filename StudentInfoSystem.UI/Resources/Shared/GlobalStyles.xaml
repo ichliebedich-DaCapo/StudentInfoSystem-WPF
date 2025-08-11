@@ -45,8 +45,8 @@
         </Style.Triggers>
     </Style>
 
-    <!-- 标准按钮样式 -->
-    <Style x:Key="RoundedButtonStyle" TargetType="Button">
+    <!-- 侧边栏按钮样式 -->
+    <Style x:Key="SideMenuButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{DynamicResource ButtonBackgroundBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource ButtonForegroundBrush}"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
