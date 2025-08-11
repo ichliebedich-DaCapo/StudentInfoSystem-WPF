@@ -40,10 +40,6 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         // ************************ 后置初始化 ************************
-
-        // 应用保存的主题
-        ThemeService.ApplyTheme(_settings.IsDarkTheme);
-
         // 监听设置变化
         _settings.PropertyChanged += SettingsChanged;
 

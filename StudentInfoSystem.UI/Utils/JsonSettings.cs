@@ -92,8 +92,8 @@ public static class JsonSettings
     {
         return Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "YourCompany",
-            "YourApp",
+            "Fairy",
+            "StudentInfoSystem",
             "Settings",
             fileName);
     }
