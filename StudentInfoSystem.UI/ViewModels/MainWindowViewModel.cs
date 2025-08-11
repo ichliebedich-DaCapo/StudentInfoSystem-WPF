@@ -64,7 +64,7 @@ public class MainWindowViewModel : INotifyPropertyChanged
         {
             { "studentList", new StudentListView() },
             { "statistics", new StatisticsView() },
-            { "settings", new SettingsView() },
+            { "settings", new SettingsView(AppSettings.Instance) },
         };
 
         ExecuteNavigation("studentList");
@@ -81,7 +81,7 @@ public class MainWindowViewModel : INotifyPropertyChanged
             {
                 "studentList" => new StudentListView(),
                 "statistics" => new StatisticsView(),
-                "settings" => new SettingsView(),
+                "settings" => new SettingsView(AppSettings.Instance),
                 _ => new StudentListView() // 使用专门的错误页面
             };
             _pageCache[pageKey] = page;

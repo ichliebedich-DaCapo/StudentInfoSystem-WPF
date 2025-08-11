@@ -13,7 +13,9 @@ using System.Threading.Tasks;
 namespace StudentInfoSystem.UI.Models;
 
 
-
+/// <summary>
+///  【注意】 TitleBar是直接持有该实例，SettingView是通过构造函数在MainWindowViewModel传入改实例，然后把实例丢给SettingViewModel
+/// </summary>
 public class AppSettings : INotifyPropertyChanged
 {
     private static readonly Lazy<AppSettings> _lazyInstance = new(() =>
@@ -61,14 +63,8 @@ public class AppSettings : INotifyPropertyChanged
         }
         catch (TaskCanceledException) { /* 正常取消 */ }
     }
-    // ===================================== 设置 ======================================
 
-
-    private string _language = "zh-CN";
     private Dictionary<string, bool> _featureToggles = [];
-    private double _uiScaling = 1.0;
-
-
     [JsonIgnore]
     public Dictionary<string, bool> FeatureToggles
     {
@@ -77,25 +73,10 @@ public class AppSettings : INotifyPropertyChanged
     }
 
 
-    public string Language
-    {
-        get => _language;
-        set => SetField(ref _language, value);
-    }
-
-    public double UiScaling
-    {
-        get => _uiScaling;
-        set => SetField(ref _uiScaling, value);
-    }
-
     // 支持任意类型的数据存储
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
-
-
-    
+    // ===================================== 设置 ======================================
 
     private bool _isDarkTheme = true;
     public bool IsDarkTheme
@@ -105,7 +86,6 @@ public class AppSettings : INotifyPropertyChanged
     }
 
     // 背景图片按钮是否启用
-
     private bool _isBackgroundImageEnabled = true;
     public bool IsBackgroundImageEnabled
     {

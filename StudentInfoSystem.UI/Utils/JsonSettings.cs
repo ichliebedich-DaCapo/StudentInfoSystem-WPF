@@ -93,11 +93,19 @@ public static class JsonSettings
 
     private static string GetFilePath(string fileName)
     {
+#if DEBUG
+        // 获取当前程序运行目录
+        string appDataPath = AppDomain.CurrentDomain.BaseDirectory;
+        return Path.Combine(appDataPath, "Settings", fileName);
+#else
+        // 路径为 C:\Users\[用户名]\AppData\Roaming\
+        string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
         return Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            appDataPath,
             "Fairy",
             "StudentInfoSystem",
             "Settings",
             fileName);
+#endif
     }
 }

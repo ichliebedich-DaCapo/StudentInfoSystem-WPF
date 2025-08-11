@@ -1,16 +1,17 @@
-﻿using System.Windows.Controls;
+﻿using StudentInfoSystem.UI.Models;
 using StudentInfoSystem.UI.ViewModels;
-using System.Windows.Data;
 using System;
+using System.Windows.Controls;
+using System.Windows.Data;
 
 namespace StudentInfoSystem.UI.Views.Pages
 {
     public partial class SettingsView : UserControl
     {
-        public SettingsView()
+        public SettingsView(AppSettings settings)
         {
             InitializeComponent();
-            DataContext = new SettingsViewModel();
+            DataContext = new SettingsViewModel(settings);
         }
     }
 

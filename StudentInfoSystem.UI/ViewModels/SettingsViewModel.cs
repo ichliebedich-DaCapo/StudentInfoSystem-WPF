@@ -10,6 +10,18 @@ namespace StudentInfoSystem.UI.ViewModels
 {
     public class SettingsViewModel : INotifyPropertyChanged
     {
+        private readonly AppSettings _settings;
+        public SettingsViewModel(AppSettings settings)
+        {
+            _settings = settings;
+
+            // 初始化命令
+            ResetSettingsCommand = new RelayCommand(ResetSettings);
+            ExportDataCommand = new RelayCommand(ExportData);
+            ImportDataCommand = new RelayCommand(ImportData);
+        }
+
+
         // 主题颜色集合
         public SolidColorBrush[] ThemeColors { get; } =
         {
@@ -46,17 +58,6 @@ namespace StudentInfoSystem.UI.ViewModels
         public ICommand ResetSettingsCommand { get; }
         public ICommand ExportDataCommand { get; }
         public ICommand ImportDataCommand { get; }
-
-        public SettingsViewModel()
-        {
-            // 初始化默认主题颜色
-
-
-            // 初始化命令
-            ResetSettingsCommand = new RelayCommand(ResetSettings);
-            ExportDataCommand = new RelayCommand(ExportData);
-            ImportDataCommand = new RelayCommand(ImportData);
-        }
 
 
         private void ResetSettings()
@@ -102,8 +103,8 @@ namespace StudentInfoSystem.UI.ViewModels
         // 直接绑定到单例设置
         public bool IsBackgroundImageEnabled
         {
-            get => AppSettings.Instance.IsBackgroundImageEnabled;
-            set => AppSettings.Instance.IsBackgroundImageEnabled = value;
+            get => _settings.IsDarkTheme;
+            set => _settings.IsDarkTheme = value;
         }
 
     }
