@@ -19,5 +19,9 @@ public static class ThemeService
             : new Uri("/Resources/Themes/LightTheme.xaml", UriKind.Relative);
 
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = themeUri });
+
+        // 添加按钮样式资源
+        var buttonsUri = new Uri("/Resources/Styles/ButtonStyles.xaml", UriKind.Relative);
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = buttonsUri });
     }
 }
