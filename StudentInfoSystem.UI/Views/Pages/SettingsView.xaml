@@ -9,169 +9,153 @@
              d:DesignHeight="600" d:DesignWidth="800">
 
     <UserControl.Resources>
-        <ResourceDictionary>
-            <!-- 设置卡片样式 -->
-            <Style x:Key="SettingCard" TargetType="Border">
-                <Setter Property="Margin" Value="0,0,0,20"/>
-                <Setter Property="Padding" Value="20"/>
-            </Style>
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#1A202C"/>
+        </Style>
 
-            <!-- 设置组标题样式 -->
-            <Style x:Key="SectionTitle" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="18"/>
-                <Setter Property="FontWeight" Value="SemiBold"/>
-                <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}"/>
-                <Setter Property="Margin" Value="0,0,0,15"/>
-            </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,5,0,5"/>
+            <Setter Property="Foreground" Value="#4A5568"/>
+        </Style>
 
-            <!-- 设置项标签样式 -->
-            <Style x:Key="SettingLabel" TargetType="TextBlock">
-                <Setter Property="VerticalAlignment" Value="Center"/>
-                <Setter Property="Margin" Value="0,0,15,0"/>
-                <Setter Property="FontSize" Value="14"/>
-                <Setter Property="Width" Value="150"/>
-            </Style>
-        </ResourceDictionary>
+        <Style TargetType="CheckBox">
+            <Setter Property="Margin" Value="0,5,0,5"/>
+        </Style>
+
+        <Style TargetType="Slider">
+            <Setter Property="Margin" Value="0,5,0,5"/>
+            <Setter Property="Height" Value="25"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="0,5,0,5"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+        </Style>
+
+        <Style TargetType="RadioButton">
+            <Setter Property="Margin" Value="0,5,0,5"/>
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Background" Value="#4A6CF7"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
-        <StackPanel>
-            <!-- 标题 -->
-            <TextBlock Text="系统设置" FontSize="24" FontWeight="Bold" 
-                       Foreground="{DynamicResource PrimaryHueMidBrush}" 
-                       Margin="0,0,0,20"/>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-            <!-- 外观设置 -->
-            <Border>
-                <StackPanel>
-                    <TextBlock Text="外观设置" Style="{StaticResource SectionTitle}"/>
-
-                    <!-- 主题颜色选择 -->
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="主题颜色：" Style="{StaticResource SettingLabel}"/>
-                        <ItemsControl ItemsSource="{Binding ThemeColors}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <RadioButton Margin="0,0,10,0">
-                                        <RadioButton.Template>
-                                            <ControlTemplate>
-                                                <Border Width="30" Height="30" CornerRadius="15" 
-                                                        Background="{Binding}" 
-                                                        BorderBrush="White" BorderThickness="2">
-                                                    <Border.Style>
-                                                        <Style TargetType="Border">
-                                                            <Style.Triggers>
-                                                                <Trigger Property="IsMouseOver" Value="True">
-                                                                    <Setter Property="BorderThickness" Value="3"/>
-                                                                </Trigger>
-                                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=IsChecked}" Value="True">
-                                                                    <Setter Property="BorderThickness" Value="4"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Border.Style>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </RadioButton.Template>
-                                    </RadioButton>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-
-
-                    <!-- 语言选择 -->
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="界面语言：" Style="{StaticResource SettingLabel}"/>
-                        <ComboBox Width="120" SelectedItem="{Binding Language}">
-                            <ComboBoxItem>中文</ComboBoxItem>
-                            <ComboBoxItem>English</ComboBoxItem>
-                        </ComboBox>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
-            <!-- 数据设置 -->
-            <Border >
-                <StackPanel>
-                    <TextBlock Text="数据设置" Style="{StaticResource SectionTitle}"/>
-
-                    <!-- 自动保存设置 -->
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="启用自动保存：" Style="{StaticResource SettingLabel}"/>
-                        <ToggleButton IsChecked="{Binding AutoSaveEnabled}"/>
-                    </StackPanel>
-
-                    <!-- 保存间隔 -->
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,20" 
-                                IsEnabled="{Binding AutoSaveEnabled}">
-                        <TextBlock Text="保存间隔(分钟)："/>
-                        <Slider Value="{Binding SaveInterval}" Minimum="1" Maximum="60" 
-                                Width="200" Margin="0,0,15,0"/>
-                        <TextBlock Text="{Binding SaveInterval}" Width="30" 
-                                   VerticalAlignment="Center" TextAlignment="Center"/>
-                    </StackPanel>
-
-                    <!-- 数据操作按钮 -->
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <Button Content="导出数据" Margin="0,0,20,0" Padding="15,5"
-                                Command="{Binding ExportDataCommand}">
-                            <Button.ContentTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="Export" Margin="0,0,5,0"/>
-                                        <TextBlock Text="{Binding}"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </Button.ContentTemplate>
-                        </Button>
-
-                        <Button Content="导入数据" Margin="0,0,20,0" Padding="15,5"
-                                Command="{Binding ImportDataCommand}">
-                            <Button.ContentTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="Import" Margin="0,0,5,0"/>
-                                        <TextBlock Text="{Binding}"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </Button.ContentTemplate>
-                        </Button>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
-            <!-- 系统操作 -->
-            <Border >
-                <StackPanel>
-                    <TextBlock Text="系统操作" Style="{StaticResource SectionTitle}"/>
-
-                    <!-- 重置设置 -->
-                    <Button Content="重置所有设置" HorizontalAlignment="Center" Padding="15,5"
-                            Command="{Binding ResetSettingsCommand}">
-                        <Button.ContentTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Kind="Restore" Margin="0,0,5,0"/>
-                                    <TextBlock Text="{Binding}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </Button.ContentTemplate>
-                    </Button>
-
-                    <!-- 关于信息 -->
-                    <TextBlock Margin="0,20,0,0" TextWrapping="Wrap" HorizontalAlignment="Center">
-                        <Run Text="学生信息管理系统 v2.0.0"/>
-                        <LineBreak/>
-                        <Run Text="© 2025 计算机学院 版权所有" FontSize="12" Foreground="#BBBBBB"/>
-                    </TextBlock>
-                </StackPanel>
-            </Border>
+        <!-- 标题区域 -->
+        <StackPanel Grid.Row="0" Background="#4A6CF7" >
+            <TextBlock Text="系统设置" 
+                       FontSize="24" 
+                       FontWeight="Bold" 
+                       Foreground="White"
+                       HorizontalAlignment="Center"/>
+            <TextBlock Text="配置系统外观和行为选项" 
+                       FontSize="14" 
+                       Foreground="#E2E8F0"
+                       HorizontalAlignment="Center"/>
         </StackPanel>
-    </ScrollViewer>
+
+        <!-- 设置内容区域 -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左侧设置列 -->
+                <StackPanel Grid.Column="0">
+                    <!-- 外观设置 -->
+                    <GroupBox Header="外观设置">
+                        <StackPanel>
+                            <CheckBox Content="背景图片" 
+                                      IsChecked="{Binding ShowBackgroundImage}"
+                                      ToolTip="在界面上显示背景图片，增强视觉体验"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 数据设置 -->
+                    <GroupBox Header="数据设置">
+                        <StackPanel>
+                            <CheckBox Content="自动保存" 
+                                      IsChecked="{Binding AutoSaveEnabled}"
+                                      ToolTip="启用后系统会自动保存您的更改，防止数据丢失"/>
+
+                            <TextBlock Text="保存间隔"/>
+                            <Slider Minimum="1" Maximum="60" 
+                                    Value="{Binding SaveInterval}"
+                                    TickFrequency="5"
+                                    IsSnapToTickEnabled="True"/>
+                            <TextBlock Text="{Binding SaveInterval, StringFormat='{}{0}分钟'}"
+                                       HorizontalAlignment="Center"/>
+
+                            <TextBlock Text="数据备份路径"/>
+                            <TextBox Text="{Binding BackupPath}"/>
+
+                            <TextBlock Text="数据导出格式"/>
+                            <RadioButton Content="CSV" IsChecked="True" GroupName="ExportFormat"/>
+                            <RadioButton Content="Excel" GroupName="ExportFormat"/>
+                            <RadioButton Content="JSON" GroupName="ExportFormat"/>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+
+                <!-- 右侧设置列 -->
+                <StackPanel Grid.Column="1">
+                    <!-- 系统操作 -->
+                    <GroupBox Header="系统操作">
+                        <StackPanel>
+                            <Button Content="重置设置" 
+                                    Background="#F56565"
+                                    Command="{Binding ResetSettingsCommand}"
+                                    ToolTip="将所有设置恢复为默认值"/>
+
+                            <Button Content="导出设置" 
+                                    Background="#38A169"
+                                    Command="{Binding ExportSettingsCommand}"
+                                    ToolTip="导出当前系统设置到文件"/>
+
+                            <Button Content="导入设置" 
+                                    Background="#4299E1"
+                                    Command="{Binding ImportSettingsCommand}"
+                                    ToolTip="从文件导入系统设置"/>
+
+                            <Button Content="清除缓存" 
+                                    Background="#F56565"
+                                    Command="{Binding ClearCacheCommand}"
+                                    ToolTip="清除所有缓存数据"/>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- 底部信息区域 -->
+        <Border Grid.Row="2" Background="#E2E8F0" Padding="10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock Text="学生信息管理系统 v2.0.0" 
+                           Foreground="#4A5568"
+                           Margin="0,0,10,0"/>
+                <TextBlock Text="© 2025 计算机学院 | 软件工程学院" 
+                           Foreground="#4A5568"/>
+            </StackPanel>
+        </Border>
+    </Grid>
 </UserControl>
