@@ -13,26 +13,19 @@ public static class ThemeService
         // 清除现有主题资源
         app.Resources.MergedDictionaries.Clear();
 
-        // 加载新主题
+        // 加载新主题资源字典
         var themeUri = isDarkTheme
             ? new Uri("/Resources/Themes/DarkTheme.xaml", UriKind.Relative)
             : new Uri("/Resources/Themes/LightTheme.xaml", UriKind.Relative);
 
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = themeUri });
 
-        // 手动设置Material Design主题
-        if (isDarkTheme)
-        {
-            // 深色主题
-            Application.Current.Resources["PrimaryHueMidBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#BB86FC"));
-            Application.Current.Resources["PrimaryHueMidForeground"] = Brushes.White;
-        }
-        else
-        {
-            // 浅色主题
-            Application.Current.Resources["PrimaryHueMidBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6200EE"));
-            Application.Current.Resources["PrimaryHueMidForeground"] = Brushes.White;
-        }
+        // 应用基础背景色到主窗口
+        var backgroundBrush = isDarkTheme
+            ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#121212"))
+            : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F5F5F5"));
+
+        app.Resources["PrimaryBackgroundBrush"] = backgroundBrush;
     }
 
     private static void LoadThemeFromJson(Uri themeUri)

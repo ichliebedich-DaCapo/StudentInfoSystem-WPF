@@ -28,11 +28,18 @@ public partial class MainWindow : Window
     private readonly AppSettings _settings;// 应用设置
     public MainWindow()
     {
+        // ======================== 前置工作 ========================
         // 从JSON加载设置
         _settings = JsonSettings.Load<AppSettings>();
-        DataContext = _settings;
+
+        // 应用保存的主题
+        ThemeService.ApplyTheme(_settings.IsDarkTheme);
+
+        // ======================== 前置工作 ========================
 
         InitializeComponent();
+
+        // ************************ 后置初始化 ************************
 
         // 应用保存的主题
         ThemeService.ApplyTheme(_settings.IsDarkTheme);
@@ -48,6 +55,7 @@ public partial class MainWindow : Window
 
         // 初始化主题图标
         AppTitleBar.SetThemeIcon(_settings.IsDarkTheme);
+        // ************************ 后置初始化 ************************
     }
 
     // 窗口拖动方法

@@ -39,7 +39,7 @@
                         MinimizeClicked="MinimizeWindow"
                         MaximizeClicked="MaximizeWindow"
                         CloseClicked="CloseWindow"
-                        Background="Transparent"/>
+                        Background="{DynamicResource GlassBrush}"/>
 
             <!-- 主内容区域 -->
             <Grid Grid.Row="1" Margin="0,15,0,0">
