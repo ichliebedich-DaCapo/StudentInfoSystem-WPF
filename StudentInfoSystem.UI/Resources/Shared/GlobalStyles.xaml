@@ -151,7 +151,7 @@
                         <!-- 当光效禁用时自动停止动画 -->
                         <DataTrigger Binding="{Binding Source={x:Static models:AppSettings.Instance}, 
                                                   Path=IsSideMenuButtonEffectEnabled}" 
-                                 Value="False">
+                                 Value="Collapsed">
                             <DataTrigger.EnterActions>
                                 <StopStoryboard BeginStoryboardName="glowEnterStoryboard"/>
                             </DataTrigger.EnterActions>
