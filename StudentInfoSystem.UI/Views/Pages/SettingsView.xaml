@@ -175,7 +175,7 @@
                                                    Style="{StaticResource SettingItemTextStyle}"
                                                    Margin="0,0,10,0"/>
                                         <ToggleButton x:Name="BackgroundToggle" Style="{StaticResource ModernToggleSwitch}"
-                                                      IsChecked="{Binding ShowBackgroundImage}"/>
+                                                      IsChecked="{Binding IsBackgroundImageEnabled}"/>
                                     </StackPanel>
 
                                     <!-- 背景图片路径 -->
