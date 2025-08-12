@@ -21,7 +21,7 @@
             <!-- 功能列表 -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="10">
-                    <Button Content="学生信息" Tag="studentList"  Click="MenuButton_Click" Style="{DynamicResource  StandardButtonStyle}">
+                    <Button Name="StudentListButton" Content="学生信息" Tag="studentList"  Click="MenuButton_Click" Style="{DynamicResource  SideMenuButtonStyle}">
                         <Button.ContentTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
@@ -32,7 +32,7 @@
                         </Button.ContentTemplate>
                     </Button>
 
-                    <Button Content="统计信息" Tag="statistics"  Margin="0,10,0,0" Click="MenuButton_Click" Style="{DynamicResource  StandardButtonStyle}">
+                    <Button Name="StatisticsButton" Content="统计信息" Tag="statistics"  Margin="0,10,0,0" Click="MenuButton_Click" Style="{DynamicResource  SideMenuButtonStyle}">
                         <Button.ContentTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
@@ -43,7 +43,7 @@
                         </Button.ContentTemplate>
                     </Button>
 
-                    <Button Content="系统设置" Tag="settings"  Margin="0,10,0,0" Click="MenuButton_Click" Style="{DynamicResource  StandardButtonStyle}">
+                    <Button Name="SettingsButton" Content="系统设置" Tag="settings"  Margin="0,10,0,0" Click="MenuButton_Click" Style="{DynamicResource  SideMenuButtonStyle}">
                         <Button.ContentTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">

@@ -24,7 +24,8 @@
         <!-- 暖金色 -->
     </LinearGradientBrush>
     <!-- 紫色 -->
-    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#BB86FC"/>
+    <Color x:Key="PrimaryHueMidColor">#BB86FC</Color>
+    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="{StaticResource PrimaryHueMidColor}"/>
 
     <!--======================= 卡片 =======================-->
     <SolidColorBrush x:Key="CardBorderBrush" Color="#252540"/>
