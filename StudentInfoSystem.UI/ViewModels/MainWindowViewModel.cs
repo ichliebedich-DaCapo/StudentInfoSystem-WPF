@@ -1,11 +1,12 @@
-﻿using StudentInfoSystem.UI.Views.Pages;
+﻿using StudentInfoSystem.UI.Models;
+using StudentInfoSystem.UI.Services;
+using StudentInfoSystem.UI.Views.Component;
+using StudentInfoSystem.UI.Views.Pages;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows.Controls;
 using System.Windows;
-using System.Collections.Generic;
-
-using StudentInfoSystem.UI.Views.Component;
+using System.Windows.Controls;
 
 namespace StudentInfoSystem.UI.ViewModels;
 
@@ -15,10 +16,23 @@ public class MainWindowViewModel : INotifyPropertyChanged
     private UserControl _currentPage = null!;
 
     public event PropertyChangedEventHandler? PropertyChanged;
+    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
 
     public MainWindowViewModel()
     {
         _pageCache = []; // 明确初始化
+        // 监听主题和背景图片变化
+        AppSettings.Instance.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName == nameof(AppSettings.IsDarkTheme) ||
+                e.PropertyName == nameof(AppSettings.IsBackgroundImageEnabled))
+            {
+                OnPropertyChanged(nameof(IsBackgroundVisible));
+            }
+        };
         NavigationInit();
     }
 
@@ -35,10 +49,10 @@ public class MainWindowViewModel : INotifyPropertyChanged
         }
     }
 
-    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
+
+
+    // 计算属性：背景是否可见
+    public bool IsBackgroundVisible => AppSettings.Instance.IsBackgroundImageEnabled;
 
     // ============================= 私有成员函数 =============================
     private void NavigationInit()
@@ -48,7 +62,7 @@ public class MainWindowViewModel : INotifyPropertyChanged
         {
             { "studentList", new StudentListView() },
             { "statistics", new StatisticsView() },
-            { "settings", new SettingsView() },
+            { "settings", new SettingsView(AppSettings.Instance) },
         };
 
         ExecuteNavigation("studentList");
@@ -65,7 +79,7 @@ public class MainWindowViewModel : INotifyPropertyChanged
             {
                 "studentList" => new StudentListView(),
                 "statistics" => new StatisticsView(),
-                "settings" => new SettingsView(),
+                "settings" => new SettingsView(AppSettings.Instance),
                 _ => new StudentListView() // 使用专门的错误页面
             };
             _pageCache[pageKey] = page;
@@ -76,7 +90,6 @@ public class MainWindowViewModel : INotifyPropertyChanged
         CurrentPage = page;
     }
 
-    // ============================= 私有辅助函数 =============================
     // ============================= 私有辅助函数 =============================
     private static void ShowPageNotFoundAlert(string pageKey)
     {

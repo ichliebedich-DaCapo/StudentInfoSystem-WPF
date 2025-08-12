@@ -6,28 +6,37 @@
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:component="clr-namespace:StudentInfoSystem.UI.Views.Component"
         mc:Ignorable="d"
-        Title="学生信息管理系统" Height="700" Width="1100"
+        Title="学生信息管理系统" Height="800" Width="1300"
         WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ResizeMode="CanResizeWithGrip"
         Loaded="Window_Loaded" SizeChanged="Window_SizeChanged">
 
     <!-- 移除外层Border，直接在Window上应用效果 -->
     <Grid>
-        <!-- 圆角背景层 -->
-        <Border CornerRadius="{StaticResource  WindowCornerRadius}" Background="#0A0A1A" Opacity="0.6">
-            <Border.Effect>
-                <StaticResource ResourceKey="WindowShadowEffect"/>
-            </Border.Effect>
+        <!-- 1. 最底层：不透明的底色层（使用主题背景色） -->
+        <Border CornerRadius="{StaticResource WindowCornerRadius}" 
+            Background="{DynamicResource WindowBackgroundBrush}" 
+            Opacity="1.0">
         </Border>
 
-        <!-- 背景图片层 -->
-        <Border CornerRadius="{StaticResource  WindowCornerRadius}" Margin="0">
+        <!-- 2. 中间层：半透明图片层 -->
+        <Border x:Name="BackgroundImageBorder" CornerRadius="{StaticResource WindowCornerRadius}" Margin="0">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBackgroundVisible}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <Border.Background>
-                <ImageBrush ImageSource="/Resources/Images/background.jpg" Stretch="UniformToFill" Opacity="0.2"/>
+                <ImageBrush ImageSource="/Resources/Images/background.jpg" Stretch="UniformToFill" Opacity="0.25"/>
             </Border.Background>
         </Border>
 
-        <!-- 主内容布局 -->
+        <!-- 3. 最上层：主内容布局 -->
         <Grid Margin="15">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -39,7 +48,7 @@
                         MinimizeClicked="MinimizeWindow"
                         MaximizeClicked="MaximizeWindow"
                         CloseClicked="CloseWindow"
-                        Background="Transparent"/>
+                         UserAvatarClicked="UserAvatar_Click"/>
 
             <!-- 主内容区域 -->
             <Grid Grid.Row="1" Margin="0,15,0,0">
@@ -49,21 +58,13 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- 左侧功能菜单 -->
-                <Border Grid.Column="0" Margin="0,0,10,0" CornerRadius="10" 
-                        Background="#1A1A2E" Opacity="0.9">
-                    <Border.Effect>
-                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="Black" Opacity="0.2"/>
-                    </Border.Effect>
+                <Border Grid.Column="0" Margin="0,0,10,0" CornerRadius="10" Style="{DynamicResource ContentGlassCardStyle}">
                     <component:SideMenu x:Name="AppSideMenu" 
                                 MenuItemClicked="SideMenu_MenuItemClicked"/>
                 </Border>
 
                 <!-- 右侧内容区域 -->
-                <Border Grid.Column="1" CornerRadius="10" 
-                        Background="#1A1A2E" Opacity="0.9">
-                    <Border.Effect>
-                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="Black" Opacity="0.2"/>
-                    </Border.Effect>
+                <Border Grid.Column="1" CornerRadius="10" Style="{DynamicResource ContentGlassCardStyle}">
                     <ContentControl Content="{Binding CurrentPage}" Margin="10"/>
                 </Border>
             </Grid>

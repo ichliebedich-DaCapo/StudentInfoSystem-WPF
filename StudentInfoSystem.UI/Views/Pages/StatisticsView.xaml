@@ -60,7 +60,7 @@
 
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource GlassBorder}" Padding="15" Margin="10">
+                        <Border  Padding="15" Margin="10">
                             <StackPanel>
                                 <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}"/>
 

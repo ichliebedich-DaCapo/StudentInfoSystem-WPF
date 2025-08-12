@@ -2,7 +2,12 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
-    <Border Style="{StaticResource GlassBorder}">
+
+    <UserControl.Resources>
+
+    </UserControl.Resources>
+    
+    <Border >
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -16,7 +21,7 @@
             <!-- 功能列表 -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="10">
-                    <Button Content="学生信息" Tag="studentList" Style="{StaticResource FeatureCard}" Click="MenuButton_Click" >
+                    <Button Content="学生信息" Tag="studentList"  Click="MenuButton_Click" Style="{DynamicResource  StandardButtonStyle}">
                         <Button.ContentTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
@@ -27,7 +32,7 @@
                         </Button.ContentTemplate>
                     </Button>
 
-                    <Button Content="统计信息" Tag="statistics" Style="{StaticResource FeatureCard}" Margin="0,10,0,0" Click="MenuButton_Click">
+                    <Button Content="统计信息" Tag="statistics"  Margin="0,10,0,0" Click="MenuButton_Click" Style="{DynamicResource  StandardButtonStyle}">
                         <Button.ContentTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
@@ -38,7 +43,7 @@
                         </Button.ContentTemplate>
                     </Button>
 
-                    <Button Content="系统设置" Tag="settings" Style="{StaticResource FeatureCard}" Margin="0,10,0,0" Click="MenuButton_Click">
+                    <Button Content="系统设置" Tag="settings"  Margin="0,10,0,0" Click="MenuButton_Click" Style="{DynamicResource  StandardButtonStyle}">
                         <Button.ContentTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
