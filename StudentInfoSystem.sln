@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentInfoSystem.Core", "S
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentInfoSystem.UI", "StudentInfoSystem.UI\StudentInfoSystem.UI.csproj", "{8774A825-381B-4EC7-A920-79DACC78FC59}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentInfoSystem.Tests", "MSTests\StudentInfoSystem.Tests.csproj", "{FF82C150-48F5-4E34-9E28-157B16C41983}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentInfoSystem.Tests", "StudentInfoSystem.Tests\StudentInfoSystem.Tests.csproj", "{FF82C150-48F5-4E34-9E28-157B16C41983}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

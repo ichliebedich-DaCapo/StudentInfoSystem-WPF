@@ -1,4 +1,9 @@
-﻿using StudentInfoSystem.UI.ViewModels;
+﻿using ControlzEx.Theming;
+using StudentInfoSystem.UI.Models;
+using StudentInfoSystem.UI.Services;
+using StudentInfoSystem.UI.Utils;
+using StudentInfoSystem.UI.ViewModels;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 using System.Windows;
@@ -11,91 +16,106 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace StudentInfoSystem.UI.Views
+namespace StudentInfoSystem.UI.Views;
+
+/// <summary>
+/// Interaction logic for MainWindow.xaml
+/// </summary>
+public partial class MainWindow : Window
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
-    public partial class MainWindow : Window
+
+    private readonly MainWindowViewModel _viewModel;// 视图模型
+    
+    public MainWindow()
     {
-        private readonly MainWindowViewModel _viewModel;
-        public MainWindow()
-        {
-            InitializeComponent();
-            // 可以在Bootstrapper中注入依赖
-            _viewModel = new MainWindowViewModel();
-            DataContext = _viewModel;
-        }
+        // ======================== 前置工作 ========================
 
-        // 窗口拖动方法
-        protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
-        {
-            base.OnMouseLeftButtonDown(e);
-            DragMove();
-        }
+        // ======================== 前置工作 ========================
 
-        // 最小化
-        private void MinimizeWindow(object sender, RoutedEventArgs e)
-        {
-            WindowState = WindowState.Minimized;
-        }
+        InitializeComponent();
 
-        // 最大化/还原
-        private void MaximizeWindow(object sender, RoutedEventArgs e)
-        {
-            WindowState = WindowState == WindowState.Maximized
-                ? WindowState.Normal
-                : WindowState.Maximized;
-        }
+        // ************************ 后置初始化 ************************
 
-        // 关闭
-        private void CloseWindow(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
+        // 可以在Bootstrapper中注入依赖
+        _viewModel = new MainWindowViewModel();
+        DataContext = _viewModel;
 
-        // 菜单项点击处理
-        private void SideMenu_MenuItemClicked(object sender, RoutedEventArgs e)
+        // ************************ 后置初始化 ************************
+    }
+    // 窗体加载处理，变成真正的圆角矩形
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        UpdateWindowClip();
+    }
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateWindowClip();
+    }
+    private void UpdateWindowClip()
+    {
+        // 仅在非最大化状态下应用圆角裁剪
+        if (WindowState != WindowState.Maximized)
         {
-            if (sender is string menuTag)
-            {
+            // 创建圆角矩形几何图形
+            var cornerRadius = (CornerRadius)Application.Current.Resources["WindowCornerRadius"];
+            double radiusValue = cornerRadius.TopLeft;
+            RectangleGeometry clipGeometry = new(
+                new Rect(0, 0, ActualWidth, ActualHeight),
+                radiusValue, // 圆角X半径
+                radiusValue  // 圆角Y半径
+            );
+            Clip = clipGeometry;
+        }
+        else
+        {
+            // 最大化时移除裁剪恢复直角
+            Clip = null;
+        }
+    }
+
+    // 窗口拖动方法
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonDown(e);
+        DragMove();
+    }
+
+    // 最小化
+    private void MinimizeWindow(object sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState.Minimized;
+    }
+
+    // 最大化/还原
+    private void MaximizeWindow(object sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState == WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
+    }
+
+    // 关闭
+    private void CloseWindow(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    // 菜单项点击处理
+    private void SideMenu_MenuItemClicked(object sender, RoutedEventArgs e)
+    {
+        if (sender is string menuTag)
+        {
 #if DEBUG
-                Debug.WriteLine($"Menu: {menuTag}");
+            Debug.WriteLine($"Menu: {menuTag}");
 #endif
-                _viewModel.ExecuteNavigation(menuTag);
-            }
+            _viewModel.ExecuteNavigation(menuTag);
         }
+    }
 
-        // 窗体加载处理，变成真正的圆角矩形
-        private void Window_Loaded(object sender, RoutedEventArgs e)
-        {
-            UpdateWindowClip();
-        }
-        private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            UpdateWindowClip();
-        }
-        private void UpdateWindowClip()
-        {
-            // 仅在非最大化状态下应用圆角裁剪
-            if (WindowState != WindowState.Maximized)
-            {
-                // 创建圆角矩形几何图形
-                var cornerRadius = (CornerRadius)Application.Current.Resources["WindowCornerRadius"];
-                double radiusValue = cornerRadius.TopLeft;
-                RectangleGeometry clipGeometry = new(
-                    new Rect(0, 0, ActualWidth, ActualHeight),
-                    radiusValue, // 圆角X半径
-                    radiusValue  // 圆角Y半径
-                );
-                Clip = clipGeometry;
-            }
-            else
-            {
-                // 最大化时移除裁剪恢复直角
-                Clip = null;
-            }
-        }
+    private void UserAvatar_Click(object sender, RoutedEventArgs e)
+    {
 
     }
+
 }
+

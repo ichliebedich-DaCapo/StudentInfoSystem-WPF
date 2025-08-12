@@ -1,0 +1,52 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 基础色系 -->
+    <Color x:Key="WindowBackgroundColor">#1d1e2c</Color>
+
+    <!-- 标准化笔刷 -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{StaticResource WindowBackgroundColor}"/>
+
+    <!-- 文本色系 - 使用柔和的浅色 -->
+    <SolidColorBrush x:Key="TitleForeground" Color="#E0F7FA"/>
+    <SolidColorBrush x:Key="BodyForeground" Color="#B2EBF2"/>
+
+    <!--======================= 标题栏 =======================-->
+    <LinearGradientBrush x:Key="TitleBarGradientBrush"  StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#03DAC6" Offset="0.0"/>
+        <!-- 薄荷绿 -->
+        <GradientStop Color="#FFD7AA" Offset="1.0"/>
+        <!-- 暖金色 -->
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TitleBarIconBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#03DAC6" Offset="0.0"/>
+        <!-- 薄荷绿 -->
+        <GradientStop Color="#FFD7AA" Offset="1.0"/>
+        <!-- 暖金色 -->
+    </LinearGradientBrush>
+    <!-- 紫色 -->
+    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#BB86FC"/>
+
+    <!--======================= 卡片 =======================-->
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#252540"/>
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1E1E2E"/>
+    
+    <!-- 按钮状态色 - 增加对比度 -->
+    <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#4895ef"/>
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="#5FA3F0"/>
+    <SolidColorBrush x:Key="ButtonPressedBrush" Color="#3D7BD5"/>
+    <SolidColorBrush x:Key="ButtonForegroundBrush" Color="White"/>
+    <SolidColorBrush x:Key="IconButtonBackground" Color="#A2BBC2"/>
+    <Color x:Key="SideMenuGlowColor1">#0003DAC6</Color>
+    <Color x:Key="SideMenuGlowColor2">#FF03DAC6</Color>
+
+    <!-- 玻璃效果 - 增加透明度 -->
+    <SolidColorBrush x:Key="GlassBrush" Color="#30FFFFFF"/>
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="#10FFFFFF"/>
+    
+    <!-- 添加玻璃效果参数 -->
+    <Color x:Key="GlassTopColor">#30FFFFFF</Color>
+    <Color x:Key="GlassBottomColor">#15FFFFFF</Color>
+    <Color x:Key="GlassBorderTopColor">#60FFFFFF</Color>
+    <Color x:Key="GlassBorderBottomColor">#30FFFFFF</Color>
+    <Color x:Key="GlassShadowColor">#000000</Color>
+</ResourceDictionary>
