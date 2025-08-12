@@ -51,59 +51,9 @@
             </Setter>
         </Style>
 
-        <!-- 卡片样式 -->
-        <Style x:Key="CardStyle" TargetType="Border">
-            <Setter Property="Margin" Value="10,5"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="RenderTransform">
-                <Setter.Value>
-                    <TranslateTransform X="0" Y="0"/>
-                </Setter.Value>
-            </Setter>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect BlurRadius="10" Opacity="0.1" ShadowDepth="2"/>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Trigger.EnterActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Y"
-                                                 To="-5" Duration="0:0:0.3"
-                                                 AccelerationRatio="0.3"/>
-                                <DoubleAnimation Storyboard.TargetProperty="Effect.(DropShadowEffect.BlurRadius)"
-                                                 To="15" Duration="0:0:0.3"/>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </Trigger.EnterActions>
-                    <Trigger.ExitActions>
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Y"
-                                                 To="0" Duration="0:0:0.3"
-                                                 DecelerationRatio="0.3"/>
-                                <DoubleAnimation Storyboard.TargetProperty="Effect.(DropShadowEffect.BlurRadius)"
-                                                 To="10" Duration="0:0:0.3"/>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </Trigger.ExitActions>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
 
-        <!-- 卡片标题样式 -->
-        <Style x:Key="CardHeaderStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}"/>
-            <Setter Property="Margin" Value="15,15,15,10"/>
-        </Style>
+
+
 
         <!-- 设置项容器样式 -->
         <Style x:Key="SettingItemContainer" TargetType="Border">
@@ -114,6 +64,7 @@
             <Setter Property="Background" Value="Transparent"/>
         </Style>
 
+        <!-- // TODO 可以封装为一个通用的按钮样式-->
         <!-- 按钮样式 -->
         <Style x:Key="ActionButtonCenter" TargetType="Button">
             <Setter Property="Margin" Value="10,8"/>
@@ -188,15 +139,15 @@
                 <!-- 左侧列 -->
                 <StackPanel>
                     <!-- 外观设置卡片 -->
-                    <Border Style="{StaticResource CardStyle}">
+                    <Border Style="{DynamicResource SettingsCardStyle}">
                         <StackPanel>
                             <!-- 卡片标题带图标和分割线 -->
                             <StackPanel Margin="15,5,15,10">
                                 <StackPanel Orientation="Horizontal">
                                     <md:PackIcon Kind="Palette" Width="20" Height="20"
                                                   Foreground="{DynamicResource PrimaryHueMidBrush}"
-                                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock Text="外观设置" Style="{StaticResource CardHeaderStyle}"/>
+                                                  VerticalAlignment="Center" Margin="0,0,2,0"/>
+                                    <TextBlock Text="外观设置" Style="{DynamicResource SettingsTitleStyle}" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <Separator Background="{DynamicResource CardBorderBrush}" Margin="0,5,0,0"/>
                             </StackPanel>
@@ -242,15 +193,15 @@
                     </Border>
 
                     <!-- 数据设置卡片 -->
-                    <Border Style="{StaticResource CardStyle}" >
+                    <Border Style="{DynamicResource SettingsCardStyle}" >
                         <StackPanel>
                             <!-- 卡片标题带图标和分割线 -->
                             <StackPanel Margin="15,5,15,10">
                                 <StackPanel Orientation="Horizontal">
                                     <md:PackIcon Kind="Database" Width="20" Height="20"
                                                   Foreground="{DynamicResource PrimaryHueMidBrush}"
-                                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock Text="数据设置" Style="{StaticResource CardHeaderStyle}"/>
+                                                  VerticalAlignment="Center" Margin="0,0,2,0"/>
+                                    <TextBlock Text="数据设置" Style="{DynamicResource SettingsTitleStyle}"/>
                                 </StackPanel>
                                 <Separator Background="{DynamicResource CardBorderBrush}" Margin="0,5,0,0"/>
                             </StackPanel>
@@ -290,15 +241,15 @@
                 <!-- 右侧列 -->
                 <StackPanel Margin="10,0,0,0">
                     <!-- 系统操作卡片 -->
-                    <Border Style="{StaticResource CardStyle}">
+                    <Border Style="{DynamicResource SettingsCardStyle}">
                         <StackPanel>
                             <!-- 卡片标题带图标和分割线 -->
                             <StackPanel Margin="15,5,15,10">
                                 <StackPanel Orientation="Horizontal">
                                     <md:PackIcon Kind="Cog" Width="20" Height="20"
                                                   Foreground="{DynamicResource PrimaryHueMidBrush}"
-                                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock Text="系统操作" Style="{StaticResource CardHeaderStyle}"/>
+                                                  VerticalAlignment="Center" Margin="0,0,2,0"/>
+                                    <TextBlock Text="系统操作" Style="{DynamicResource SettingsTitleStyle}"/>
                                 </StackPanel>
                                 <Separator Background="{DynamicResource CardBorderBrush}" Margin="0,5,0,0"/>
                             </StackPanel>
@@ -323,15 +274,15 @@
                     </Border>
 
                     <!-- 更多设置卡片 -->
-                    <Border Style="{StaticResource CardStyle}">
+                    <Border Style="{DynamicResource SettingsCardStyle}">
                         <StackPanel>
                             <!-- 卡片标题带图标和分割线 -->
                             <StackPanel Margin="15,15,15,10">
                                 <StackPanel Orientation="Horizontal">
                                     <md:PackIcon Kind="DotsHorizontal" Width="20" Height="20"
                                                   Foreground="{DynamicResource PrimaryHueMidBrush}"
-                                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock Text="更多设置" Style="{StaticResource CardHeaderStyle}"/>
+                                                  VerticalAlignment="Center" Margin="0,0,2,0"/>
+                                    <TextBlock Text="更多设置" Style="{DynamicResource SettingsTitleStyle}"/>
                                 </StackPanel>
                                 <Separator Background="{DynamicResource CardBorderBrush}" Margin="0,5,0,0"/>
                             </StackPanel>
