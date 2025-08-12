@@ -2,9 +2,11 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:StudentInfoSystem.UI"
-             xmlns:sys="clr-namespace:System;assembly=mscorlib">
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:models="clr-namespace:StudentInfoSystem.UI.Models">
     <Application.Resources>
         <ResourceDictionary>
+            <!-- ================== 样式资源 ================== -->
             <ResourceDictionary.MergedDictionaries>
                 <!-- Material Design 资源 -->
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Light.xaml" />
@@ -17,6 +19,9 @@
                 <ResourceDictionary Source="/Resources/Styles/WindowControlButton.xaml" />
 
             </ResourceDictionary.MergedDictionaries>
+            
+            <!-- ================== 全局资源 ==================-->
+            <models:AppSettings x:Key="AppSettings" />
 
             <!-- ================== 属性 ==================-->
             <!-- 定义全局圆角半径 -->
