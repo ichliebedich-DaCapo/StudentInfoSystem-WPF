@@ -8,12 +8,12 @@ namespace StudentInfoSystem.UI.Views.Component;
 public partial class SideMenu : UserControl
 {
 
-    private Button _selectedButton;
+    private Button _oldSelectedButton;
     public SideMenu()
     {
         InitializeComponent();
         // 设置默认选中的按钮
-        _selectedButton = StudentListButton;
+        _oldSelectedButton = StudentListButton;
         SetSelectedButton(StudentListButton);
     }
 
@@ -36,40 +36,8 @@ public partial class SideMenu : UserControl
     // 设置选中的按钮
     private void SetSelectedButton(Button button)
     {
-        // 清除之前选中的按钮状态
-        if (_selectedButton != null)
-        {
-            // 重置为默认样式
-            _selectedButton.ClearValue(Button.BackgroundProperty);
-            _selectedButton.ClearValue(Button.ForegroundProperty);
-            _selectedButton.ClearValue(Button.EffectProperty);
-        }
-
-        // 应用选中状态样式
-        button.Background = (Brush)FindResource("PrimaryHueMidBrush");
-        button.Foreground = Brushes.White;
-        button.Effect = new DropShadowEffect
-        {
-            BlurRadius = 12,
-            Opacity = 0.5,
-            ShadowDepth = 3,
-            Color = (Color)FindResource("PrimaryHueMidColor")
-        };
-
-        _selectedButton = button;
-    }
-
-
-    // 设置当前选中的菜单项
-    private void SetSelectedMenu(string menuTag)
-    {
-        Button targetButton = menuTag switch
-        {
-            "studentList" => StudentListButton,
-            "statistics" => StatisticsButton,
-            "settings" => SettingsButton,
-            _ => StudentListButton
-        };
-        SetSelectedButton(targetButton);
+        _oldSelectedButton.IsDefault = false;
+        button.IsDefault = true;
+        _oldSelectedButton = button;
     }
 }

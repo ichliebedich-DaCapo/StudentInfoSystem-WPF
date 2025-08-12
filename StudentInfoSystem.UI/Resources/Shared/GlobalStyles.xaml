@@ -141,6 +141,18 @@
                             <Setter Property="Opacity" Value="0.6"/>
                         </Trigger>
 
+                        <!-- 使用IsDefault表示选中状态 -->
+                        <Trigger Property="IsDefault" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="12" Opacity="0.5" ShadowDepth="3" 
+                                  Color="{DynamicResource PrimaryHueMidColor}"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+
                         <!-- 当光效禁用时自动停止动画 -->
                         <DataTrigger Binding="{Binding Source={x:Static models:AppSettings.Instance}, 
                                                   Path=IsSideMenuButtonEffectEnabled}" 
@@ -153,30 +165,6 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-    </Style>
-
-    <!-- 侧边栏按钮样式 -->
-    <Style x:Key="SideMenuButtonStyle" TargetType="Button" BasedOn="{StaticResource StandardButtonStyle}">
-        <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <!-- 保留原有的悬停效果 -->
-                <Setter Property="Background" Value="{DynamicResource ButtonHoverBrush}"/>
-            </Trigger>
-            <Trigger Property="IsPressed" Value="True">
-                <!-- 保留原有的按下效果 -->
-                <Setter Property="Background" Value="{DynamicResource ButtonPressedBrush}"/>
-            </Trigger>
-            <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
-                <Setter Property="Foreground" Value="White"/>
-                <Setter Property="Effect">
-                    <Setter.Value>
-                        <DropShadowEffect BlurRadius="12" Opacity="0.5" ShadowDepth="3" 
-                                      Color="{DynamicResource PrimaryHueMidColor}"/>
-                    </Setter.Value>
-                </Setter>
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <!-- 圆形图标按钮样式 (用于主题切换等图标按钮) -->
