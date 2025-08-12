@@ -71,13 +71,10 @@
         </Style>
 
 
-
-
-
         <!-- 设置项容器样式 -->
         <Style x:Key="SettingItemContainer" TargetType="Border">
-            <Setter Property="Margin" Value="15,10,15,5"/>
-            <Setter Property="Padding" Value="10,10"/>
+            <Setter Property="Margin" Value="15,0,15,5"/>
+            <Setter Property="Padding" Value="10,5"/>
             <Setter Property="BorderThickness" Value="0 0 0 1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -175,12 +172,11 @@
                                     <TextBlock Text="背景图片" Style="{StaticResource SettingTitleStyle}"/>
 
                                     <!-- 启用开关 - 使用统一文本样式 -->
-                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,5">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
                                         <TextBlock Text="启用背景图片" 
                                                    Style="{StaticResource SettingItemTextStyle}"
                                                    Margin="0,0,10,0"/>
-                                        <ToggleButton x:Name="BackgroundToggle" 
-                                                      Style="{StaticResource ModernToggleSwitch}"
+                                        <ToggleButton x:Name="BackgroundToggle" Style="{StaticResource ModernToggleSwitch}"
                                                       IsChecked="{Binding ShowBackgroundImage}"/>
                                     </StackPanel>
 
