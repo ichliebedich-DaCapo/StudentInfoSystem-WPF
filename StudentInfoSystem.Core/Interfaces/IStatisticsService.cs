@@ -1,4 +1,4 @@
-// StudentInfoSystem.Core/Interfaces/IStatisticsService.cs
+﻿// StudentInfoSystem.Core/Interfaces/IStatisticsService.cs
 using System.Collections.Generic;
 using StudentInfoSystem.Core.Models;
 
