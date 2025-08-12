@@ -116,6 +116,11 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!--设置项间距-->
+        <Thickness x:Key="SettingItemMargin">0,0,0,10</Thickness>
+
+
     </UserControl.Resources>
 
     <Grid>
@@ -161,28 +166,11 @@
 
                             <!-- 背景图片设置项 -->
                             <Border Style="{StaticResource SettingItemContainer}">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <!-- 顶部留空 -->
-                                        <RowDefinition Height="10"/>
-                                        <!-- 项1 -->
-                                        <RowDefinition Height="Auto"/>
-                                        <!-- 固定间距 -->
-                                        <RowDefinition Height="10"/>
-                                        <!-- 项2 -->
-                                        <RowDefinition Height="Auto"/>
-                                        <!-- 固定间距 -->
-                                        <RowDefinition Height="10"/>
-                                        <!-- 项3 -->
-                                        <RowDefinition Height="Auto"/>
-                                        <!-- 底部留空 -->
-                                        <RowDefinition Height="10"/>
-                                    </Grid.RowDefinitions>
-
-                                    <TextBlock Grid.Row="1" Text="背景图片" Style="{StaticResource SettingItemTextStyle}"/>
+                                <StackPanel>
+                                    <TextBlock  Text="背景图片" Margin="{StaticResource SettingItemMargin}" Style="{StaticResource SettingItemTextStyle}"/>
 
                                     <!-- 启用开关 - 使用统一文本样式 -->
-                                    <StackPanel Grid.Row="3" Orientation="Horizontal">
+                                    <StackPanel Margin="{StaticResource SettingItemMargin}" Orientation="Horizontal">
                                         <TextBlock Text="启用背景图片" 
                                                    Style="{StaticResource SettingItemTextStyle}"
                                                    Margin="0,0,10,0"/>
@@ -191,7 +179,7 @@
                                     </StackPanel>
 
                                     <!-- 背景图片路径 -->
-                                    <Grid Grid.Row="5" 
+                                    <Grid Margin="{StaticResource SettingItemMargin}" 
                                           IsEnabled="{Binding ElementName=BackgroundToggle, Path=IsChecked}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -210,7 +198,7 @@
                                                 Padding="8,2"
                                                 FontSize="14"/>
                                     </Grid>
-                                </Grid>
+                                </StackPanel>
                             </Border>
                         </StackPanel>
                     </Border>
