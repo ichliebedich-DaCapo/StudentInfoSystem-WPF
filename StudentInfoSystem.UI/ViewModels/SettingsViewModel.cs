@@ -84,10 +84,18 @@ namespace StudentInfoSystem.UI.ViewModels
         }
 
         // 直接绑定到单例设置
+        // 背景图片启闭
         public bool IsBackgroundImageEnabled
         {
             get => _settings.IsBackgroundImageEnabled;
             set => _settings.IsBackgroundImageEnabled = value;
+        }
+
+        // 侧边栏按钮效果启闭
+        public bool IsSideMenuButtonEffectEnabled
+        {
+            get => _settings.IsSideMenuButtonEffectEnabled;
+            set => _settings.IsSideMenuButtonEffectEnabled = value;
         }
 
     }

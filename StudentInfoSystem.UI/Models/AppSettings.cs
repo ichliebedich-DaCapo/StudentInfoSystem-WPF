@@ -93,5 +93,13 @@ public class AppSettings : INotifyPropertyChanged
         set => SetField(ref _isBackgroundImageEnabled, value);
     }
 
+    // 侧边栏菜单按钮光效是否启用
+    private bool _isSideMenuButtonEffectEnabled = true;
+    public bool IsSideMenuButtonEffectEnabled
+    {
+        get => _isSideMenuButtonEffectEnabled;
+        set => SetField(ref _isSideMenuButtonEffectEnabled, value);
+    }
+
     // ===================================== 配置信息 ======================================
 }

@@ -167,7 +167,13 @@
                             <!-- 背景图片设置项 -->
                             <Border Style="{StaticResource SettingItemContainer}">
                                 <StackPanel>
-                                    <TextBlock  Text="背景图片" Margin="{StaticResource SettingItemMargin}" Style="{StaticResource SettingItemTextStyle}"/>
+                                    <StackPanel Margin="{StaticResource SettingItemMargin}" Orientation="Horizontal">
+                                        <TextBlock Text="菜单按钮光效" 
+                                                   Style="{StaticResource SettingItemTextStyle}"
+                                                   Margin="0,0,10,0"/>
+                                        <ToggleButton x:Name="SideMenuButtonEffectToggle" Style="{StaticResource ModernToggleSwitch}"
+                                                      IsChecked="{Binding IsSideMenuButtonEffectEnabled}"/>
+                                    </StackPanel>
 
                                     <!-- 启用开关 - 使用统一文本样式 -->
                                     <StackPanel Margin="{StaticResource SettingItemMargin}" Orientation="Horizontal">
