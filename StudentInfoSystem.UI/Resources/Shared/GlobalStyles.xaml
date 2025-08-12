@@ -142,13 +142,13 @@
                         </Trigger>
 
                         <!-- 使用IsDefault表示选中状态 -->
-                        <Trigger Property="IsDefault" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                        <Trigger Property="Tag" Value="Selected">
+                            <Setter Property="Background" Value="{DynamicResource ButtonSelectedBrush}"/>
                             <Setter Property="Foreground" Value="White"/>
                             <Setter Property="Effect">
                                 <Setter.Value>
                                     <DropShadowEffect BlurRadius="12" Opacity="0.5" ShadowDepth="3" 
-                                  Color="{DynamicResource PrimaryHueMidColor}"/>
+                                  Color="{DynamicResource ButtonSelectedColor}"/>
                                 </Setter.Value>
                             </Setter>
                         </Trigger>

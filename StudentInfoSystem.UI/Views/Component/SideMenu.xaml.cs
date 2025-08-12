@@ -36,8 +36,8 @@ public partial class SideMenu : UserControl
     // 设置选中的按钮
     private void SetSelectedButton(Button button)
     {
-        _oldSelectedButton.IsDefault = false;
-        button.IsDefault = true;
+        _oldSelectedButton.Tag = "NoSelected";
+        button.Tag = "Selected";
         _oldSelectedButton = button;
     }
 }
