@@ -28,7 +28,7 @@ public partial class SideMenu : UserControl
             // 更新选中的按钮
             SetSelectedButton(button);
             // 触发事件并传递Tag值作为菜单项标识
-            MenuItemClicked?.Invoke(button.Tag, e);
+            MenuItemClicked?.Invoke(button.Name, e);
         }
     }
 
