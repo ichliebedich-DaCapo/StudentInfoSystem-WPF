@@ -52,9 +52,7 @@ public class MainWindowViewModel : INotifyPropertyChanged
 
 
     // 计算属性：背景是否可见
-    public bool IsBackgroundVisible =>
-        AppSettings.Instance.IsDarkTheme &&
-        AppSettings.Instance.IsBackgroundImageEnabled;
+    public bool IsBackgroundVisible => AppSettings.Instance.IsBackgroundImageEnabled;
 
     // ============================= 私有成员函数 =============================
     private void NavigationInit()

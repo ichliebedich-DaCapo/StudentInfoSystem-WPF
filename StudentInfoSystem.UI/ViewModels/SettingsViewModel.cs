@@ -86,8 +86,8 @@ namespace StudentInfoSystem.UI.ViewModels
         // 直接绑定到单例设置
         public bool IsBackgroundImageEnabled
         {
-            get => _settings.IsDarkTheme;
-            set => _settings.IsDarkTheme = value;
+            get => _settings.IsBackgroundImageEnabled;
+            set => _settings.IsBackgroundImageEnabled = value;
         }
 
     }
