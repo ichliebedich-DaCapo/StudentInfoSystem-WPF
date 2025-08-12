@@ -66,27 +66,27 @@
                 <ControlTemplate TargetType="Button">
                     <Grid>
                         <Border x:Name="border" 
-                                    CornerRadius="{StaticResource ButtonCornerRadius}"
-                                    Background="{TemplateBinding Background}"
-                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="{TemplateBinding BorderThickness}">
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
                             <Grid>
-                                <!-- 光效层 -->
+                                <!-- 光效层 - 仅在启用时存在 -->
                                 <Border x:Name="glowEffect" 
-                                            Background="{DynamicResource PrimaryHueMidBrush}"
-                                            Opacity="0.3"
-                                            CornerRadius="{StaticResource ButtonCornerRadius}"
-                                            Visibility="{Binding Source={x:Static models:AppSettings.Instance}, 
-                                                                Path=IsSideMenuButtonEffectEnabled, 
-                                                                Converter={StaticResource BoolToVisibilityConverter}}">
+                                        Background="{DynamicResource SideMenuGlowBrush}"
+                                        Opacity="0.4"
+                                        CornerRadius="{StaticResource ButtonCornerRadius}"
+                                        Visibility="{Binding Source={x:Static models:AppSettings.Instance}, 
+                                                            Path=IsSideMenuButtonEffectEnabled, 
+                                                            Converter={StaticResource BoolToVisibilityConverter}}">
                                     <Border.RenderTransform>
                                         <ScaleTransform ScaleX="0" ScaleY="1" CenterX="0.5" CenterY="0.5"/>
                                     </Border.RenderTransform>
                                 </Border>
 
                                 <ContentPresenter HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"
-                                                      Margin="{TemplateBinding Padding}"/>
+                                                  VerticalAlignment="Center"
+                                                  Margin="{TemplateBinding Padding}"/>
                             </Grid>
                         </Border>
                     </Grid>
@@ -99,13 +99,14 @@
                                     <DropShadowEffect BlurRadius="12" Opacity="0.3" ShadowDepth="3" Direction="270"/>
                                 </Setter.Value>
                             </Setter>
-                            <!-- 光效动画 -->
+
+                            <!-- 光效动画（仅当光效元素可见时执行） -->
                             <Trigger.EnterActions>
-                                <BeginStoryboard>
+                                <BeginStoryboard Name="glowEnterStoryboard">
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="glowEffect"
-                                                             Storyboard.TargetProperty="RenderTransform.ScaleX"
-                                                             From="0" To="1" Duration="0:0:0.3"/>
+                                                     Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                                     From="0" To="1" Duration="0:0:0.2"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
@@ -113,12 +114,13 @@
                                 <BeginStoryboard>
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="glowEffect"
-                                                             Storyboard.TargetProperty="RenderTransform.ScaleX"
-                                                             From="1" To="0" Duration="0:0:0.2"/>
+                                                     Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                                     From="1" To="0" Duration="0:0:0.15"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
+
                         <Trigger Property="IsPressed" Value="True">
                             <Setter Property="Background" Value="{DynamicResource ButtonPressedBrush}"/>
                             <Setter Property="Effect">
@@ -127,9 +129,19 @@
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
+
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.6"/>
                         </Trigger>
+
+                        <!-- 当光效禁用时自动停止动画 -->
+                        <DataTrigger Binding="{Binding Source={x:Static models:AppSettings.Instance}, 
+                                                  Path=IsSideMenuButtonEffectEnabled}" 
+                                 Value="False">
+                            <DataTrigger.EnterActions>
+                                <StopStoryboard BeginStoryboardName="glowEnterStoryboard"/>
+                            </DataTrigger.EnterActions>
+                        </DataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

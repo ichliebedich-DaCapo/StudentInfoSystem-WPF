@@ -30,15 +30,13 @@
     <SolidColorBrush x:Key="CardBorderBrush" Color="#252540"/>
     <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1E1E2E"/>
     
-
-
-
     <!-- 按钮状态色 - 增加对比度 -->
     <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#4895ef"/>
     <SolidColorBrush x:Key="ButtonHoverBrush" Color="#5FA3F0"/>
     <SolidColorBrush x:Key="ButtonPressedBrush" Color="#3D7BD5"/>
     <SolidColorBrush x:Key="ButtonForegroundBrush" Color="White"/>
     <SolidColorBrush x:Key="IconButtonBackground" Color="#A2BBC2"/>
+    <SolidColorBrush x:Key="SideMenuGlowBrush" Color="#FFD700"/>
 
     <!-- 玻璃效果 - 增加透明度 -->
     <SolidColorBrush x:Key="GlassBrush" Color="#30FFFFFF"/>
