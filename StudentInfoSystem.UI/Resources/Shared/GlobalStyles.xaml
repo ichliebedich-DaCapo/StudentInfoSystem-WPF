@@ -73,12 +73,19 @@
                             <Grid>
                                 <!-- 光效层 - 仅在启用时存在 -->
                                 <Border x:Name="glowEffect" 
-                                        Background="{DynamicResource SideMenuGlowBrush}"
-                                        Opacity="0.4"
-                                        CornerRadius="{StaticResource ButtonCornerRadius}"
-                                        Visibility="{Binding Source={x:Static models:AppSettings.Instance}, 
-                                                            Path=IsSideMenuButtonEffectEnabled, 
-                                                            Converter={StaticResource BoolToVisibilityConverter}}">
+                                    CornerRadius="{StaticResource ButtonCornerRadius}"
+                                    Visibility="{Binding Source={x:Static models:AppSettings.Instance}, 
+                                    Path=IsSideMenuButtonEffectEnabled, 
+                                    Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <Border.Background>
+                                        <!-- 渐变光效 -->
+                                        <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                            <GradientStop Color="Transparent" Offset="0"/>
+                                            <GradientStop Color="{DynamicResource SideMenuGlowColor1}" Offset="0.0"/>
+                                            <GradientStop Color="{DynamicResource SideMenuGlowColor2}" Offset="1.0"/>
+                                            <GradientStop Color="Transparent" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
                                     <Border.RenderTransform>
                                         <ScaleTransform ScaleX="0" ScaleY="1" CenterX="0.5" CenterY="0.5"/>
                                     </Border.RenderTransform>

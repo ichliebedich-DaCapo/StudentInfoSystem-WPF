@@ -36,7 +36,8 @@
     <SolidColorBrush x:Key="ButtonPressedBrush" Color="#3D7BD5"/>
     <SolidColorBrush x:Key="ButtonForegroundBrush" Color="White"/>
     <SolidColorBrush x:Key="IconButtonBackground" Color="#A2BBC2"/>
-    <SolidColorBrush x:Key="SideMenuGlowBrush" Color="#FFD700"/>
+    <Color x:Key="SideMenuGlowColor1">#0003DAC6</Color>
+    <Color x:Key="SideMenuGlowColor2">#FF03DAC6</Color>
 
     <!-- 玻璃效果 - 增加透明度 -->
     <SolidColorBrush x:Key="GlassBrush" Color="#30FFFFFF"/>

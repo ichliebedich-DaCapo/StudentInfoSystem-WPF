@@ -44,7 +44,8 @@
     <SolidColorBrush x:Key="ButtonPressedBrush" Color="#00C9B1"/>
     <SolidColorBrush x:Key="ButtonForegroundBrush" Color="White"/>
     <SolidColorBrush x:Key="IconButtonBackground" Color="#252538"/>
-    <SolidColorBrush x:Key="SideMenuGlowBrush" Color="#2196F3"/>
+    <Color x:Key="SideMenuGlowColor1">#802196F3</Color>
+    <Color x:Key="SideMenuGlowColor2">#FF2196F3</Color>
 
     <!-- 玻璃效果 - 浅色主题下使用轻微阴影 -->
     <SolidColorBrush x:Key="GlassBrush" Color="#80F5F7FA"/>
