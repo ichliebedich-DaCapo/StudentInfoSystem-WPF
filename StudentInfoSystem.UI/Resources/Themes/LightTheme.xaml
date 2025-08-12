@@ -32,7 +32,7 @@
         <!-- 中绿 -->
     </LinearGradientBrush>
     <!-- 深青色 -->
-    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#018786"/>
+    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#4DB6AC"/>
 
     <!--======================= 卡片 =======================-->
     <SolidColorBrush x:Key="CardBorderBrush" Color="#E2E8F0"/>
