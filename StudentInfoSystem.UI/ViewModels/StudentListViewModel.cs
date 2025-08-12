@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
@@ -14,10 +15,10 @@ public class StudentListViewModel
 {
     private readonly IStudentService _studentService;
 
-
-    public StudentListViewModel(IStudentService studentService)
+    public StudentListViewModel()
     {
-        _studentService = studentService;
+        // 获取服务
+        _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
     }
 
 }
