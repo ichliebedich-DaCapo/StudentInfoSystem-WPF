@@ -81,42 +81,6 @@
             <Setter Property="Background" Value="Transparent"/>
         </Style>
 
-        <!-- // TODO 可以封装为一个通用的按钮样式-->
-        <!-- 按钮样式 -->
-        <Style x:Key="ActionButtonCenter" TargetType="Button">
-            <Setter Property="Margin" Value="10,8"/>
-            <Setter Property="Padding" Value="15,8"/>
-            <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="MinWidth" Value="130"/>
-            <Setter Property="MaxWidth" Value="150"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border"  CornerRadius="8"
-                         Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center"  VerticalAlignment="Center"/>
-                        </Border>
-                        <!-- 添加悬停和按压效果触发器 -->
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" 
-                                Property="Background" 
-                                Value="{DynamicResource ButtonHoverBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" 
-                                Property="Background" 
-                                Value="{DynamicResource ButtonPressedBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!--设置项间距-->
         <Thickness x:Key="SettingItemMargin">0,0,0,10</Thickness>
         <Thickness x:Key="SettingCardMargin">5,0,0,15</Thickness>
@@ -268,20 +232,18 @@
                             </StackPanel>
 
                             <!-- 操作按钮 -->
-                            <StackPanel HorizontalAlignment="Center" Margin="{StaticResource SettingItemMargin}">
-                                <Button Content="重置设置" 
-                                        Style="{StaticResource ActionButtonCenter}"
+                            <StackPanel HorizontalAlignment="Center">
+                                <Button Content="重置设置"  Margin="{StaticResource SettingItemMargin}"
+                                        Style="{DynamicResource StandardButtonStyle}"
                                         Command="{Binding ResetSettingsCommand}"/>
 
-                                <Button Content="导出数据" 
-                                        Style="{StaticResource ActionButtonCenter}"
-                                        Command="{Binding ExportDataCommand}"
-                                        Margin="0,0,0,0"/>
+                                <Button Content="导出数据"  Margin="{StaticResource SettingItemMargin}"
+                                        Style="{DynamicResource StandardButtonStyle}"
+                                        Command="{Binding ExportDataCommand}"/>
 
-                                <Button Content="导入数据" 
-                                        Style="{StaticResource ActionButtonCenter}"
-                                        Command="{Binding ImportDataCommand}"
-                                        Margin="0,10,0,0"/>
+                                <Button Content="导入数据"  Margin="{StaticResource SettingItemMargin}"
+                                        Style="{DynamicResource StandardButtonStyle}"
+                                        Command="{Binding ImportDataCommand}"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
