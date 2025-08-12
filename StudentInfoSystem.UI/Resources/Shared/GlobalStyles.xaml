@@ -166,14 +166,13 @@
                 <!-- 保留原有的按下效果 -->
                 <Setter Property="Background" Value="{DynamicResource ButtonPressedBrush}"/>
             </Trigger>
-            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsSelected}" Value="True">
-                <!-- 选中状态 -->
+            <DataTrigger Binding="{Binding IsSelected}" Value="True">
                 <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
                 <Setter Property="Foreground" Value="White"/>
                 <Setter Property="Effect">
                     <Setter.Value>
                         <DropShadowEffect BlurRadius="12" Opacity="0.5" ShadowDepth="3" 
-                                      Color="{DynamicResource PrimaryHueMidBrush}"/>
+                                      Color="{DynamicResource PrimaryHueMidColor}"/>
                     </Setter.Value>
                 </Setter>
             </DataTrigger>
