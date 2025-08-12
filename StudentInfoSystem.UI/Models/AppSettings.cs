@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace StudentInfoSystem.UI.Models;
 
@@ -94,8 +95,8 @@ public class AppSettings : INotifyPropertyChanged
     }
 
     // 侧边栏菜单按钮光效是否启用
-    private bool _isSideMenuButtonEffectEnabled = true;
-    public bool IsSideMenuButtonEffectEnabled
+    private Visibility _isSideMenuButtonEffectEnabled = Visibility.Visible;
+    public Visibility IsSideMenuButtonEffectEnabled
     {
         get => _isSideMenuButtonEffectEnabled;
         set => SetField(ref _isSideMenuButtonEffectEnabled, value);

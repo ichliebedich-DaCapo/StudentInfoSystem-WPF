@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <Folder Include="Docs\" />
+    <Folder Include="Resources\Converters\" />
     <Folder Include="Resources\Styles\" />
     <Folder Include="User\Scripts\" />
   </ItemGroup>
