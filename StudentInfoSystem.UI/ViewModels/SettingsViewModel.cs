@@ -94,11 +94,11 @@ namespace StudentInfoSystem.UI.ViewModels
         // 侧边栏按钮效果启闭
         public bool IsSideMenuButtonEffectEnabled
         {
-            get => _settings.IsSideMenuButtonEffectEnabled == Visibility.Visible?true:false;
+            get => _settings.ButtonEffectVisibility == Visibility.Visible?true:false;
             
             set
             {
-                _settings.IsSideMenuButtonEffectEnabled = value? Visibility.Visible:Visibility.Collapsed;
+                _settings.ButtonEffectVisibility = value? Visibility.Visible:Visibility.Collapsed;
             }
         }
 

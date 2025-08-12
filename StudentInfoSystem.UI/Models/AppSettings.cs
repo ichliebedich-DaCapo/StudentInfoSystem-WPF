@@ -95,11 +95,11 @@ public class AppSettings : INotifyPropertyChanged
     }
 
     // 侧边栏菜单按钮光效是否启用
-    private Visibility _isSideMenuButtonEffectEnabled = Visibility.Visible;
-    public Visibility IsSideMenuButtonEffectEnabled
+    private Visibility _buttonEffectVisibility = Visibility.Visible;
+    public Visibility ButtonEffectVisibility
     {
-        get => _isSideMenuButtonEffectEnabled;
-        set => SetField(ref _isSideMenuButtonEffectEnabled, value);
+        get => _buttonEffectVisibility;
+        set => SetField(ref _buttonEffectVisibility, value);
     }
 
     // ===================================== 配置信息 ======================================

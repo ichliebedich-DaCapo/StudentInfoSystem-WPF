@@ -71,7 +71,7 @@
                                 <Border x:Name="glowEffect" 
                                     CornerRadius="{StaticResource ButtonCornerRadius}"
                                     Visibility="{Binding Source={x:Static models:AppSettings.Instance}, 
-                                    Path=IsSideMenuButtonEffectEnabled}">
+                                    Path=ButtonEffectVisibility}">
                                     <Border.Background>
                                         <!-- 渐变光效 -->
                                         <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
@@ -150,7 +150,7 @@
 
                         <!-- 当光效禁用时自动停止动画 -->
                         <DataTrigger Binding="{Binding Source={x:Static models:AppSettings.Instance}, 
-                                                  Path=IsSideMenuButtonEffectEnabled}" 
+                                                  Path=ButtonEffectVisibility}" 
                                  Value="Collapsed">
                             <DataTrigger.EnterActions>
                                 <StopStoryboard BeginStoryboardName="glowEnterStoryboard"/>
