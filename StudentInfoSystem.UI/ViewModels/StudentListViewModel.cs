@@ -7,6 +7,7 @@ using StudentInfoSystem.Core.Models.Enums;
 using StudentInfoSystem.Core.Utils;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Windows;
 using ObservableObject = CommunityToolkit.Mvvm.ComponentModel.ObservableObject;
@@ -28,13 +29,23 @@ public partial class StudentListViewModel : ObservableObject
 
     // 分页相关属性
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanGoPrevious), nameof(CanGoNext))]
     private int _currentPage = 1;
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanGoPrevious), nameof(CanGoNext))]
     private int _pageSize = 10;
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanGoPrevious), nameof(CanGoNext))]
     private int _totalPages;
     [ObservableProperty]
     private int _totalCount;
+
+    [ObservableProperty]
+    private bool _canGoPrevious;
+    [ObservableProperty]
+    private bool _canGoNext;
 
     // 搜索条件
     [ObservableProperty]
@@ -138,18 +149,26 @@ public partial class StudentListViewModel : ObservableObject
         }
     }
 
+    // 更新分页导航属性
+    //public bool CanGoPrevious => CurrentPage > 1;
+    //public bool CanGoNext => CurrentPage < TotalPages;
+
+
+
     // 修改分页命令
     [RelayCommand]
     private void PreviousPage()
     {
-        if (CanGoPrevious) CurrentPage--;
-        UpdateCurrentPage(); // 只更新当前页数据
+        if (!CanGoPrevious) return;
+        CurrentPage--;
+        UpdateCurrentPage();
     }
 
     [RelayCommand]
     private void NextPage()
     {
-        if (CanGoNext) CurrentPage++;
+        if (!CanGoNext) return;
+        CurrentPage++;
         UpdateCurrentPage(); // 只更新当前页数据
     }
 
@@ -159,6 +178,20 @@ public partial class StudentListViewModel : ObservableObject
         CurrentPage = 1;
         UpdatePagination();
         UpdateCurrentPage();
+    }
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.PropertyName is nameof(CurrentPage) or nameof(TotalPages))
+        {
+            UpdateNavigationProperties();
+        }
+    }
+    private void UpdateNavigationProperties()
+    {
+        CanGoPrevious = CurrentPage > 1;
+        CanGoNext = CurrentPage < TotalPages;
     }
 
 
@@ -211,9 +244,7 @@ public partial class StudentListViewModel : ObservableObject
         UpdateCurrentPage();
     }
 
-    // 更新分页导航属性
-    public bool CanGoPrevious => CurrentPage > 1;
-    public bool CanGoNext => CurrentPage < TotalPages;
+
 
 
     // 添加可搜索字段列表
