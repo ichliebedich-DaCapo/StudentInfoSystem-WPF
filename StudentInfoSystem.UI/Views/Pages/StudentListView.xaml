@@ -10,7 +10,6 @@
              d:DesignHeight="600" d:DesignWidth="800">
 
     <UserControl.Resources>
-        <!-- 卡片样式（模仿SettingsView） -->
         <Style x:Key="StudentListCardStyle" TargetType="Border">
             <Setter Property="Background">
                 <Setter.Value>
@@ -42,6 +41,8 @@
             <Setter Property="Margin" Value="0,0,0,20"/>
         </Style>
     </UserControl.Resources>
+
+    <!-- ====================== 组件 ====================== -->
 
     <Border Style="{StaticResource StudentListCardStyle}">
         <Grid>
