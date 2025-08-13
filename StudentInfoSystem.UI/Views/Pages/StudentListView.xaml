@@ -47,7 +47,7 @@
 
         <!-- 新增DataGrid样式 -->
         <Style x:Key="ModernDataGridStyle" TargetType="DataGrid">
-            <Setter Property="Background" Value="{DynamicResource DataGridRowBackgroundBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource BodyForeground}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -170,8 +170,6 @@
             <!-- 数据表格 -->
             <DataGrid Grid.Row="2" ItemsSource="{Binding CurrentPageStudents}"
                       SelectedItem="{Binding SelectedStudent}"
-                      AutoGenerateColumns="False" IsReadOnly="True"
-                      CanUserAddRows="False" CanUserDeleteRows="False"
                       Style="{StaticResource ModernDataGridStyle}"
                       Margin="0,0,0,10">
                 <DataGrid.Columns>
