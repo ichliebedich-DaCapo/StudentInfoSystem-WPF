@@ -85,11 +85,11 @@
 
             <Button Content="首页" Command="{Binding GoToFirstPageCommand}"
                     IsEnabled="{Binding CanGoPrevious}"
-                    Style="{DynamicResource StandardButtonStyle}" Margin="10,0,5,0"/>
+                    Style="{DynamicResource StandardEffectButtonStyle}" Margin="10,0,5,0"/>
 
             <Button Content="上一页" Command="{Binding PreviousPageCommand}"
                     IsEnabled="{Binding CanGoPrevious}"
-                    Style="{DynamicResource StandardButtonStyle}" Margin="5,0"/>
+                    Style="{DynamicResource StandardEffectButtonStyle}" Margin="5,0"/>
 
             <TextBlock Text="{Binding CurrentPage}" VerticalAlignment="Center" Margin="10,0,0,0"/>
             <TextBlock Text="/" VerticalAlignment="Center"/>
@@ -97,11 +97,11 @@
 
             <Button Content="下一页" Command="{Binding NextPageCommand}"
                     IsEnabled="{Binding CanGoNext}"
-                    Style="{DynamicResource StandardButtonStyle}" Margin="5,0"/>
+                    Style="{DynamicResource StandardEffectButtonStyle}" Margin="5,0"/>
 
             <Button Content="末页" Command="{Binding GoToLastPageCommand}"
                     IsEnabled="{Binding CanGoNext}"
-                    Style="{DynamicResource StandardButtonStyle}" Margin="5,0,10,0"/>
+                    Style="{DynamicResource StandardEffectButtonStyle}" Margin="5,0,10,0"/>
 
             <TextBlock Text="总计：" VerticalAlignment="Center"/>
             <TextBlock Text="{Binding TotalCount}" VerticalAlignment="Center" Margin="5,0,0,0"/>
