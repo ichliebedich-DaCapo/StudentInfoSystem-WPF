@@ -129,10 +129,8 @@ public partial class StudentListViewModel : ObservableObject
     {
         SelectedSearchField = value?.Field;
         // 保存设置
-        if (value != null)
-        {
-            _settings.SavedSearchField = value.Field;
-        }
+        _settings.SavedSearchField = value?.Field;
+        
     }
 
     partial void OnSelectedSortOptionOptionChanged(SortOptionOption? value)
@@ -169,15 +167,15 @@ public partial class StudentListViewModel : ObservableObject
     }
     private void LoadSettings()
     {
+        // 加载分页大小
         var savedPageSize = _settings.SavedPageSize;
         PageSize = PageSizes.Contains(savedPageSize) ? savedPageSize : PageSizes.First(); // 使用默认值
 
-        // 加载保存的搜索字段
+        // 加载搜索字段
         var savedField = _settings.SavedSearchField;
-        SelectedSearchFieldOption = SearchFieldOptions.FirstOrDefault(
-            o => o.Field == savedField) ?? SearchFieldOptions[0];
+        SelectedSearchFieldOption = SearchFieldOptions.FirstOrDefault(o => o.Field == savedField) ?? SearchFieldOptions[0];
 
-        // 加载保存的排序选项
+        // 加载排序选项
         var savedOption = _settings.SavedSortOption;
         SelectedSortOptionOption = SortOptionOptions.FirstOrDefault(
             o => o.Option == savedOption) ?? SortOptionOptions[0];
@@ -191,10 +189,6 @@ public partial class StudentListViewModel : ObservableObject
         _settings = settings;
         _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
         CurrentPageStudents = [];
-
-        // 设置默认选中项
-        SelectedSearchFieldOption = SearchFieldOptions.FirstOrDefault();
-        SelectedSortOptionOption = SortOptionOptions.FirstOrDefault();
 
         LoadSettings();
 
@@ -266,7 +260,6 @@ public partial class StudentListViewModel : ObservableObject
     private void UpdateCurrentPage()
     {
         IsLoading = true;
-
         CurrentPageStudents.Clear();
         // 使用Skip/Take直接操作IEnumerable
         var pageItems = AllStudents
