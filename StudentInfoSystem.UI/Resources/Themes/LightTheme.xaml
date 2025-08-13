@@ -78,5 +78,7 @@
     <SolidColorBrush x:Key="DataGridRowBackgroundBrush" Color="{StaticResource DataGridRowBackgroundColor}"/>
     <SolidColorBrush x:Key="DataGridRowHoverBrush" Color="{StaticResource DataGridRowHoverColor}"/>
     <SolidColorBrush x:Key="DataGridBorderBrush" Color="{StaticResource DataGridBorderColor}"/>
-
+    <SolidColorBrush x:Key="DataGridTextBrush" Color="#263238"/>
+    <SolidColorBrush x:Key="DataGridHeaderTextBrush" Color="#37474F"/>
+    <SolidColorBrush x:Key="DataGridButtonBrush" Color="#00695C"/>
 </ResourceDictionary>

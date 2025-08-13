@@ -47,8 +47,9 @@
 
         <!-- 新增DataGrid样式 -->
         <Style x:Key="ModernDataGridStyle" TargetType="DataGrid">
+            <!-- 应用新字体颜色 -->
+            <Setter Property="Foreground" Value="{DynamicResource DataGridTextBrush}"/>
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource BodyForeground}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="RowBackground" Value="{DynamicResource DataGridRowBackgroundBrush}"/>
@@ -72,6 +73,8 @@
                         <Setter Property="Background" Value="Transparent"/>
                         <Setter Property="BorderBrush" Value="Transparent"/>
                         <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                        <!-- 垂直居中 -->
                         <Style.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Background" Value="{DynamicResource DataGridRowHoverBrush}"/>
@@ -90,11 +93,15 @@
                         <Setter Property="BorderThickness" Value="0"/>
                         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
                         <Setter Property="Padding" Value="10,5"/>
+                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                        <!-- 垂直居中 -->
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="DataGridCell">
                                     <Border Background="{TemplateBinding Background}">
-                                        <ContentPresenter VerticalAlignment="Center"/>
+                                        <ContentPresenter VerticalAlignment="Center"
+                                                  HorizontalAlignment="Center"/>
+                                        <!-- 内容居中 -->
                                     </Border>
                                 </ControlTemplate>
                             </Setter.Value>
@@ -107,17 +114,20 @@
                 <Setter.Value>
                     <Style TargetType="DataGridColumnHeader">
                         <Setter Property="Background" Value="{DynamicResource DataGridHeaderBackgroundBrush}"/>
-                        <Setter Property="Foreground" Value="{DynamicResource BodyForeground}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource DataGridHeaderTextBrush}"/>
+                        <!-- 使用新字体颜色 -->
                         <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}"/>
                         <Setter Property="BorderThickness" Value="0,0,0,1"/>
                         <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                        <!-- 表头居中 -->
+                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                        <!-- 表头垂直居中 -->
                         <Setter Property="Padding" Value="10,5"/>
                         <Setter Property="FontWeight" Value="SemiBold"/>
                     </Style>
                 </Setter.Value>
             </Setter>
         </Style>
-
     </UserControl.Resources>
 
     <!-- ====================== 组件 ====================== -->
@@ -181,19 +191,24 @@
                     <DataGridTextColumn Header="班级" Binding="{Binding Class}" Width="80"/>
                     <DataGridTextColumn Header="宿舍" Binding="{Binding Dormitory}" Width="80"/>
                     <DataGridTextColumn Header="生源地" Binding="{Binding Hometown}" Width="120"/>
-                    <DataGridTemplateColumn Header="操作" Width="120">
+                    <DataGridTemplateColumn Header="操作" Width="150">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Content="编辑" Command="{Binding DataContext.EditStudentCommand, 
-                                        RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                        CommandParameter="{Binding}"
-                                        Style="{DynamicResource StandardButtonStyle}" Margin="0,0,5,0"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <!-- 操作列居中 -->
+                                    <Button Content="编辑" 
+                        Command="{Binding DataContext.EditStudentCommand, 
+                                RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                        CommandParameter="{Binding}"
+                        Style="{DynamicResource TransparentDataGridButton}"/>
+                                    <!-- 应用透明样式 -->
 
-                                    <Button Content="删除" Command="{Binding DataContext.DeleteStudentCommand, 
-                                        RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                        CommandParameter="{Binding}"
-                                        Style="{DynamicResource StandardButtonStyle}"/>
+                                    <Button Content="删除" 
+                        Command="{Binding DataContext.DeleteStudentCommand, 
+                                RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                        CommandParameter="{Binding}"
+                        Style="{DynamicResource TransparentDataGridButton}"/>
+                                    <!-- 应用透明样式 -->
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

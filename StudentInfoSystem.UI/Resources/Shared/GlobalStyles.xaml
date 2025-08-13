@@ -231,6 +231,30 @@
         </Setter>
     </Style>
 
+    <Style x:Key="TransparentDataGridButton" TargetType="Button" BasedOn="{StaticResource StandardButtonStyle}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource DataGridButtonBrush}"/>
+        <Setter Property="Padding" Value="5"/>
+        <Setter Property="Margin" Value="0,0,5,0"/>
+        <Setter Property="Effect" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="#20000000"/>
+                <!-- 半透明黑色 -->
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- 圆形图标按钮样式 (用于主题切换等图标按钮) -->
     <Style x:Key="CircleIconButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonScaleAnimation}">
         <Setter Property="Background" Value="{DynamicResource IconButtonBackground}"/>
