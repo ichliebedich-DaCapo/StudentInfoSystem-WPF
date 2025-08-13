@@ -42,7 +42,7 @@ public class SortOptionOption
 
 public class StatisticsItem
 {
-    public string Title { get; set; }
+    public required string Title { get; set; }
     public int Value { get; set; }
 }
 
@@ -171,8 +171,9 @@ public partial class StudentListViewModel : ObservableObject
         if (value != null)
         {
             SelectedSortOption = value.Option;
-            ApplySort();
             _settings.SavedSortOption = value.Option;
+            // 安全触发异步排序（不等待）
+            _ = SafeExecuteAsync(ApplySortInter);
         }
     }
 
@@ -186,8 +187,9 @@ public partial class StudentListViewModel : ObservableObject
 
     partial void OnIsSortOptionAscendingChanged(bool value)
     {
-        ApplySort();
         _settings.SavedIsSortOptionAscending = IsSortOptionAscending;
+        // 安全触发异步排序（不等待）
+        _ = SafeExecuteAsync(ApplySortInter);
     }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -207,6 +209,26 @@ public partial class StudentListViewModel : ObservableObject
         SelectedSearchFieldOption = SearchFieldOptions.FirstOrDefault(o => o.Field == _settings.SavedSearchField) ?? SearchFieldOptions[0];
         SelectedSortOptionOption = SortOptionOptions.FirstOrDefault(o => o.Option == _settings.SavedSortOption) ?? SortOptionOptions[0];
         IsSortOptionAscending = _settings.SavedIsSortOptionAscending;
+    }
+    // 安全执行异步命令的辅助方法
+    private async Task SafeExecuteAsync(Func<Task> asyncOperation)
+    {
+        try
+        {
+            StartOperation();
+            await asyncOperation();
+        }
+        catch (Exception ex)
+        {
+#if DEBUG
+            Debug.WriteLine($"StudentListViewModel中操作失败: {ex.Message}");
+#endif
+            MessageBox.Show($"StudentListViewModel中异步线程操作失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            EndOperation();
+        }
     }
 
     public StudentListViewModel(AppSettings settings)
@@ -279,23 +301,19 @@ public partial class StudentListViewModel : ObservableObject
         }
         await RefreshData();
     }
+    private async Task ApplySortInter()
+    {
+        await Task.Run(() =>
+        {
+            _studentService.Sort(SelectedSortOption, IsSortOptionAscending);
+        });
+        await RefreshData();
+    }
 
     [RelayCommand]
     private async Task ApplySort()
     {
-        StartOperation();
-        try
-        {
-            await Task.Run(() =>
-            {
-                _studentService.Sort(SelectedSortOption, IsSortOptionAscending);
-            });
-        }
-        finally
-        {
-            EndOperation();
-        }
-        await RefreshData();
+        await SafeExecuteAsync(ApplySortInter) ;
     }
 
     private async Task RefreshData()
