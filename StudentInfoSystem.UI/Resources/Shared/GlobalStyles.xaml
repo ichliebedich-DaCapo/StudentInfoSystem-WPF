@@ -133,7 +133,17 @@
                         </Trigger>
 
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.6"/>
+                            <!-- 移除透明度设置 -->
+                            <!-- <Setter Property="Opacity" Value="0.6"/> -->
+
+                            <!-- 添加新的禁用状态样式 -->
+                            <Setter Property="Background" Value="{DynamicResource ButtonDisabledBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource ButtonDisabledForegroundBrush}"/>
+                            <Setter Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="0" Opacity="0" ShadowDepth="0"/>
+                                </Setter.Value>
+                            </Setter>
                         </Trigger>
 
                         <!-- 使用IsDefault表示选中状态 -->

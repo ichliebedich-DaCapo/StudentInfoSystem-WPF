@@ -38,6 +38,8 @@
     <SolidColorBrush x:Key="ButtonForegroundBrush" Color="White"/>
     <Color x:Key="ButtonSelectedColor">#FFBB86FC</Color>
     <SolidColorBrush x:Key="ButtonSelectedBrush" Color="{StaticResource ButtonSelectedColor}"/>
+    <SolidColorBrush x:Key="ButtonDisabledBrush" Color="#2A2A3A"/>
+    <SolidColorBrush x:Key="ButtonDisabledForegroundBrush" Color="#666677"/>
     <SolidColorBrush x:Key="IconButtonBackground" Color="#A2BBC2"/>
     <Color x:Key="SideMenuGlowColor1">#0003DAC6</Color>
     <Color x:Key="SideMenuGlowColor2">#FF03DAC6</Color>
