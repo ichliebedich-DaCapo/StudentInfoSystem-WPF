@@ -471,6 +471,9 @@
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="MinWidth" Value="120"/>
+        <Setter Property="MaxWidth" Value="500"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="RenderTransform">
             <Setter.Value>
                 <TranslateTransform X="0" Y="0"/>

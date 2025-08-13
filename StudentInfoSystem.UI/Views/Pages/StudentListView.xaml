@@ -287,67 +287,45 @@
             </Grid.RowDefinitions>
 
             <!-- 添加统计卡片行 - 使用SettingsCardStyle -->
-            <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,15">
-                <!-- 学生总数卡片 -->
-                <Border Style="{DynamicResource SettingsCardStyle}" Margin="5" Width="140" Height="80">
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="学生总数" HorizontalAlignment="Center" 
-                       FontSize="14" Foreground="{DynamicResource BodyForeground}"/>
-                        <TextBlock Text="{Binding TotalStudentsCount}" HorizontalAlignment="Center" 
-                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TitleForeground}" Margin="0,5,0,0"/>
-                    </StackPanel>
-                </Border>
+            <ItemsControl Grid.Row="0" ItemsSource="{Binding StatisticsItems}" Margin="10,0,10,15">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" HorizontalAlignment="Center"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
 
-                <!-- 学院总数卡片 -->
-                <Border Style="{DynamicResource SettingsCardStyle}" Margin="5" Width="140" Height="80">
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="学院总数" HorizontalAlignment="Center" 
-                       FontSize="14" Foreground="{DynamicResource BodyForeground}"/>
-                        <TextBlock Text="{Binding TotalCollegesCount}" HorizontalAlignment="Center" 
-                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TitleForeground}" Margin="0,5,0,0"/>
-                    </StackPanel>
-                </Border>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{DynamicResource SettingsCardStyle}" 
+                    Margin="5" 
+                    MinWidth="120"
+                    Height="80">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
 
-                <!-- 生源地卡片 -->
-                <Border Style="{DynamicResource SettingsCardStyle}" Margin="5" Width="140" Height="80">
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="生源地数" HorizontalAlignment="Center" 
-                       FontSize="14" Foreground="{DynamicResource BodyForeground}"/>
-                        <TextBlock Text="{Binding TotalHometownsCount}" HorizontalAlignment="Center" 
-                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TitleForeground}" Margin="0,5,0,0"/>
-                    </StackPanel>
-                </Border>
+                                <TextBlock Grid.Row="0"
+                               Text="{Binding Title}" 
+                               FontSize="14" 
+                               Foreground="{DynamicResource BodyForeground}"
+                               HorizontalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="0,0,0,2"/>
 
-                <!-- 宿舍楼卡片 -->
-                <Border Style="{DynamicResource SettingsCardStyle}" Margin="5" Width="140" Height="80">
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="宿舍楼数" HorizontalAlignment="Center" 
-                       FontSize="14" Foreground="{DynamicResource BodyForeground}"/>
-                        <TextBlock Text="{Binding TotalDormitoriesCount}" HorizontalAlignment="Center" 
-                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TitleForeground}" Margin="0,5,0,0"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- 班级数卡片 -->
-                <Border Style="{DynamicResource SettingsCardStyle}" Margin="5" Width="140" Height="80">
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="班级总数" HorizontalAlignment="Center" 
-                       FontSize="14" Foreground="{DynamicResource BodyForeground}"/>
-                        <TextBlock Text="{Binding TotalClassesCount}" HorizontalAlignment="Center" 
-                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TitleForeground}" Margin="0,5,0,0"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- 专业总数卡片 -->
-                <Border Style="{DynamicResource SettingsCardStyle}" Margin="5" Width="140" Height="80">
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="专业总数" HorizontalAlignment="Center" 
-                       FontSize="14" Foreground="{DynamicResource BodyForeground}"/>
-                        <TextBlock Text="{Binding TotalDepartmentsCount}" HorizontalAlignment="Center" 
-                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TitleForeground}" Margin="0,5,0,0"/>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
+                                <TextBlock Grid.Row="1"
+                               Text="{Binding Value}" 
+                               FontSize="20" 
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TitleForeground}" 
+                               HorizontalAlignment="Center" 
+                               VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
 
             <!-- 搜索区域 -->
             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
