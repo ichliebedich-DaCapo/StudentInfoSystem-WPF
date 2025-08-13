@@ -46,10 +46,6 @@ public partial class StudentListViewModel : ObservableObject
     [ObservableProperty]
     private string _searchKeyword = string.Empty;
 
-    // 排序选项
-    [ObservableProperty]
-    private SortOption _sortOption = new();
-
 
     // 添加分页相关属性和命令
     public bool CanGoPrevious => CurrentPage > 1;
@@ -87,27 +83,6 @@ public partial class StudentListViewModel : ObservableObject
         ApplyFilters();
     }
 
-    [RelayCommand]
-    private void ApplyFilters()
-    {
-        // 应用搜索条件
-        var criteria = new SearchCriteria
-        {
-            Field = SelectedSearchField,
-            Keyword = SearchKeyword
-        };
-        FilteredStudents = _queryService.Search(criteria).ToList();
-
-        // 应用排序
-        FilteredStudents = _queryService.Sort(SortOption).ToList();
-
-        // 更新分页信息
-        TotalCount = FilteredStudents.Count;
-        TotalPages = (int)Math.Ceiling((double)TotalCount / PageSize);
-
-        // 更新当前页数据（三级缓存）
-        UpdateCurrentPage();
-    }
 
     private void UpdateCurrentPage()
     {
@@ -158,6 +133,82 @@ public partial class StudentListViewModel : ObservableObject
         AllStudents = _studentService.GetAll().ToList();
         ApplyFilters();
     }
+
+    [ObservableProperty]
+    private bool _isLoading;
+
+    [RelayCommand]
+    private async Task LoadStudentsAsync()
+    {
+        IsLoading = true;
+        try
+        {
+            // 从服务获取所有学生（一级缓存）
+            var students = await Task.Run(() => _studentService.GetAll());
+            AllStudents = students.ToList();
+            ApplyFilters();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ShowAddDialog()
+    {
+        //var dialog = new StudentEditDialog();
+        //if (dialog.ShowDialog() == true)
+        //{
+        //    _studentService.Add(dialog.Student);
+        //    RefreshData();
+        //}
+    }
+
+    [RelayCommand]
+    private void ShowEditDialog(Student student)
+    {
+        //var dialog = new StudentEditDialog(student);
+        //if (dialog.ShowDialog() == true)
+        //{
+        //    _studentService.Update(dialog.Student);
+        //    RefreshData();
+        //}
+    }
+
+    // 强化ApplyFilters方法
+    private void ApplyFilters()
+    {
+        if (AllStudents == null || !AllStudents.Any()) return;
+
+        // 应用搜索
+        var criteria = new SearchCriteria
+        {
+            Field = SelectedSearchField,
+            Keyword = SearchKeyword
+        };
+        FilteredStudents = _queryService.Search(criteria).ToList();
+
+        // 应用排序
+        FilteredStudents = _queryService.Sort(_selectedSortOption).ToList();
+
+        // 更新分页
+        UpdatePagination();
+        UpdateCurrentPage();
+    }
+
+    private void UpdatePagination()
+    {
+        TotalCount = FilteredStudents.Count;
+        TotalPages = (int)Math.Ceiling((double)TotalCount / PageSize);
+        if (CurrentPage > TotalPages && TotalPages > 0)
+            CurrentPage = TotalPages;
+    }
+
+    // 当任何过滤条件变化时自动刷新
+    partial void OnSelectedSearchFieldChanged(SearchField? value) => ApplyFilters();
+    partial void OnSearchKeywordChanged(string value) => ApplyFilters();
+    partial void OnSelectedSortOptionChanged(SortOption value) => ApplyFilters();
 }
 
 // StudentListViewModel.cs
@@ -173,4 +224,10 @@ public partial class StudentListViewModel
         _queryService = Bootstrapper.AppHost.Services.GetRequiredService<IQueryService>();
         LoadData();
     }
+
+    public List<SortOption> SortOptions { get; } = Enum.GetValues(typeof(SortOption)).Cast<SortOption>().ToList();
+    // 修改排序选项属性为可观察属性
+    [ObservableProperty]
+    private SortOption _selectedSortOption = SortOption.ByStudentId;
+
 }
