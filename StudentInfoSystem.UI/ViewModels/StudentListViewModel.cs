@@ -54,6 +54,20 @@ public partial class StudentListViewModel : ObservableObject
     [ObservableProperty]
     private Student? _selectedStudent;
 
+    // 添加构造函数
+    public StudentListViewModel()
+    {
+        _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
+        CurrentPageStudents = [];
+
+        // 初始加载数据
+        Task.Run(LoadDataAsync).ContinueWith(t =>
+        {
+            UpdatePagination();
+            UpdateCurrentPage();
+        }, TaskScheduler.FromCurrentSynchronizationContext());
+    }
+
     // 添加搜索命令
     [RelayCommand]
     private void ApplySearch()
@@ -80,8 +94,6 @@ public partial class StudentListViewModel : ObservableObject
     private async void RefreshData()
     {
         await LoadDataAsync();
-        UpdatePagination();
-        UpdateCurrentPage();
     }
 
     // 修改加载数据方法
@@ -90,26 +102,24 @@ public partial class StudentListViewModel : ObservableObject
         IsLoading = true;
         try
         {
-            // 使用服务获取过滤后的数据
-            AllStudents = await Task.Run(() => _studentService.GetAllFiltered().ToList());
+            // 直接使用IEnumerable，不转换为List
+            AllStudents = await Task.Run(() => _studentService.GetAllFiltered());
         }
         finally
         {
             IsLoading = false;
+            UpdatePagination();
+            UpdateCurrentPage();
         }
     }
 
     // 修改分页更新方法
     private void UpdatePagination()
     {
+        // 使用延迟计数 - 只有需要时才计算总数
         TotalCount = AllStudents.Count();
         TotalPages = TotalCount == 0 ? 1 : (int)Math.Ceiling((double)TotalCount / PageSize);
-
-        // 确保当前页在有效范围内
-        if (CurrentPage > TotalPages || CurrentPage < 1)
-        {
-            CurrentPage = TotalPages == 0 ? 1 : Math.Clamp(CurrentPage, 1, TotalPages);
-        }
+        CurrentPage = Math.Clamp(CurrentPage, 1, TotalPages);
     }
 
     // 修改当前页更新方法
@@ -117,17 +127,30 @@ public partial class StudentListViewModel : ObservableObject
     {
         CurrentPageStudents.Clear();
 
-        if (AllStudents.Any())
-        {
-            var pageItems = AllStudents
-                .Skip((CurrentPage - 1) * PageSize)
-                .Take(PageSize);
+        // 使用Skip/Take直接操作IEnumerable
+        var pageItems = AllStudents
+            .Skip((CurrentPage - 1) * PageSize)
+            .Take(PageSize);
 
-            foreach (var item in pageItems)
-            {
-                CurrentPageStudents.Add(item);
-            }
+        foreach (var item in pageItems)
+        {
+            CurrentPageStudents.Add(item);
         }
+    }
+
+    // 修改分页命令
+    [RelayCommand]
+    private void PreviousPage()
+    {
+        if (CanGoPrevious) CurrentPage--;
+        UpdateCurrentPage(); // 只更新当前页数据
+    }
+
+    [RelayCommand]
+    private void NextPage()
+    {
+        if (CanGoNext) CurrentPage++;
+        UpdateCurrentPage(); // 只更新当前页数据
     }
 
     // 当分页大小改变时自动刷新
@@ -138,19 +161,7 @@ public partial class StudentListViewModel : ObservableObject
         UpdateCurrentPage();
     }
 
-    // 添加构造函数
-    public StudentListViewModel()
-    {
-        _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
-        CurrentPageStudents = [];
 
-        // 初始加载数据
-        Task.Run(LoadDataAsync).ContinueWith(t =>
-        {
-            UpdatePagination();
-            UpdateCurrentPage();
-        }, TaskScheduler.FromCurrentSynchronizationContext());
-    }
 
     // 修改命令实现
     [RelayCommand]
@@ -209,7 +220,7 @@ public partial class StudentListViewModel : ObservableObject
     public IEnumerable<SearchField> SearchFields =>  Enum.GetValues(typeof(SearchField)).Cast<SearchField>();
 
 
-    public List<SortOption> SortOptions { get; } = Enum.GetValues(typeof(SortOption)).Cast<SortOption>().ToList();
+    public List<SortOption> SortOptions { get; } = [.. Enum.GetValues(typeof(SortOption)).Cast<SortOption>()];
 
 
 
@@ -235,17 +246,5 @@ public partial class StudentListViewModel : ObservableObject
         //}
     }
 
-    [RelayCommand]
-    private void PreviousPage()
-    {
-        if (CanGoPrevious) CurrentPage--;
-        UpdateCurrentPage();
-    }
 
-    [RelayCommand]
-    private void NextPage()
-    {
-        if (CanGoNext) CurrentPage++;
-        UpdateCurrentPage();
-    }
 }
