@@ -65,7 +65,6 @@ namespace StudentInfoSystem.Core.MockImplementations
         /// </summary>
         public void LoadData(string filePath)
         {
-
         }
 
         /// <summary>

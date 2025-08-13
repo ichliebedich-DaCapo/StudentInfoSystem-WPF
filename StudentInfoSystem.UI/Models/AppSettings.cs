@@ -1,5 +1,4 @@
-﻿using StudentInfoSystem.UI.Utils;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -10,6 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using System.Windows;
+using StudentInfoSystem.Core.Utils;
 
 namespace StudentInfoSystem.UI.Models;
 
