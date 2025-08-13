@@ -16,7 +16,6 @@ namespace StudentInfoSystem.UI.ViewModels;
 public partial class StudentListViewModel : ObservableObject
 {
     private readonly IStudentService _studentService;
-    private readonly IQueryService _queryService;
 
     // 一级缓存：从文件加载的原始数据
     [ObservableProperty]
@@ -92,12 +91,12 @@ public partial class StudentListViewModel : ObservableObject
             Field = SelectedSearchField,
             Keyword = SearchKeyword
         };
-        var results = _queryService.Search(criteria);
+         _studentService.Search(criteria);
 
         // 应用排序
-        results = _queryService.Sort(_selectedSortOption);
+        _studentService.Sort(_selectedSortOption);
 
-        FilteredStudents = results.ToList();
+        FilteredStudents = _studentService.GetAllFiltered().ToList();
 
         UpdatePagination();
         UpdateCurrentPage();
@@ -162,7 +161,6 @@ public partial class StudentListViewModel
     public StudentListViewModel()
     {
         _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
-        _queryService = Bootstrapper.AppHost.Services.GetRequiredService<IQueryService>();
 
         // 初始化为空集合
         CurrentPageStudents = [];

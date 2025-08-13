@@ -22,9 +22,6 @@ public class Bootstrapper
                 services.AddSingleton<IMockable>(provider => provider.GetRequiredService<MockStudentService>());
                 services.AddSingleton<IStudentService>(provider => provider.GetRequiredService<MockStudentService>());
 
-                services.AddSingleton<MockQueryService>();
-                services.AddSingleton<IQueryService, MockQueryService>();
-
                 services.AddSingleton<MockStatisticsService>();
                 services.AddSingleton<IStatisticsService, MockStatisticsService>();
 

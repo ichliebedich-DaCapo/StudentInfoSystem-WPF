@@ -12,7 +12,9 @@ namespace StudentInfoSystem.Core.MockImplementations
     /// </summary>
     public class MockStudentService : IStudentService, IMockable
     {
-        private readonly List<Student> _students = [];
+        private List<Student> _students = [];// 作为一级缓存
+        private List<Student> _secondaryCache = [];// 作为二级缓存
+        private List<Student> _tertiaryCache = [];// 作为三级缓存
 
         /// <summary>
         /// 初始化模拟数据
@@ -58,45 +60,82 @@ namespace StudentInfoSystem.Core.MockImplementations
             ]);
         }
 
-        public IEnumerable<Student> GetAll() => _students;
+        /// <summary>
+        /// 加载数据，调用IRepository加载接口时，更新一级缓存
+        /// </summary>
         public void LoadData(string filePath)
         {
-            // 从文件中加载数据
+
         }
 
-        public Student GetById(string studentId) =>
-            _students.FirstOrDefault(s => s.Id == studentId);
+        /// <summary>
+        /// 获取所有学生信息（作为一级缓存），
+        /// </summary>
+        /// <returns></returns>
+        public IEnumerable<Student> GetAll()
+        {
+            return _students;
+        }
 
+
+        public Student GetById(string studentId)
+        {
+            return _students[0];
+        }
+
+        /// <summary>
+        /// 添加学生信息
+        /// </summary>
         public void Add(Student student)
         {
-            if (_students.Any(s => s.Id == student.Id))
-                throw new InvalidOperationException($"学号 {student.Id} 已存在");
 
-            _students.Add(student);
         }
 
+        /// <summary>
+        /// 更新学生信息
+        /// </summary>
         public void Update(Student student)
         {
-            var existing = GetById(student.Id);
-            if (existing == null)
-                throw new KeyNotFoundException($"未找到学号为 {student.Id} 的学生");
 
-            // 更新所有属性
-            existing.Name = student.Name;
-            existing.Gender = student.Gender;
-            existing.College = student.College;
-            existing.Department = student.Department;
-            existing.Class = student.Class;
-            existing.Dormitory = student.Dormitory;
-            existing.Hometown = student.Hometown;
-            existing.Phone = student.Phone;
         }
-
+        /// <summary>
+        /// 删除学生信息
+        /// </summary>
+        /// <param name="studentId"></param>
         public void Delete(string studentId)
         {
-            var student = GetById(studentId);
-            if (student != null)
-                _students.Remove(student);
+
+        }
+
+
+        /// <summary>
+        /// 查询（二级缓存，是从一级缓存数据中查询）
+        /// </summary>
+        /// <param name="criteria"></param>
+        /// <returns></returns>
+        public void Search(SearchCriteria criteria)
+        {
+          
+        }
+
+        /// <summary>
+        /// 排序（三级缓存，是从二级缓存中排序）
+        /// </summary>
+        /// <param name="sortOption"></param>
+        /// <returns></returns>
+        public void Sort(SortOption sortOption)
+        {
+            
+        }
+
+
+        /// <summary>
+        /// 获取过滤后的所有学生信息，呈现的就是筛选后的数据，即三级缓存
+        /// </summary>
+        /// <returns></returns>
+        public IEnumerable<Student> GetAllFiltered()
+        {
+            return _tertiaryCache;
         }
 
 
