@@ -49,16 +49,33 @@ public partial class StudentListViewModel : ObservableObject
     // 排序选项
     [ObservableProperty]
     private SortOption _sortOption = new();
-}
 
-// StudentListViewModel.cs
-public partial class StudentListViewModel
-{
-    public StudentListViewModel()
+
+    // 添加分页相关属性和命令
+    public bool CanGoPrevious => CurrentPage > 1;
+    public bool CanGoNext => CurrentPage < TotalPages;
+
+    public List<int> PageSizes => new List<int> { 5, 10, 20, 50 };
+
+    [RelayCommand]
+    private void PreviousPage()
     {
-        _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
-        _queryService = Bootstrapper.AppHost.Services.GetRequiredService<IQueryService>();
-        LoadData();
+        if (CanGoPrevious) CurrentPage--;
+        UpdateCurrentPage();
+    }
+
+    [RelayCommand]
+    private void NextPage()
+    {
+        if (CanGoNext) CurrentPage++;
+        UpdateCurrentPage();
+    }
+
+    partial void OnPageSizeChanged(int value)
+    {
+        // 重置当前页到第一页
+        CurrentPage = 1;
+        ApplyFilters();
     }
 
     private void LoadData()
@@ -140,5 +157,20 @@ public partial class StudentListViewModel
         // 重新加载数据（文件变化后）
         AllStudents = _studentService.GetAll().ToList();
         ApplyFilters();
+    }
+}
+
+// StudentListViewModel.cs
+public partial class StudentListViewModel
+{
+
+    // 添加可搜索字段列表
+    public IEnumerable<SearchField> SearchFields =>  Enum.GetValues(typeof(SearchField)).Cast<SearchField>();
+
+    public StudentListViewModel()
+    {
+        _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
+        _queryService = Bootstrapper.AppHost.Services.GetRequiredService<IQueryService>();
+        LoadData();
     }
 }
