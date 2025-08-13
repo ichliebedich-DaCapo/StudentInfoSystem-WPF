@@ -20,15 +20,15 @@ public partial class StudentListViewModel : ObservableObject
 
     // 一级缓存：从文件加载的原始数据
     [ObservableProperty]
-    private List<Student> _allStudents = new();
+    private List<Student> _allStudents = [];
 
     // 二级缓存：搜索/过滤后的数据
     [ObservableProperty]
-    private List<Student> _filteredStudents = new();
+    private List<Student> _filteredStudents = [];
 
     // 三级缓存：当前页数据
     [ObservableProperty]
-    private ObservableCollection<Student> _currentPageStudents = new();
+    private ObservableCollection<Student> _currentPageStudents = [];
 
     // 分页相关属性
     [ObservableProperty]
@@ -46,12 +46,16 @@ public partial class StudentListViewModel : ObservableObject
     [ObservableProperty]
     private string _searchKeyword = string.Empty;
 
+    // 排序
+    [ObservableProperty]
+    private SortOption _selectedSortOption = SortOption.ByStudentId;
+
 
     // 添加分页相关属性和命令
     public bool CanGoPrevious => CurrentPage > 1;
     public bool CanGoNext => CurrentPage < TotalPages;
 
-    public List<int> PageSizes => new List<int> { 5, 10, 20, 50 };
+    public List<int> PageSizes => [5, 10, 20, 50];
 
     [RelayCommand]
     private void PreviousPage()
@@ -241,7 +245,6 @@ public partial class StudentListViewModel : ObservableObject
     partial void OnSelectedSortOptionChanged(SortOption value) => ApplyFilters();
 }
 
-// StudentListViewModel.cs
 public partial class StudentListViewModel
 {
 
@@ -252,17 +255,14 @@ public partial class StudentListViewModel
     {
         _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
         _queryService = Bootstrapper.AppHost.Services.GetRequiredService<IQueryService>();
+
         // 初始化为空集合
-        CurrentPageStudents = new ObservableCollection<Student>();
-        FilteredStudents = new List<Student>();
+        CurrentPageStudents = [];
+        FilteredStudents = [];
 
         // 改为异步加载
         Task.Run(LoadDataAsync);
     }
 
     public List<SortOption> SortOptions { get; } = Enum.GetValues(typeof(SortOption)).Cast<SortOption>().ToList();
-    // 修改排序选项属性为可观察属性
-    [ObservableProperty]
-    private SortOption _selectedSortOption = SortOption.ByStudentId;
-
 }
