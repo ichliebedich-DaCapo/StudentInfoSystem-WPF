@@ -231,6 +231,57 @@
         </Setter>
     </Style>
 
+    <Style x:Key="GridEditButtonStyle" TargetType="Button" BasedOn="{StaticResource StandardButtonStyle}">
+        <!-- 减少透明度但保持可见 -->
+        <Setter Property="Opacity" Value="0.85"/>
+        <Setter Property="Background" Value="{DynamicResource EditButtonBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Margin" Value="0,6,8,0"/>
+        <!-- 增加右边距 -->
+        <Setter Property="BorderThickness" Value="0"/>
+
+        <!-- 增强悬停效果 -->
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <ScaleTransform ScaleX="1" ScaleY="1"/>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ButtonPressedBrush}"/>
+                <Setter Property="Opacity" Value="1"/>
+                <Setter Property="Effect">
+                    <Setter.Value>
+                        <DropShadowEffect BlurRadius="10" Opacity="0.3" ShadowDepth="2" Color="{DynamicResource PrimaryHueMidColor}"/>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource EditButtonPressedBrush}"/>
+                <Setter Property="Opacity" Value="1"/>
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <ScaleTransform ScaleX="0.97" ScaleY="0.97"/>
+                        <!-- 按压缩小效果 -->
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="GridDeleteButtonStyle" TargetType="Button" BasedOn="{StaticResource GridEditButtonStyle}">
+        <Setter Property="Background" Value="{DynamicResource DeleteButtonBrush}"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource DeleteButtonHoverBrush}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource DeleteButtonPressedBrush}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
 
     <!-- 圆形图标按钮样式 (用于主题切换等图标按钮) -->
     <Style x:Key="CircleIconButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonScaleAnimation}">

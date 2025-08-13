@@ -81,4 +81,16 @@
     <SolidColorBrush x:Key="DataGridTextBrush" Color="#263238"/>
     <SolidColorBrush x:Key="DataGridHeaderTextBrush" Color="#37474F"/>
     <SolidColorBrush x:Key="DataGridButtonBrush" Color="#00695C"/>
+
+    <!-- 编辑按钮颜色 -->
+    <SolidColorBrush x:Key="EditButtonBrush">#0288D1</SolidColorBrush>
+    <!-- 深蓝色 -->
+    <SolidColorBrush x:Key="EditButtonHoverBrush">#039BE5</SolidColorBrush>
+    <SolidColorBrush x:Key="EditButtonPressedBrush">#0277BD</SolidColorBrush>
+
+    <!-- 删除按钮颜色 -->
+    <SolidColorBrush x:Key="DeleteButtonBrush">#AAD31F3F</SolidColorBrush>
+    <!-- 深红色 -->
+    <SolidColorBrush x:Key="DeleteButtonHoverBrush">#DDF44336</SolidColorBrush>
+    <SolidColorBrush x:Key="DeleteButtonPressedBrush">#B71C1C</SolidColorBrush>
 </ResourceDictionary>
