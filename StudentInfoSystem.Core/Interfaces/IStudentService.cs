@@ -10,11 +10,6 @@ namespace StudentInfoSystem.Core.Interfaces;
 
 public interface IStudentService
 {
-    /// <summary>
-    /// 获取所有学生信息（第一级缓存，是从Load函数加载过来的）
-    /// </summary>
-    /// <returns></returns>
-    IEnumerable<Student> GetAll();
     Student GetById(string studentId);
 
     /// <summary>

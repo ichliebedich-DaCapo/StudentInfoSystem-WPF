@@ -17,10 +17,10 @@ public interface IRepository
     void Save<T>(T data, string filePath);
 
     /// <summary>
-    /// 加载数据到缓存
+    /// 加载数据到缓存（作为一级缓存）
     /// </summary>
     /// <typeparam name="T"></typeparam>
     /// <param name="filePath"></param>
     /// <returns></returns>
-    void Load<T>(string filePath);
+    T Load<T>(string filePath);
 }

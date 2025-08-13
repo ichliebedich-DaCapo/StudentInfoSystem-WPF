@@ -11,16 +11,16 @@ namespace StudentInfoSystem.Core.Interfaces;
 public interface IQueryService
 {
     /// <summary>
-    /// 查询（第二级缓存，是从GetAll()方法中获取的缓存数据中查询）
+    /// 查询（第二级缓存，是从一级缓存数据中查询）
     /// </summary>
     /// <param name="criteria"></param>
     /// <returns></returns>
-    IEnumerable<Student> Search(SearchCriteria criteria);
+    IEnumerable<Student> Search(IEnumerable<Student> students,SearchCriteria criteria);
 
     /// <summary>
-    /// 排序（第二级缓存，是从GetAll()方法中获取的缓存数据中排序）
+    /// 排序（第二级缓存，是从一级缓存数据中排序）
     /// </summary>
     /// <param name="sortOption"></param>
     /// <returns></returns>
-    IEnumerable<Student> Sort(SortOption sortOption);
+    IEnumerable<Student> Sort(IEnumerable<Student> students, SortOption sortOption);
 }
