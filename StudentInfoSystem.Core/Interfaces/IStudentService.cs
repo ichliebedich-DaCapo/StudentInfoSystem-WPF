@@ -57,7 +57,7 @@ public interface IStudentService
     /// </summary>
     /// <param name="sortOption"></param>
     /// <returns></returns>
-    void Sort(SortOption sortOption);
+    void Sort(SortOption sortOption,bool isUp);
 
 
     /// <summary>

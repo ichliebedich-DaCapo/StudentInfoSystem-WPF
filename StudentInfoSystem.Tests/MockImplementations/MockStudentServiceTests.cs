@@ -204,7 +204,7 @@ public sealed class MockStudentServiceTests
     public void Sort_ByStudentId_ShouldOrderCorrectly()
     {
         // Arrange
-        _service.Sort(SortOption.ByStudentId);
+        _service.Sort(SortOption.ByStudentId, true);
 
         // Act
         var sortedStudents = _service.GetAllFiltered().ToList();
@@ -231,7 +231,7 @@ public sealed class MockStudentServiceTests
         });
 
         // 排序
-        _service.Sort(SortOption.ByStudentId);
+        _service.Sort(SortOption.ByStudentId,true);
 
         // Act
         var results = _service.GetAllFiltered().ToList();

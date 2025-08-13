@@ -121,6 +121,9 @@ public partial class StudentListViewModel : ObservableObject
 
     [ObservableProperty]
     private SortOptionOption? _selectedSortOptionOption;
+    // 升序和降序选项
+    [ObservableProperty]
+    private bool _isSortOptionAscending;// 默认为升序
 
     partial void OnSelectedSearchFieldOptionChanged(SearchFieldOption? value)
     {
@@ -175,8 +178,10 @@ public partial class StudentListViewModel : ObservableObject
     [RelayCommand]
     private void ApplySort()
     {
-        _studentService.Sort(SelectedSortOption);
+        IsLoading = true;
+        _studentService.Sort(SelectedSortOption,IsSortOptionAscending);
         RefreshData();
+        // ！明确知道刷新数据完成后会把IsLoading设置为false
     }
 
     // 统一刷新数据方法
@@ -196,9 +201,9 @@ public partial class StudentListViewModel : ObservableObject
         }
         finally
         {
-            IsLoading = false;
             UpdatePagination();
             UpdateCurrentPage();
+            // ！明确知道UpdateCurrentPage会把IsLoading设置为false
         }
     }
 
@@ -253,6 +258,11 @@ public partial class StudentListViewModel : ObservableObject
         CurrentPage = 1;
         UpdatePagination();
         UpdateCurrentPage();
+    }
+    // 当排序字段改变时自动刷新
+    partial void OnIsSortOptionAscendingChanged(bool value)
+    {
+        ApplySort();
     }
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {

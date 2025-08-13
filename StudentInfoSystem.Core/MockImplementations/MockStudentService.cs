@@ -5,6 +5,7 @@ using StudentInfoSystem.Core.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows;
 
 namespace StudentInfoSystem.Core.MockImplementations;
 
@@ -157,7 +158,8 @@ public class MockStudentService : IStudentService, IMockable
         // 验证学号是否已存在
         if (_students.Any(s => s.Id == student.Id))
         {
-            throw new ArgumentException($"学号 {student.Id} 已存在");
+            // 弹出一个警告提示框
+            MessageBox.Show($"学号 {student.Id}已存在，请勿重复添加", "添加失败", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         _students.Add(student);
@@ -213,7 +215,7 @@ public class MockStudentService : IStudentService, IMockable
     /// </summary>
     /// <param name="sortOption"></param>
     /// <returns></returns>
-    public void Sort(SortOption sortOption)
+    public void Sort(SortOption sortOption, bool isUp)
     {
         _lastSortOption = sortOption;
         RefreshSecondaryCache(); // 会同时应用上次的搜索条件
