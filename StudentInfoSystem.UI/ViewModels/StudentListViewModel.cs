@@ -90,8 +90,8 @@ public partial class StudentListViewModel : ObservableObject
     private Student? _selectedStudent;
 
     // 添加下拉框选项列表（带中文描述）
-    public List<SearchFieldOption> SearchFieldOptions { get; } = new()
-    {
+    public List<SearchFieldOption> SearchFieldOptions { get; } =
+    [
         new SearchFieldOption(null, "全部字段"),
         new SearchFieldOption(SearchField.StudentId, "学号"),
         new SearchFieldOption(SearchField.Name, "姓名"),
@@ -100,16 +100,17 @@ public partial class StudentListViewModel : ObservableObject
         new SearchFieldOption(SearchField.Class, "班级"),
         new SearchFieldOption(SearchField.Dormitory, "宿舍"),
         new SearchFieldOption(SearchField.Hometown, "籍贯地")
-    };
+    ];
 
-    public List<SortOptionOption> SortOptionOptions { get; } = new()
-    {
+    public List<SortOptionOption> SortOptionOptions { get; } =
+    [
         new SortOptionOption(SortOption.ByStudentId, "按学号"),
         new SortOptionOption(SortOption.ByCollege, "按学院"),
         new SortOptionOption(SortOption.ByDormitory, "按宿舍"),
         new SortOptionOption(SortOption.ByDepartment, "按系"),
         new SortOptionOption(SortOption.ByClass, "按班级")
-    };
+    ];
+    public List<int> PageSizes { get; } = [10, 20, 50, 100];
 
     // 修改原有属性为可观察属性
     [ObservableProperty]
