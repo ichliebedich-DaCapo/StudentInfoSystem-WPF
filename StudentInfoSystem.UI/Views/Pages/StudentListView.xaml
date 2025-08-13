@@ -3,8 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:StudentInfoSystem.UI.Views.Pages"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="600" d:DesignWidth="800">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -13,42 +14,56 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- 搜索和过滤区域 -->
+        <!-- 搜索区域 -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10">
             <ComboBox ItemsSource="{Binding SearchFields}" 
                       SelectedItem="{Binding SelectedSearchField}"
-                      Width="120" Margin="0,0,10,0"/>
+                      Width="120" Margin="0,0,10,0"
+                      DisplayMemberPath="Description"/>
 
             <TextBox Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"
                      Width="200" Margin="0,0,10,0" />
 
-            <ComboBox ItemsSource="{Binding SortOptions}"
-                      SelectedItem="{Binding SelectedSortOption}"
-                      Width="120"/>
+            <Button Content="搜索" Command="{Binding ApplySearchCommand}"
+                    Style="{DynamicResource StandardButtonStyle}" Margin="0,0,10,0"/>
 
-            <Button Content="添加学生" Command="{Binding ShowAddDialogCommand}"
+            <Button Content="添加学生" Command="{Binding AddStudentCommand}"
+                    Style="{DynamicResource StandardButtonStyle}"/>
+        </StackPanel>
+
+        <!-- 排序区域 -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="10">
+            <TextBlock Text="排序方式：" VerticalAlignment="Center"/>
+            <ComboBox ItemsSource="{Binding SortOptions}" 
+                      SelectedItem="{Binding SelectedSortOption}"
+                      Width="150" Margin="10,0,10,0"/>
+
+            <Button Content="应用排序" Command="{Binding ApplySortCommand}"
                     Style="{DynamicResource StandardButtonStyle}"/>
         </StackPanel>
 
         <!-- 数据表格 -->
-        <DataGrid x:Name="StudentDataGrid" Grid.Row="2" ItemsSource="{Binding CurrentPageStudents}"
+        <DataGrid Grid.Row="2" ItemsSource="{Binding CurrentPageStudents}"
                   SelectedItem="{Binding SelectedStudent}"
-                  AutoGenerateColumns="False" IsReadOnly="True">
+                  AutoGenerateColumns="False" IsReadOnly="True"
+                  CanUserAddRows="False" CanUserDeleteRows="False">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="学号" Binding="{Binding Id}" Width="100"/>
                 <DataGridTextColumn Header="姓名" Binding="{Binding Name}" Width="80"/>
                 <DataGridTextColumn Header="性别" Binding="{Binding Gender}" Width="60"/>
-                <DataGridTextColumn Header="学院" Binding="{Binding College}" Width="120"/>
+                <DataGridTextColumn Header="学院" Binding="{Binding College}" Width="150"/>
+                <DataGridTextColumn Header="系" Binding="{Binding Department}" Width="120"/>
                 <DataGridTextColumn Header="班级" Binding="{Binding Class}" Width="80"/>
                 <DataGridTextColumn Header="宿舍" Binding="{Binding Dormitory}" Width="80"/>
-                <DataGridTemplateColumn Width="100">
+                <DataGridTextColumn Header="生源地" Binding="{Binding Hometown}" Width="120"/>
+                <DataGridTemplateColumn Header="操作" Width="120">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal">
-                                <Button Content="编辑" Command="{Binding DataContext.ShowEditDialogCommand, 
+                                <Button Content="编辑" Command="{Binding DataContext.EditStudentCommand, 
                                     RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                     CommandParameter="{Binding}"
-                                    Style="{DynamicResource StandardButtonStyle}"/>
+                                    Style="{DynamicResource StandardButtonStyle}" Margin="0,0,5,0"/>
 
                                 <Button Content="删除" Command="{Binding DataContext.DeleteStudentCommand, 
                                     RelativeSource={RelativeSource AncestorType=DataGrid}}"
@@ -63,21 +78,42 @@
 
         <!-- 分页控件 -->
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="10">
+            <TextBlock Text="每页显示：" VerticalAlignment="Center"/>
             <ComboBox ItemsSource="{Binding PageSizes}" 
                       SelectedItem="{Binding PageSize}"
-                      Width="80"/>
+                      Width="60" Margin="5,0"/>
+
+            <Button Content="首页" Command="{Binding GoToFirstPageCommand}"
+                    IsEnabled="{Binding CanGoPrevious}"
+                    Style="{DynamicResource StandardButtonStyle}" Margin="10,0,5,0"/>
 
             <Button Content="上一页" Command="{Binding PreviousPageCommand}"
                     IsEnabled="{Binding CanGoPrevious}"
-                    Style="{DynamicResource StandardButtonStyle}"/>
+                    Style="{DynamicResource StandardButtonStyle}" Margin="5,0"/>
 
-            <TextBlock Text="{Binding CurrentPage}" VerticalAlignment="Center" Margin="10,0"/>
+            <TextBlock Text="{Binding CurrentPage}" VerticalAlignment="Center" Margin="10,0,0,0"/>
             <TextBlock Text="/" VerticalAlignment="Center"/>
             <TextBlock Text="{Binding TotalPages}" VerticalAlignment="Center" Margin="0,0,10,0"/>
 
             <Button Content="下一页" Command="{Binding NextPageCommand}"
                     IsEnabled="{Binding CanGoNext}"
-                    Style="{DynamicResource StandardButtonStyle}"/>
+                    Style="{DynamicResource StandardButtonStyle}" Margin="5,0"/>
+
+            <Button Content="末页" Command="{Binding GoToLastPageCommand}"
+                    IsEnabled="{Binding CanGoNext}"
+                    Style="{DynamicResource StandardButtonStyle}" Margin="5,0,10,0"/>
+
+            <TextBlock Text="总计：" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding TotalCount}" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="条记录" VerticalAlignment="Center" Margin="5,0,0,0"/>
         </StackPanel>
+
+        <!-- 加载指示器 -->
+        <Border Grid.Row="0" Grid.RowSpan="4" Background="#80000000" Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <ProgressBar IsIndeterminate="True" Width="200" Height="20"/>
+                <TextBlock Text="数据加载中..." Foreground="White" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </UserControl>
