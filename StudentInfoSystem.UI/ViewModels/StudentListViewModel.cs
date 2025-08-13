@@ -5,6 +5,7 @@ using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
 using StudentInfoSystem.Core.Utils;
+using StudentInfoSystem.UI.Models;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -41,6 +42,7 @@ public class SortOptionOption
 public partial class StudentListViewModel : ObservableObject
 {
     private readonly IStudentService _studentService;
+    private AppSettings _settings;
 
     // 二级缓存：从_studentService里获取的数据引用
     [ObservableProperty]
@@ -59,6 +61,7 @@ public partial class StudentListViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanGoPrevious), nameof(CanGoNext))]
     private int _pageSize = 10;
+    public List<int> PageSizes { get; } = [10, 20, 50, 100];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanGoPrevious), nameof(CanGoNext))]
@@ -110,7 +113,7 @@ public partial class StudentListViewModel : ObservableObject
         new SortOptionOption(SortOption.ByDepartment, "按系"),
         new SortOptionOption(SortOption.ByClass, "按班级")
     ];
-    public List<int> PageSizes { get; } = [10, 20, 50, 100];
+    
 
     // 修改原有属性为可观察属性
     [ObservableProperty]
@@ -134,14 +137,16 @@ public partial class StudentListViewModel : ObservableObject
     }
 
     // 添加构造函数
-    public StudentListViewModel()
+    public StudentListViewModel(AppSettings settings)
     {
+        _settings = settings;
         _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
         CurrentPageStudents = [];
 
         // 设置默认选中项
         SelectedSearchFieldOption = SearchFieldOptions.FirstOrDefault();
         SelectedSortOptionOption = SortOptionOptions.FirstOrDefault();
+        PageSize = _settings.PageSize;
 
         // 初始加载数据
         Task.Run(LoadDataAsync).ContinueWith(t =>
@@ -247,6 +252,7 @@ public partial class StudentListViewModel : ObservableObject
     // 当分页大小改变时自动刷新
     partial void OnPageSizeChanged(int value)
     {
+        _settings.PageSize = value;
         CurrentPage = 1;
         UpdatePagination();
         UpdateCurrentPage();

@@ -103,4 +103,10 @@ public class AppSettings : INotifyPropertyChanged
     }
 
     // ===================================== 配置信息 ======================================
+    private int _pageSize = 10;
+    public int PageSize
+    {
+        get => _pageSize;
+        set => SetField(ref _pageSize, value);
+    }
 }
