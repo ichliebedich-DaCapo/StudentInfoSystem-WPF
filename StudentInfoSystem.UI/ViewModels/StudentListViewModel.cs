@@ -138,6 +138,34 @@ public partial class StudentListViewModel : ObservableObject
             ApplySort();
         }
     }
+    // 当分页大小改变时自动刷新
+    partial void OnPageSizeChanged(int value)
+    {
+        _settings.PageSize = value;
+        CurrentPage = 1;
+        UpdatePagination();
+        UpdateCurrentPage();
+    }
+    // 当排序字段改变时自动刷新
+    partial void OnIsSortOptionAscendingChanged(bool value)
+    {
+        ApplySort();
+    }
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.PropertyName is nameof(CurrentPage) or nameof(TotalPages))
+        {
+            UpdateNavigationProperties();
+        }
+    }
+    private void LoadSettings()
+    {
+        var savedPageSize = _settings.PageSize;
+        PageSize = PageSizes.Contains(savedPageSize) ? savedPageSize : PageSizes.First(); // 使用默认值
+
+    }
 
     // 添加构造函数
     public StudentListViewModel(AppSettings settings)
@@ -149,8 +177,8 @@ public partial class StudentListViewModel : ObservableObject
         // 设置默认选中项
         SelectedSearchFieldOption = SearchFieldOptions.FirstOrDefault();
         SelectedSortOptionOption = SortOptionOptions.FirstOrDefault();
-        var savedPageSize = AppSettings.Instance.PageSize;
-        PageSize = PageSizes.Contains(savedPageSize)? savedPageSize: PageSizes.First(); // 使用默认值
+
+        LoadSettings();
 
         // 初始加载数据
         Task.Run(LoadDataAsync).ContinueWith(t =>
@@ -251,28 +279,7 @@ public partial class StudentListViewModel : ObservableObject
         UpdateCurrentPage(); // 只更新当前页数据
     }
 
-    // 当分页大小改变时自动刷新
-    partial void OnPageSizeChanged(int value)
-    {
-        _settings.PageSize = value;
-        CurrentPage = 1;
-        UpdatePagination();
-        UpdateCurrentPage();
-    }
-    // 当排序字段改变时自动刷新
-    partial void OnIsSortOptionAscendingChanged(bool value)
-    {
-        ApplySort();
-    }
-    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
-    {
-        base.OnPropertyChanged(e);
 
-        if (e.PropertyName is nameof(CurrentPage) or nameof(TotalPages))
-        {
-            UpdateNavigationProperties();
-        }
-    }
     private void UpdateNavigationProperties()
     {
         CanGoPrevious = CurrentPage > 1;
