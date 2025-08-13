@@ -205,15 +205,6 @@ public partial class StudentListViewModel : ObservableObject
     public bool CanGoNext => CurrentPage < TotalPages;
 
 
-
-    public List<int> PageSizes => [5, 10, 20, 50];
-
-
-}
-
-public partial class StudentListViewModel
-{
-
     // 添加可搜索字段列表
     public IEnumerable<SearchField> SearchFields =>  Enum.GetValues(typeof(SearchField)).Cast<SearchField>();
 
