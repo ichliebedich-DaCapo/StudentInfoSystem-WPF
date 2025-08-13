@@ -57,72 +57,8 @@ public partial class StudentListViewModel : ObservableObject
 
     public List<int> PageSizes => [5, 10, 20, 50];
 
-    [RelayCommand]
-    private void PreviousPage()
-    {
-        if (CanGoPrevious) CurrentPage--;
-        UpdateCurrentPage();
-    }
-
-    [RelayCommand]
-    private void NextPage()
-    {
-        if (CanGoNext) CurrentPage++;
-        UpdateCurrentPage();
-    }
-
-    partial void OnPageSizeChanged(int value)
-    {
-        // 重置当前页到第一页
-        CurrentPage = 1;
-        ApplyFilters();
-    }
-
-    private void LoadData()
-    {
-        // 从服务获取所有学生（一级缓存）
-        AllStudents = _studentService.GetAll().ToList();
-
-        // 初始过滤排序（二级缓存）
-        ApplyFilters();
-    }
 
 
-
-
-    [RelayCommand]
-    private void AddStudent()
-    {
-        // 打开添加窗口
-        //var dialog = new StudentEditDialog();
-        //if (dialog.ShowDialog() == true)
-        //{
-        //    _studentService.Add(dialog.Student);
-        //    RefreshData();
-        //}
-    }
-
-    [RelayCommand]
-    private void EditStudent(Student student)
-    {
-        //var dialog = new StudentEditDialog(student);
-        //if (dialog.ShowDialog() == true)
-        //{
-        //    _studentService.Update(dialog.Student);
-        //    RefreshData();
-        //}
-    }
-
-    [RelayCommand]
-    private void DeleteStudent(Student student)
-    {
-        if (MessageBox.Show($"确定删除学生 {student.Name}?", "确认",
-            MessageBoxButton.YesNo) == MessageBoxResult.Yes)
-        {
-            _studentService.Delete(student.Id);
-            RefreshData();
-        }
-    }
 
     private void RefreshData()
     {
@@ -134,44 +70,7 @@ public partial class StudentListViewModel : ObservableObject
     [ObservableProperty]
     private bool _isLoading;
 
-    [RelayCommand]
-    private async Task LoadStudentsAsync()
-    {
-        IsLoading = true;
-        try
-        {
-            // 从服务获取所有学生（一级缓存）
-            var students = await Task.Run(() => _studentService.GetAll());
-            AllStudents = students.ToList();
-            ApplyFilters();
-        }
-        finally
-        {
-            IsLoading = false;
-        }
-    }
 
-    [RelayCommand]
-    private void ShowAddDialog()
-    {
-        //var dialog = new StudentEditDialog();
-        //if (dialog.ShowDialog() == true)
-        //{
-        //    _studentService.Add(dialog.Student);
-        //    RefreshData();
-        //}
-    }
-
-    [RelayCommand]
-    private void ShowEditDialog(Student student)
-    {
-        //var dialog = new StudentEditDialog(student);
-        //if (dialog.ShowDialog() == true)
-        //{
-        //    _studentService.Update(dialog.Student);
-        //    RefreshData();
-        //}
-    }
 
     private void ApplyFilters()
     {
@@ -229,7 +128,7 @@ public partial class StudentListViewModel : ObservableObject
         try
         {
             var students = await Task.Run(() => _studentService.GetAll());
-            AllStudents = students.ToList();
+            AllStudents = [.. students];
             ApplyFilters();
         }
         finally
@@ -243,6 +142,12 @@ public partial class StudentListViewModel : ObservableObject
     partial void OnSelectedSearchFieldChanged(SearchField? value) => ApplyFilters();
     partial void OnSearchKeywordChanged(string value) => ApplyFilters();
     partial void OnSelectedSortOptionChanged(SortOption value) => ApplyFilters();
+    partial void OnPageSizeChanged(int value)
+    {
+        // 重置当前页到第一页
+        CurrentPage = 1;
+        ApplyFilters();
+    }
 }
 
 public partial class StudentListViewModel
@@ -265,4 +170,92 @@ public partial class StudentListViewModel
     }
 
     public List<SortOption> SortOptions { get; } = Enum.GetValues(typeof(SortOption)).Cast<SortOption>().ToList();
+
+
+    [RelayCommand]
+    private async Task LoadStudentsAsync()
+    {
+        IsLoading = true;
+        try
+        {
+            // 从服务获取所有学生（一级缓存）
+            var students = await Task.Run(() => _studentService.GetAll());
+            AllStudents = [.. students];
+            ApplyFilters();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ShowAddDialog()
+    {
+        //var dialog = new StudentEditDialog();
+        //if (dialog.ShowDialog() == true)
+        //{
+        //    _studentService.Add(dialog.Student);
+        //    RefreshData();
+        //}
+    }
+
+    [RelayCommand]
+    private void ShowEditDialog(Student student)
+    {
+        //var dialog = new StudentEditDialog(student);
+        //if (dialog.ShowDialog() == true)
+        //{
+        //    _studentService.Update(dialog.Student);
+        //    RefreshData();
+        //}
+    }
+
+    [RelayCommand]
+    private void DeleteStudent(Student student)
+    {
+        if (MessageBox.Show($"确定删除学生 {student.Name}?", "确认",
+            MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+        {
+            _studentService.Delete(student.Id);
+            RefreshData();
+        }
+    }
+
+    [RelayCommand]
+    private void AddStudent()
+    {
+        // 打开添加窗口
+        //var dialog = new StudentEditDialog();
+        //if (dialog.ShowDialog() == true)
+        //{
+        //    _studentService.Add(dialog.Student);
+        //    RefreshData();
+        //}
+    }
+
+    [RelayCommand]
+    private void EditStudent(Student student)
+    {
+        //var dialog = new StudentEditDialog(student);
+        //if (dialog.ShowDialog() == true)
+        //{
+        //    _studentService.Update(dialog.Student);
+        //    RefreshData();
+        //}
+    }
+
+    [RelayCommand]
+    private void PreviousPage()
+    {
+        if (CanGoPrevious) CurrentPage--;
+        UpdateCurrentPage();
+    }
+
+    [RelayCommand]
+    private void NextPage()
+    {
+        if (CanGoNext) CurrentPage++;
+        UpdateCurrentPage();
+    }
 }
