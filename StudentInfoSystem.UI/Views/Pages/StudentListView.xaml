@@ -195,20 +195,85 @@
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <!-- 操作列居中 -->
                                     <Button Content="编辑" 
                         Command="{Binding DataContext.EditStudentCommand, 
                                 RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                        CommandParameter="{Binding}"
-                        Style="{DynamicResource TransparentDataGridButton}"/>
-                                    <!-- 应用透明样式 -->
+                        CommandParameter="{Binding}">
+                                        <!-- 直接在按钮上设置样式属性 -->
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource StandardButtonStyle}">
+                                                <!-- 保持原有动画效果 -->
+                                                <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+                                                <Setter Property="RenderTransform">
+                                                    <Setter.Value>
+                                                        <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                                    </Setter.Value>
+                                                </Setter>
+
+                                                <!-- 透明度调整 -->
+                                                <Setter Property="Background" Value="#4003DAC6"/>
+                                                <!-- 40%透明度的主题色 -->
+                                                <Setter Property="BorderBrush" Value="Transparent"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                                <Setter Property="Padding" Value="8,3"/>
+                                                <Setter Property="Margin" Value="0,0,5,0"/>
+
+                                                <!-- 保留原有动画效果 -->
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#6003DAC6"/>
+                                                        <!-- 悬停时透明度降低 -->
+                                                        <Setter Property="RenderTransform">
+                                                            <Setter.Value>
+                                                                <ScaleTransform ScaleX="1.05" ScaleY="1.05"/>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter Property="Background" Value="#8003DAC6"/>
+                                                        <!-- 按压时更不透明 -->
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
 
                                     <Button Content="删除" 
                         Command="{Binding DataContext.DeleteStudentCommand, 
                                 RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                        CommandParameter="{Binding}"
-                        Style="{DynamicResource TransparentDataGridButton}"/>
-                                    <!-- 应用透明样式 -->
+                        CommandParameter="{Binding}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource StandardButtonStyle}">
+                                                <!-- 同上，确保一致性 -->
+                                                <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+                                                <Setter Property="RenderTransform">
+                                                    <Setter.Value>
+                                                        <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Setter Property="Background" Value="#40F44336"/>
+                                                <!-- 红色系 -->
+                                                <Setter Property="BorderBrush" Value="Transparent"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                                <Setter Property="Padding" Value="8,3"/>
+                                                <Setter Property="Margin" Value="0,0,0,0"/>
+
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#60F44336"/>
+                                                        <Setter Property="RenderTransform">
+                                                            <Setter.Value>
+                                                                <ScaleTransform ScaleX="1.05" ScaleY="1.05"/>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter Property="Background" Value="#80F44336"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
