@@ -17,15 +17,12 @@ public partial class StudentListViewModel : ObservableObject
 {
     private readonly IStudentService _studentService;
 
-    // 一级缓存：从文件加载的原始数据
+    // 二级缓存：从_studentService里获取的数据引用
     [ObservableProperty]
-    private List<Student> _allStudents = [];
+    private IEnumerable<Student> _allStudents = [];
 
-    // 二级缓存：搜索/过滤后的数据
-    [ObservableProperty]
-    private List<Student> _filteredStudents = [];
 
-    // 三级缓存：当前页数据
+    // 三级缓存：当前页数据(把二级缓存分割为若干页)
     [ObservableProperty]
     private ObservableCollection<Student> _currentPageStudents = [];
 
@@ -61,50 +58,9 @@ public partial class StudentListViewModel : ObservableObject
     public List<int> PageSizes => [5, 10, 20, 50];
 
 
-
-
-    private void RefreshData()
-    {
-        // 重新加载数据（文件变化后）
-        AllStudents = _studentService.GetAll().ToList();
-        ApplyFilters();
-    }
-
-
-
-
-
-    private void ApplyFilters()
-    {
-        // 处理空集合情况
-        if (AllStudents == null || AllStudents.Count == 0)
-        {
-            FilteredStudents = new List<Student>();
-            UpdatePagination();
-            UpdateCurrentPage();
-            return;
-        }
-
-        // 应用搜索
-        var criteria = new SearchCriteria
-        {
-            Field = SelectedSearchField,
-            Keyword = SearchKeyword
-        };
-         _studentService.Search(criteria);
-
-        // 应用排序
-        _studentService.Sort(_selectedSortOption);
-
-        FilteredStudents = _studentService.GetAllFiltered().ToList();
-
-        UpdatePagination();
-        UpdateCurrentPage();
-    }
-
     private void UpdatePagination()
     {
-        TotalCount = FilteredStudents.Count;
+        TotalCount = AllStudents.Count();
         TotalPages = TotalCount == 0 ? 1 : (int)Math.Ceiling((double)TotalCount / PageSize);
 
         // 确保当前页在有效范围内
@@ -115,7 +71,7 @@ public partial class StudentListViewModel : ObservableObject
         // 清空现有集合而不是创建新实例
         CurrentPageStudents.Clear();
 
-        var pageItems = FilteredStudents
+        var pageItems = AllStudents
             .Skip((CurrentPage - 1) * PageSize)
             .Take(PageSize);
 
@@ -129,9 +85,7 @@ public partial class StudentListViewModel : ObservableObject
         IsLoading = true;
         try
         {
-            var students = await Task.Run(() => _studentService.GetAll());
-            AllStudents = [.. students];
-            ApplyFilters();
+            AllStudents = await Task.Run(() => _studentService.GetAllFiltered());
         }
         finally
         {
@@ -141,14 +95,10 @@ public partial class StudentListViewModel : ObservableObject
 
 
     // 当任何过滤条件变化时自动刷新
-    partial void OnSelectedSearchFieldChanged(SearchField? value) => ApplyFilters();
-    partial void OnSearchKeywordChanged(string value) => ApplyFilters();
-    partial void OnSelectedSortOptionChanged(SortOption value) => ApplyFilters();
     partial void OnPageSizeChanged(int value)
     {
         // 重置当前页到第一页
         CurrentPage = 1;
-        ApplyFilters();
     }
 }
 
@@ -164,7 +114,6 @@ public partial class StudentListViewModel
 
         // 初始化为空集合
         CurrentPageStudents = [];
-        FilteredStudents = [];
 
         // 改为异步加载
         Task.Run(LoadDataAsync);
@@ -173,22 +122,6 @@ public partial class StudentListViewModel
     public List<SortOption> SortOptions { get; } = Enum.GetValues(typeof(SortOption)).Cast<SortOption>().ToList();
 
 
-    [RelayCommand]
-    private async Task LoadStudentsAsync()
-    {
-        IsLoading = true;
-        try
-        {
-            // 从服务获取所有学生（一级缓存）
-            var students = await Task.Run(() => _studentService.GetAll());
-            AllStudents = [.. students];
-            ApplyFilters();
-        }
-        finally
-        {
-            IsLoading = false;
-        }
-    }
 
     [RelayCommand]
     private void ShowAddDialog()
@@ -219,7 +152,6 @@ public partial class StudentListViewModel
             MessageBoxButton.YesNo) == MessageBoxResult.Yes)
         {
             _studentService.Delete(student.Id);
-            RefreshData();
         }
     }
 
