@@ -31,6 +31,73 @@ public class MockStudentService : IStudentService, IMockable
         DataFileName = filePath;
     }
 
+
+    // 新增私有字段
+    private SearchCriteria? _lastSearchCriteria;
+    private SortOption? _lastSortOption;
+    /// <summary>
+    /// 刷新二级缓存（先执行搜索过滤，再执行排序）
+    /// </summary>
+    private void RefreshSecondaryCache()
+    {
+        // 步骤1：应用搜索过滤
+        IEnumerable<Student> result = _students;
+        if (_lastSearchCriteria?.Field != null && !string.IsNullOrEmpty(_lastSearchCriteria.Keyword))
+        {
+            result = ApplySearchFilter(result, _lastSearchCriteria);
+        }
+
+        // 步骤2：应用排序
+        if (_lastSortOption != null)
+        {
+            result = ApplySort(result, _lastSortOption.Value);
+        }
+
+        _secondaryCache = result.ToList();
+    }
+
+    /// <summary>
+    /// 根据搜索条件过滤学生集合
+    /// </summary>
+    /// <param name="source">原始数据源</param>
+    /// <param name="criteria">搜索条件</param>
+    /// <returns>过滤后的学生集合</returns>
+    private IEnumerable<Student> ApplySearchFilter(IEnumerable<Student> source, SearchCriteria criteria)
+    {
+        return source.Where(student =>
+        {
+            return criteria.Field switch
+            {
+                SearchField.StudentId => student.Id.Contains(criteria.Keyword),
+                SearchField.Name => student.Name.Contains(criteria.Keyword),
+                SearchField.College => student.College.Contains(criteria.Keyword),
+                SearchField.Department => student.Department.Contains(criteria.Keyword),
+                SearchField.Class => student.Class.Contains(criteria.Keyword),
+                SearchField.Dormitory => student.Dormitory.Contains(criteria.Keyword),
+                SearchField.Hometown => student.Hometown.Contains(criteria.Keyword),
+                _ => false,
+            };
+        });
+    }
+    /// <summary>
+    /// 根据排序选项对学生集合排序
+    /// </summary>
+    /// <param name="source">原始数据源</param>
+    /// <param name="option">排序选项</param>
+    /// <returns>排序后的学生集合</returns>
+    private IEnumerable<Student> ApplySort(IEnumerable<Student> source, SortOption option)
+    {
+        return option switch
+        {
+            SortOption.ByStudentId => source.OrderBy(s => s.Id),
+            SortOption.ByCollege => source.OrderBy(s => s.College),
+            SortOption.ByDormitory => source.OrderBy(s => s.Dormitory),
+            SortOption.ByDepartment => source.OrderBy(s => s.Department),
+            SortOption.ByClass => source.OrderBy(s => s.Class),
+            _ => source
+        };
+    }
+
     /// <summary>
     /// 初始化模拟数据
     /// </summary>
@@ -87,6 +154,16 @@ public class MockStudentService : IStudentService, IMockable
     /// </summary>
     public void Add(Student student)
     {
+        // 验证学号是否已存在
+        if (_students.Any(s => s.Id == student.Id))
+        {
+            throw new ArgumentException($"学号 {student.Id} 已存在");
+        }
+
+        _students.Add(student);
+        _lastSearchCriteria = null; // 重置搜索条件
+        _lastSortOption = null;     // 重置排序条件
+        RefreshSecondaryCache();
     }
 
     /// <summary>
@@ -94,7 +171,19 @@ public class MockStudentService : IStudentService, IMockable
     /// </summary>
     public void Update(Student student)
     {
+        var existing = _students.FirstOrDefault(s => s.Id == student.Id) ?? throw new KeyNotFoundException($"找不到学号为 {student.Id} 的学生");
 
+        // 更新所有属性（实际项目应使用AutoMapper等工具）
+        existing.Name = student.Name;
+        existing.Gender = student.Gender;
+        existing.College = student.College;
+        existing.Department = student.Department;
+        existing.Class = student.Class;
+        existing.Dormitory = student.Dormitory;
+        existing.Hometown = student.Hometown;
+        existing.Phone = student.Phone;
+
+        RefreshSecondaryCache();
     }
     /// <summary>
     /// 删除学生信息
@@ -102,7 +191,9 @@ public class MockStudentService : IStudentService, IMockable
     /// <param name="studentId"></param>
     public void Delete(string studentId)
     {
-
+        var student = _students.FirstOrDefault(s => s.Id == studentId) ?? throw new KeyNotFoundException($"找不到学号为 {studentId} 的学生");
+        _students.Remove(student);
+        RefreshSecondaryCache();
     }
 
 
@@ -113,7 +204,8 @@ public class MockStudentService : IStudentService, IMockable
     /// <returns></returns>
     public void Search(SearchCriteria criteria)
     {
-      
+        _lastSearchCriteria = criteria;
+        RefreshSecondaryCache(); // 会同时应用上次的排序条件
     }
 
     /// <summary>
@@ -123,7 +215,8 @@ public class MockStudentService : IStudentService, IMockable
     /// <returns></returns>
     public void Sort(SortOption sortOption)
     {
-        
+        _lastSortOption = sortOption;
+        RefreshSecondaryCache(); // 会同时应用上次的搜索条件
     }
 
 
