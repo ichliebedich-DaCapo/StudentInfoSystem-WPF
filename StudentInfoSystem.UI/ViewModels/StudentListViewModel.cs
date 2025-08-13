@@ -13,6 +13,30 @@ using System.Windows;
 using ObservableObject = CommunityToolkit.Mvvm.ComponentModel.ObservableObject;
 
 namespace StudentInfoSystem.UI.ViewModels;
+// 新增选项类
+public class SearchFieldOption
+{
+    public SearchField? Field { get; }
+    public string DisplayName { get; }
+
+    public SearchFieldOption(SearchField? field, string displayName)
+    {
+        Field = field;
+        DisplayName = displayName;
+    }
+}
+
+public class SortOptionOption
+{
+    public SortOption Option { get; }
+    public string DisplayName { get; }
+
+    public SortOptionOption(SortOption option, string displayName)
+    {
+        Option = option;
+        DisplayName = displayName;
+    }
+}
 
 public partial class StudentListViewModel : ObservableObject
 {
@@ -65,11 +89,58 @@ public partial class StudentListViewModel : ObservableObject
     [ObservableProperty]
     private Student? _selectedStudent;
 
+    // 添加下拉框选项列表（带中文描述）
+    public List<SearchFieldOption> SearchFieldOptions { get; } = new()
+    {
+        new SearchFieldOption(null, "全部字段"),
+        new SearchFieldOption(SearchField.StudentId, "学号"),
+        new SearchFieldOption(SearchField.Name, "姓名"),
+        new SearchFieldOption(SearchField.College, "学院"),
+        new SearchFieldOption(SearchField.Department, "系"),
+        new SearchFieldOption(SearchField.Class, "班级"),
+        new SearchFieldOption(SearchField.Dormitory, "宿舍"),
+        new SearchFieldOption(SearchField.Hometown, "籍贯地")
+    };
+
+    public List<SortOptionOption> SortOptionOptions { get; } = new()
+    {
+        new SortOptionOption(SortOption.ByStudentId, "按学号"),
+        new SortOptionOption(SortOption.ByCollege, "按学院"),
+        new SortOptionOption(SortOption.ByDormitory, "按宿舍"),
+        new SortOptionOption(SortOption.ByDepartment, "按系"),
+        new SortOptionOption(SortOption.ByClass, "按班级")
+    };
+
+    // 修改原有属性为可观察属性
+    [ObservableProperty]
+    private SearchFieldOption? _selectedSearchFieldOption;
+
+    [ObservableProperty]
+    private SortOptionOption? _selectedSortOptionOption;
+
+    partial void OnSelectedSearchFieldOptionChanged(SearchFieldOption? value)
+    {
+        SelectedSearchField = value?.Field;
+    }
+
+    partial void OnSelectedSortOptionOptionChanged(SortOptionOption? value)
+    {
+        if (value != null)
+        {
+            SelectedSortOption = value.Option;
+            ApplySort();
+        }
+    }
+
     // 添加构造函数
     public StudentListViewModel()
     {
         _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
         CurrentPageStudents = [];
+
+        // 设置默认选中项
+        SelectedSearchFieldOption = SearchFieldOptions.FirstOrDefault();
+        SelectedSortOptionOption = SortOptionOptions.FirstOrDefault();
 
         // 初始加载数据
         Task.Run(LoadDataAsync).ContinueWith(t =>
