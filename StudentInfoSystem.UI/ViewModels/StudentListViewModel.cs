@@ -147,7 +147,7 @@ public partial class StudentListViewModel : ObservableObject
     // 当分页大小改变时自动刷新
     partial void OnPageSizeChanged(int value)
     {
-        _settings.PageSize = value;
+        _settings.SavedPageSize = value;
         CurrentPage = 1;
         UpdatePagination();
         UpdateCurrentPage();
@@ -156,7 +156,7 @@ public partial class StudentListViewModel : ObservableObject
     partial void OnIsSortOptionAscendingChanged(bool value)
     {
         ApplySort();
-        _settings.IsSortOptionAscending = IsSortOptionAscending;
+        _settings.SavedIsSortOptionAscending = IsSortOptionAscending;
     }
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
@@ -169,7 +169,7 @@ public partial class StudentListViewModel : ObservableObject
     }
     private void LoadSettings()
     {
-        var savedPageSize = _settings.PageSize;
+        var savedPageSize = _settings.SavedPageSize;
         PageSize = PageSizes.Contains(savedPageSize) ? savedPageSize : PageSizes.First(); // 使用默认值
 
         // 加载保存的搜索字段
@@ -182,7 +182,7 @@ public partial class StudentListViewModel : ObservableObject
         SelectedSortOptionOption = SortOptionOptions.FirstOrDefault(
             o => o.Option == savedOption) ?? SortOptionOptions[0];
 
-        IsSortOptionAscending = _settings.IsSortOptionAscending;
+        IsSortOptionAscending = _settings.SavedIsSortOptionAscending;
     }
 
     // 添加构造函数

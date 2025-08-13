@@ -104,18 +104,18 @@ public class AppSettings : INotifyPropertyChanged
     }
 
     // ===================================== 配置信息 ======================================
-    private int _pageSize = 10;
-    public int PageSize
+    private int _savedPageSize = 10;
+    public int SavedPageSize
     {
-        get => _pageSize;
-        set => SetField(ref _pageSize, value);
+        get => _savedPageSize;
+        set => SetField(ref _savedPageSize, value);
     }
 
-    private bool _isSortOptionAscending = true;
-    public bool IsSortOptionAscending
+    private bool _savedIsSortOptionAscending = true;
+    public bool SavedIsSortOptionAscending
     {
-        get => _isSortOptionAscending;
-        set => SetField(ref _isSortOptionAscending, value);
+        get => _savedIsSortOptionAscending;
+        set => SetField(ref _savedIsSortOptionAscending, value);
     }
 
     private SearchField? _savedSearchField;
