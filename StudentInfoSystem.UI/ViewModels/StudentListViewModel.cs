@@ -146,7 +146,8 @@ public partial class StudentListViewModel : ObservableObject
         // 设置默认选中项
         SelectedSearchFieldOption = SearchFieldOptions.FirstOrDefault();
         SelectedSortOptionOption = SortOptionOptions.FirstOrDefault();
-        PageSize = _settings.PageSize;
+        var savedPageSize = AppSettings.Instance.PageSize;
+        PageSize = PageSizes.Contains(savedPageSize)? savedPageSize: PageSizes.First(); // 使用默认值
 
         // 初始加载数据
         Task.Run(LoadDataAsync).ContinueWith(t =>
@@ -213,8 +214,9 @@ public partial class StudentListViewModel : ObservableObject
     // 修改当前页更新方法
     private void UpdateCurrentPage()
     {
-        CurrentPageStudents.Clear();
+        IsLoading = true;
 
+        CurrentPageStudents.Clear();
         // 使用Skip/Take直接操作IEnumerable
         var pageItems = AllStudents
             .Skip((CurrentPage - 1) * PageSize)
@@ -224,13 +226,8 @@ public partial class StudentListViewModel : ObservableObject
         {
             CurrentPageStudents.Add(item);
         }
+        IsLoading = false;
     }
-
-    // 更新分页导航属性
-    //public bool CanGoPrevious => CurrentPage > 1;
-    //public bool CanGoNext => CurrentPage < TotalPages;
-
-
 
     // 修改分页命令
     [RelayCommand]
