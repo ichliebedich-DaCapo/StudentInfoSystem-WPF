@@ -8,6 +8,19 @@ namespace StudentInfoSystem.Core.Interfaces;
 
 public interface IRepository
 {
+    /// <summary>
+    /// 保存数据
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    /// <param name="data"></param>
+    /// <param name="filePath"></param>
     void Save<T>(T data, string filePath);
-    T Load<T>(string filePath);
+
+    /// <summary>
+    /// 加载数据到缓存
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    /// <param name="filePath"></param>
+    /// <returns></returns>
+    void Load<T>(string filePath);
 }
