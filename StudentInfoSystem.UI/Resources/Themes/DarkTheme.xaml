@@ -54,4 +54,14 @@
     <Color x:Key="GlassBorderTopColor">#60FFFFFF</Color>
     <Color x:Key="GlassBorderBottomColor">#30FFFFFF</Color>
     <Color x:Key="GlassShadowColor">#000000</Color>
+
+    <!-- 在DarkTheme.xaml的ResourceDictionary中添加 -->
+    <Color x:Key="DataGridHeaderBackgroundColor">#252538</Color>
+    <Color x:Key="DataGridRowBackgroundColor">#1E1E2E</Color>
+    <Color x:Key="DataGridRowHoverColor">#2D2D45</Color>
+    <Color x:Key="DataGridBorderColor">#3A3A5C</Color>
+    <SolidColorBrush x:Key="DataGridHeaderBackgroundBrush" Color="{StaticResource DataGridHeaderBackgroundColor}"/>
+    <SolidColorBrush x:Key="DataGridRowBackgroundBrush" Color="{StaticResource DataGridRowBackgroundColor}"/>
+    <SolidColorBrush x:Key="DataGridRowHoverBrush" Color="{StaticResource DataGridRowHoverColor}"/>
+    <SolidColorBrush x:Key="DataGridBorderBrush" Color="{StaticResource DataGridBorderColor}"/>
 </ResourceDictionary>

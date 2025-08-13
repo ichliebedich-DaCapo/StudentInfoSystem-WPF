@@ -10,6 +10,10 @@
              d:DesignHeight="600" d:DesignWidth="800">
 
     <UserControl.Resources>
+
+        <!-- 添加性别转换器 -->
+        <converters:GenderToChineseConverter x:Key="GenderConverter"/>
+
         <Style x:Key="StudentListCardStyle" TargetType="Border">
             <Setter Property="Background">
                 <Setter.Value>
@@ -40,6 +44,80 @@
             <Setter Property="Padding" Value="15"/>
             <Setter Property="Margin" Value="0,0,0,20"/>
         </Style>
+
+        <!-- 新增DataGrid样式 -->
+        <Style x:Key="ModernDataGridStyle" TargetType="DataGrid">
+            <Setter Property="Background" Value="{DynamicResource DataGridRowBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BodyForeground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="RowBackground" Value="{DynamicResource DataGridRowBackgroundBrush}"/>
+            <Setter Property="AlternatingRowBackground" Value="{DynamicResource DataGridRowHoverBrush}"/>
+            <Setter Property="GridLinesVisibility" Value="None"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserDeleteRows" Value="False"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+            <Setter Property="RowHeaderWidth" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource DataGridBorderBrush}"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource DataGridBorderBrush}"/>
+
+            <Setter Property="RowStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridRow">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="BorderBrush" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource DataGridRowHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource ButtonSelectedBrush}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+
+            <Setter Property="CellStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                        <Setter Property="Padding" Value="10,5"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="DataGridCell">
+                                    <Border Background="{TemplateBinding Background}">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+
+            <Setter Property="ColumnHeaderStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="{DynamicResource DataGridHeaderBackgroundBrush}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource BodyForeground}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}"/>
+                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                        <Setter Property="Padding" Value="10,5"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </UserControl.Resources>
 
     <!-- ====================== 组件 ====================== -->
@@ -94,11 +172,12 @@
                       SelectedItem="{Binding SelectedStudent}"
                       AutoGenerateColumns="False" IsReadOnly="True"
                       CanUserAddRows="False" CanUserDeleteRows="False"
+                      Style="{StaticResource ModernDataGridStyle}"
                       Margin="0,0,0,10">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="学号" Binding="{Binding Id}" Width="100"/>
                     <DataGridTextColumn Header="姓名" Binding="{Binding Name}" Width="80"/>
-                    <DataGridTextColumn Header="性别" Binding="{Binding Gender}" Width="60"/>
+                    <DataGridTextColumn Header="性别" Binding="{Binding Gender, Converter={StaticResource GenderConverter}}" Width="60"/>
                     <DataGridTextColumn Header="学院" Binding="{Binding College}" Width="150"/>
                     <DataGridTextColumn Header="系" Binding="{Binding Department}" Width="120"/>
                     <DataGridTextColumn Header="班级" Binding="{Binding Class}" Width="80"/>

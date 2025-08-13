@@ -69,4 +69,14 @@
     <Color x:Key="GlassShadowColor">#20000000</Color>
     <!-- 更淡的阴影 -->
 
+    <!-- 在LightTheme.xaml的ResourceDictionary中添加 -->
+    <Color x:Key="DataGridHeaderBackgroundColor">#E3F2FD</Color>
+    <Color x:Key="DataGridRowBackgroundColor">#FFFFFF</Color>
+    <Color x:Key="DataGridRowHoverColor">#F5F5F5</Color>
+    <Color x:Key="DataGridBorderColor">#BBDEFB</Color>
+    <SolidColorBrush x:Key="DataGridHeaderBackgroundBrush" Color="{StaticResource DataGridHeaderBackgroundColor}"/>
+    <SolidColorBrush x:Key="DataGridRowBackgroundBrush" Color="{StaticResource DataGridRowBackgroundColor}"/>
+    <SolidColorBrush x:Key="DataGridRowHoverBrush" Color="{StaticResource DataGridRowHoverColor}"/>
+    <SolidColorBrush x:Key="DataGridBorderBrush" Color="{StaticResource DataGridBorderColor}"/>
+
 </ResourceDictionary>
