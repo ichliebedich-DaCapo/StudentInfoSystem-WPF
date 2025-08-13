@@ -59,6 +59,10 @@ namespace StudentInfoSystem.Core.MockImplementations
         }
 
         public IEnumerable<Student> GetAll() => _students;
+        public void LoadData(string filePath)
+        {
+            // 从文件中加载数据
+        }
 
         public Student GetById(string studentId) =>
             _students.FirstOrDefault(s => s.Id == studentId);
@@ -94,5 +98,7 @@ namespace StudentInfoSystem.Core.MockImplementations
             if (student != null)
                 _students.Remove(student);
         }
+
+
     }
 }

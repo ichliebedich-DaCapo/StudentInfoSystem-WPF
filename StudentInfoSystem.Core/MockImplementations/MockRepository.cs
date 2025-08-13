@@ -30,5 +30,7 @@ namespace StudentInfoSystem.Core.MockImplementations
             // 文件不存在时返回默认值
             return default;
         }
+
+        public void Delete<T>(string filePath) { }
     }
 }

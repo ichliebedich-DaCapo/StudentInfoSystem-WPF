@@ -23,4 +23,11 @@ public interface IRepository
     /// <param name="filePath"></param>
     /// <returns></returns>
     T Load<T>(string filePath);
+
+    /// <summary>
+    /// 删除数据
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    /// <param name="filePath"></param>
+    void Delete<T>(string filePath);
 }

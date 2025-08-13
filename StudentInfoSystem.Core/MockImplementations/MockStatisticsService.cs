@@ -19,22 +19,30 @@ namespace StudentInfoSystem.Core.MockImplementations
 
         public Dictionary<string, int> GetCollegeDistribution()
         {
-            return null;
+            return _studentService.GetAll()
+                .GroupBy(s => s.College)
+                .ToDictionary(g => g.Key, g => g.Count());
         }
 
         public Dictionary<string, int> GetDepartmentDistribution()
         {
-            return null;
+            return _studentService.GetAll()
+                .GroupBy(s => s.Department)
+                .ToDictionary(g => g.Key, g => g.Count());
         }
 
         public Dictionary<string, int> GetClassDistribution()
         {
-            return null;
+            return _studentService.GetAll()
+                .GroupBy(s => s.Class)
+                .ToDictionary(g => g.Key, g => g.Count());
         }
 
         public Dictionary<string, int> GetHometownDistribution()
         {
-            return null;
+            return _studentService.GetAll()
+                .GroupBy(s => s.Hometown)
+                .ToDictionary(g => g.Key, g => g.Count());
         }
     }
 }
