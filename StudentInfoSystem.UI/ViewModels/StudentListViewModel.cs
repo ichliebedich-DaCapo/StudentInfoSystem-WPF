@@ -11,6 +11,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Windows;
+using System.Windows.Threading;
 using ObservableObject = CommunityToolkit.Mvvm.ComponentModel.ObservableObject;
 
 namespace StudentInfoSystem.UI.ViewModels;
@@ -49,6 +50,10 @@ public partial class StudentListViewModel : ObservableObject
 {
     private readonly IStudentService _studentService;
     private AppSettings _settings;
+
+    // 操作计数器：追踪当前运行的操作数量
+    private int _operationCount = 0;
+    private DispatcherTimer _loadingTimer;
 
     // 二级缓存：从_studentService里获取的数据引用
     [ObservableProperty]
@@ -152,12 +157,13 @@ public partial class StudentListViewModel : ObservableObject
     [ObservableProperty]
     private bool _isSortOptionAscending;// 默认为升序
 
+
+
+
     partial void OnSelectedSearchFieldOptionChanged(SearchFieldOption? value)
     {
         SelectedSearchField = value?.Field;
-        // 保存设置
         _settings.SavedSearchField = value?.Field;
-        
     }
 
     partial void OnSelectedSortOptionOptionChanged(SortOptionOption? value)
@@ -169,7 +175,7 @@ public partial class StudentListViewModel : ObservableObject
             _settings.SavedSortOption = value.Option;
         }
     }
-    // 当分页大小改变时自动刷新
+
     partial void OnPageSizeChanged(int value)
     {
         _settings.SavedPageSize = value;
@@ -177,12 +183,13 @@ public partial class StudentListViewModel : ObservableObject
         UpdatePagination();
         UpdateCurrentPage();
     }
-    // 当排序字段改变时自动刷新
+
     partial void OnIsSortOptionAscendingChanged(bool value)
     {
         ApplySort();
         _settings.SavedIsSortOptionAscending = IsSortOptionAscending;
     }
+
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
@@ -192,95 +199,133 @@ public partial class StudentListViewModel : ObservableObject
             UpdateNavigationProperties();
         }
     }
+
     private void LoadSettings()
     {
-        // 加载分页大小
-        var savedPageSize = _settings.SavedPageSize;
-        PageSize = PageSizes.Contains(savedPageSize) ? savedPageSize : PageSizes.First(); // 使用默认值
-
-        // 加载搜索字段
-        var savedField = _settings.SavedSearchField;
-        SelectedSearchFieldOption = SearchFieldOptions.FirstOrDefault(o => o.Field == savedField) ?? SearchFieldOptions[0];
-
-        // 加载排序选项
-        var savedOption = _settings.SavedSortOption;
-        SelectedSortOptionOption = SortOptionOptions.FirstOrDefault(
-            o => o.Option == savedOption) ?? SortOptionOptions[0];
-
+        // 初始化设置
+        PageSize = _settings.SavedPageSize > 0 ? _settings.SavedPageSize : PageSizes.First();
+        SelectedSearchFieldOption = SearchFieldOptions.FirstOrDefault(o => o.Field == _settings.SavedSearchField) ?? SearchFieldOptions[0];
+        SelectedSortOptionOption = SortOptionOptions.FirstOrDefault(o => o.Option == _settings.SavedSortOption) ?? SortOptionOptions[0];
         IsSortOptionAscending = _settings.SavedIsSortOptionAscending;
     }
 
-    // 添加构造函数
     public StudentListViewModel(AppSettings settings)
     {
         _settings = settings;
         _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
         CurrentPageStudents = [];
 
-        LoadSettings();
-
-        // 初始加载数据
-        Task.Run(LoadDataAsync).ContinueWith(t =>
+        // 初始化加载计时器
+        _loadingTimer = new DispatcherTimer
         {
-            UpdatePagination();
-            UpdateCurrentPage();
-        }, TaskScheduler.FromCurrentSynchronizationContext());
-    }
-
-    // 添加搜索命令
-    [RelayCommand]
-    private void ApplySearch()
-    {
-        var criteria = new SearchCriteria
+            Interval = TimeSpan.FromMilliseconds(400)
+        };
+        _loadingTimer.Tick += (s, e) =>
         {
-            Keyword = SearchKeyword,
-            Field = SelectedSearchField
+            // 如果仍有操作在进行中，显示加载动画
+            if (_operationCount > 0)
+            {
+                IsLoading = true;
+            }
         };
 
-        _studentService.Search(criteria);
-        RefreshData();
+        LoadSettings();
+        Task.Run(RefreshData);
     }
 
-    // 添加排序命令
+    private void StartOperation()
+    {
+        _operationCount++;
+        if (!_loadingTimer.IsEnabled)
+        {
+            _loadingTimer.Start();
+        }
+    }
+
+    private void EndOperation()
+    {
+        if (_operationCount > 0)
+        {
+            _operationCount--;
+        }
+
+        // 所有操作完成时隐藏加载动画
+        if (_operationCount == 0)
+        {
+            _loadingTimer.Stop();
+            IsLoading = false;
+        }
+    }
+
     [RelayCommand]
-    private void ApplySort()
+    private async Task ApplySearch()
     {
-        IsLoading = true;
-        _studentService.Sort(SelectedSortOption,IsSortOptionAscending);
-        RefreshData();
-        // ！明确知道刷新数据完成后会把IsLoading设置为false
-    }
-
-    // 统一刷新数据方法
-    private async void RefreshData()
-    {
-        await LoadDataAsync();
-    }
-
-    // 修改加载数据方法
-    private async Task LoadDataAsync()
-    {
-        IsLoading = true;
+        StartOperation();
         try
         {
-            // 获取一级缓存数据（未过滤的原始数据）
-            var primaryCache = await Task.Run(() => _studentService.GetAll());
-
-            // 直接使用IEnumerable，不转换为List
-            AllStudents = await Task.Run(() => _studentService.GetAllFiltered());
-
-            // 计算统计信息
-            TotalStudentsCount = primaryCache.Count;
-            TotalCollegesCount = primaryCache.Select(s => s.College).Distinct().Count();
-            TotalHometownsCount = primaryCache.Select(s => s.Hometown).Distinct().Count();
-            TotalDormitoriesCount = primaryCache.Select(s => s.Dormitory).Distinct().Count();
-            TotalClassesCount = primaryCache.Select(s => s.Class).Distinct().Count();
-            TotalDepartmentsCount = primaryCache.Select(s => s.Department).Distinct().Count();
+            await Task.Run(() =>
+            {
+                var criteria = new SearchCriteria
+                {
+                    Keyword = SearchKeyword,
+                    Field = SelectedSearchField
+                };
+                _studentService.Search(criteria);
+            });
         }
         finally
         {
-            UpdatePagination();
+            EndOperation();
+        }
+        await RefreshData();
+    }
 
+    [RelayCommand]
+    private async Task ApplySort()
+    {
+        StartOperation();
+        try
+        {
+            await Task.Run(() =>
+            {
+                _studentService.Sort(SelectedSortOption, IsSortOptionAscending);
+            });
+        }
+        finally
+        {
+            EndOperation();
+        }
+        await RefreshData();
+    }
+
+    private async Task RefreshData()
+    {
+        StartOperation();
+        try
+        {
+            await LoadDataAsync();
+        }
+        finally
+        {
+            EndOperation();
+        }
+    }
+
+    private async Task LoadDataAsync()
+    {
+        var primaryCache = await Task.Run(() => _studentService.GetAll());
+        AllStudents = await Task.Run(() => _studentService.GetAllFiltered());
+
+        TotalStudentsCount = primaryCache.Count;
+        TotalCollegesCount = primaryCache.Select(s => s.College).Distinct().Count();
+        TotalHometownsCount = primaryCache.Select(s => s.Hometown).Distinct().Count();
+        TotalDormitoriesCount = primaryCache.Select(s => s.Dormitory).Distinct().Count();
+        TotalClassesCount = primaryCache.Select(s => s.Class).Distinct().Count();
+        TotalDepartmentsCount = primaryCache.Select(s => s.Department).Distinct().Count();
+
+        await Application.Current.Dispatcher.InvokeAsync(() =>
+        {
+            UpdatePagination();
             StatisticsItems.Clear();
             StatisticsItems.Add(new StatisticsItem { Title = "学生总数", Value = TotalStudentsCount });
             StatisticsItems.Add(new StatisticsItem { Title = "学院总数", Value = TotalCollegesCount });
@@ -288,27 +333,21 @@ public partial class StudentListViewModel : ObservableObject
             StatisticsItems.Add(new StatisticsItem { Title = "宿舍楼数", Value = TotalDormitoriesCount });
             StatisticsItems.Add(new StatisticsItem { Title = "班级总数", Value = TotalClassesCount });
             StatisticsItems.Add(new StatisticsItem { Title = "专业总数", Value = TotalDepartmentsCount });
-
             UpdateCurrentPage();
-            // ！明确知道UpdateCurrentPage会把IsLoading设置为false
-        }
+        });
     }
 
-    // 修改分页更新方法
     private void UpdatePagination()
     {
-        // 使用延迟计数 - 只有需要时才计算总数
         TotalCount = AllStudents.Count();
         TotalPages = TotalCount == 0 ? 1 : (int)Math.Ceiling((double)TotalCount / PageSize);
         CurrentPage = Math.Clamp(CurrentPage, 1, TotalPages);
+        UpdateNavigationProperties();
     }
 
-    // 修改当前页更新方法
     private void UpdateCurrentPage()
     {
-        IsLoading = true;
         CurrentPageStudents.Clear();
-        // 使用Skip/Take直接操作IEnumerable
         var pageItems = AllStudents
             .Skip((CurrentPage - 1) * PageSize)
             .Take(PageSize);
@@ -317,26 +356,7 @@ public partial class StudentListViewModel : ObservableObject
         {
             CurrentPageStudents.Add(item);
         }
-        IsLoading = false;
     }
-
-    // 修改分页命令
-    [RelayCommand]
-    private void PreviousPage()
-    {
-        if (!CanGoPrevious) return;
-        CurrentPage--;
-        UpdateCurrentPage();
-    }
-
-    [RelayCommand]
-    private void NextPage()
-    {
-        if (!CanGoNext) return;
-        CurrentPage++;
-        UpdateCurrentPage(); // 只更新当前页数据
-    }
-
 
     private void UpdateNavigationProperties()
     {
@@ -344,42 +364,78 @@ public partial class StudentListViewModel : ObservableObject
         CanGoNext = CurrentPage < TotalPages;
     }
 
-
-
-    // 修改命令实现
     [RelayCommand]
-    private void AddStudent()
+    private async Task AddStudent()
     {
-        // 实际项目中应该打开对话框
-        var newStudent = new Student
+        StartOperation();
+        try
         {
-            Id = "20230001",
-            Name = "新学生",
-            Gender = Gender.Male,
-            College = "计算机学院"
-        };
-
-        _studentService.Add(newStudent);
-        RefreshData();
+            await Task.Run(() =>
+            {
+                var newStudent = new Student
+                {
+                    Id = "20230001",
+                    Name = "新学生",
+                    Gender = Gender.Male,
+                    College = "计算机学院"
+                };
+                _studentService.Add(newStudent);
+            });
+        }
+        finally
+        {
+            EndOperation();
+        }
+        await RefreshData();
     }
 
     [RelayCommand]
-    private void EditStudent(Student student)
+    private async Task EditStudent(Student student)
     {
-        // 实际项目中应该打开对话框
-        student.Name = $"已编辑_{student.Name}";
-        _studentService.Update(student);
-        RefreshData();
+        StartOperation();
+        try
+        {
+            await Task.Run(() =>
+            {
+                var updatedStudent = new Student
+                {
+                    Id = student.Id,
+                    Name = $"已编辑_{student.Name}",
+                    Gender = student.Gender,
+                    College = student.College,
+                    Department = student.Department,
+                    Class = student.Class,
+                    Dormitory = student.Dormitory,
+                    Hometown = student.Hometown
+                };
+                _studentService.Update(updatedStudent);
+            });
+        }
+        finally
+        {
+            EndOperation();
+        }
+        await RefreshData();
     }
 
     [RelayCommand]
-    private void DeleteStudent(Student student)
+    private async Task DeleteStudent(Student student)
     {
-        _studentService.Delete(student.Id);
-        RefreshData();
+        StartOperation();
+        try
+        {
+            await Task.Run(() =>
+            {
+                _studentService.Delete(student.Id);
+            });
+        }
+        finally
+        {
+            EndOperation();
+        }
+        await RefreshData();
     }
 
-    // 添加导航命令
     [RelayCommand]
     private void GoToFirstPage()
     {
@@ -394,6 +450,25 @@ public partial class StudentListViewModel : ObservableObject
         UpdateCurrentPage();
     }
 
+    [RelayCommand]
+    private void PreviousPage()
+    {
+        if (CanGoPrevious)
+        {
+            CurrentPage--;
+            UpdateCurrentPage();
+        }
+    }
+
+    [RelayCommand]
+    private void NextPage()
+    {
+        if (CanGoNext)
+        {
+            CurrentPage++;
+            UpdateCurrentPage();
+        }
+    }
 
 
 
