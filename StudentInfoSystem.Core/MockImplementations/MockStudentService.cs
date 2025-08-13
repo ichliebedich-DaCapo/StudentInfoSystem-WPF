@@ -138,9 +138,9 @@ public class MockStudentService : IStudentService, IMockable
     /// 获取所有学生信息（作为一级缓存），
     /// </summary>
     /// <returns></returns>
-    public IEnumerable<Student> GetAll()
+    public List<Student> GetAll()
     {
-        return _students.AsReadOnly();
+        return _students;
     }
 
 

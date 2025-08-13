@@ -24,7 +24,7 @@ public interface IStudentService
     /// 获取所有学生信息（作为一级缓存），
     /// </summary>
     /// <returns></returns>
-    IEnumerable<Student> GetAll();
+    List<Student> GetAll();
 
 
     Student GetById(string studentId);

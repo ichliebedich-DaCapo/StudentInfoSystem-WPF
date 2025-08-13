@@ -39,6 +39,12 @@ public class SortOptionOption
     }
 }
 
+public class StatisticsItem
+{
+    public string Title { get; set; }
+    public int Value { get; set; }
+}
+
 public partial class StudentListViewModel : ObservableObject
 {
     private readonly IStudentService _studentService;
@@ -91,6 +97,27 @@ public partial class StudentListViewModel : ObservableObject
     // 添加选中的学生属性
     [ObservableProperty]
     private Student? _selectedStudent;
+
+    [ObservableProperty]
+    private int _totalStudentsCount;
+
+    [ObservableProperty]
+    private int _totalCollegesCount;
+
+    [ObservableProperty]
+    private int _totalHometownsCount;
+
+    [ObservableProperty]
+    private int _totalDormitoriesCount;
+
+    [ObservableProperty]
+    private int _totalClassesCount;
+
+    [ObservableProperty]
+    private int _totalDepartmentsCount;
+
+    [ObservableProperty]
+    private ObservableCollection<StatisticsItem> _statisticsItems = new();
 
     // 添加下拉框选项列表（带中文描述）
     public List<SearchFieldOption> SearchFieldOptions { get; } =
@@ -236,12 +263,32 @@ public partial class StudentListViewModel : ObservableObject
         IsLoading = true;
         try
         {
+            // 获取一级缓存数据（未过滤的原始数据）
+            var primaryCache = await Task.Run(() => _studentService.GetAll());
+
             // 直接使用IEnumerable，不转换为List
             AllStudents = await Task.Run(() => _studentService.GetAllFiltered());
+
+            // 计算统计信息
+            TotalStudentsCount = primaryCache.Count;
+            TotalCollegesCount = primaryCache.Select(s => s.College).Distinct().Count();
+            TotalHometownsCount = primaryCache.Select(s => s.Hometown).Distinct().Count();
+            TotalDormitoriesCount = primaryCache.Select(s => s.Dormitory).Distinct().Count();
+            TotalClassesCount = primaryCache.Select(s => s.Class).Distinct().Count();
+            TotalDepartmentsCount = primaryCache.Select(s => s.Department).Distinct().Count();
         }
         finally
         {
             UpdatePagination();
+
+            StatisticsItems.Clear();
+            StatisticsItems.Add(new StatisticsItem { Title = "学生总数", Value = TotalStudentsCount });
+            StatisticsItems.Add(new StatisticsItem { Title = "学院总数", Value = TotalCollegesCount });
+            StatisticsItems.Add(new StatisticsItem { Title = "生源地数", Value = TotalHometownsCount });
+            StatisticsItems.Add(new StatisticsItem { Title = "宿舍楼数", Value = TotalDormitoriesCount });
+            StatisticsItems.Add(new StatisticsItem { Title = "班级总数", Value = TotalClassesCount });
+            StatisticsItems.Add(new StatisticsItem { Title = "专业总数", Value = TotalDepartmentsCount });
+
             UpdateCurrentPage();
             // ！明确知道UpdateCurrentPage会把IsLoading设置为false
         }
