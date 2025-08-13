@@ -156,7 +156,7 @@ public static class JsonData
         }
     }
 
-    private static string GetFilePath(string fileName)
+    public static string GetFilePath(string fileName)
     {
         // 确保文件名有效
         if (string.IsNullOrWhiteSpace(fileName))
