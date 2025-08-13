@@ -12,8 +12,9 @@ namespace StudentInfoSystem.Core.MockImplementations;
 
 /// <summary>
 /// 学生服务接口的Mock实现，使用内存列表模拟数据存储
-/// 数据链路是：加载（原始数据） → 增删改（一级缓存，可修改） → 查询（二级缓存） → 排序（三级缓存）→ View和ViewModel获取数据
-/// 上述分为四个步骤，执行前一个操作，后面的步骤会自动执行，确保数据准确无误。View和ViewModel获取最终的数据，用于呈现
+/// 数据链路是：加载（原始数据） → 增删改（一级缓存，可修改） → 查询（二级缓存） → 排序（二级缓存）→ View和ViewModel获取数据
+/// 上述分为四个步骤，执行前一个操作，后面的步骤会自动执行，确保数据准确无误。View和ViewModel获取最终的数据，用于呈现。
+/// 之所以把查询和排序放在同一级缓存里，是因为查询只是筛选数据，而排序只是对数据进行整理，并没有很大的改动。况且每次查询必然触发排序，那么没必要再添加一级缓存。
 /// </summary>
 public class MockStudentService : IStudentService, IMockable
 {
@@ -22,8 +23,6 @@ public class MockStudentService : IStudentService, IMockable
 
     private List<Student> _students = [];// 作为一级缓存
     private List<Student> _secondaryCache = [];// 作为二级缓存
-    private List<Student> _tertiaryCache = [];// 作为三级缓存
-
 
     // 仅仅是为了测试用
     public void SetFilePath(string filePath)
@@ -71,7 +70,6 @@ public class MockStudentService : IStudentService, IMockable
     private void ResetCaches()
     {
         _secondaryCache = [.. _students];
-        _tertiaryCache = [.. _students];
     }
 
     /// <summary>
@@ -86,7 +84,8 @@ public class MockStudentService : IStudentService, IMockable
 
     public Student GetById(string studentId)
     {
-        return _students[0];
+        // 在一级缓存中查找匹配的学生
+        return _students.FirstOrDefault(s => s.Id == studentId);
     }
 
     /// <summary>
@@ -125,7 +124,7 @@ public class MockStudentService : IStudentService, IMockable
     }
 
     /// <summary>
-    /// 排序（三级缓存，是从二级缓存中排序）
+    /// 排序（二级缓存，是从二级缓存中排序）
     /// </summary>
     /// <param name="sortOption"></param>
     /// <returns></returns>
@@ -136,12 +135,12 @@ public class MockStudentService : IStudentService, IMockable
 
 
     /// <summary>
-    /// 获取过滤后的所有学生信息，呈现的就是筛选后的数据，即三级缓存
+    /// 获取过滤后的所有学生信息，呈现的就是筛选后的数据，即二级缓存
     /// </summary>
     /// <returns></returns>
     public IEnumerable<Student> GetAllFiltered()
     {
-        return _tertiaryCache;
+        return _secondaryCache;
     }
 
 

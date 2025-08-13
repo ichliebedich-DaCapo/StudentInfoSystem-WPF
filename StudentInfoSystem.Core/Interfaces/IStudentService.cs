@@ -11,7 +11,7 @@ namespace StudentInfoSystem.Core.Interfaces;
 
 /// <summary>
 /// 学生信息业务接口
-/// 底层调用的是IRepository接口，来实现数据的增删改查，并持有三级缓存
+/// 底层调用的是IRepository接口，来实现数据的增删改查，并持有两级缓存
 /// </summary>
 public interface IStudentService
 {
@@ -53,7 +53,7 @@ public interface IStudentService
     void Search(SearchCriteria criteria);
 
     /// <summary>
-    /// 排序（三级缓存，是从二级缓存中排序）
+    /// 排序（二级缓存，是从二级缓存中排序）
     /// </summary>
     /// <param name="sortOption"></param>
     /// <returns></returns>
@@ -61,7 +61,7 @@ public interface IStudentService
 
 
     /// <summary>
-    /// 获取过滤后的所有学生信息，呈现的就是筛选后的数据，即三级缓存
+    /// 获取过滤后的所有学生信息，呈现的就是筛选后的数据，即二级缓存
     /// </summary>
     /// <returns></returns>
     IEnumerable<Student> GetAllFiltered();
