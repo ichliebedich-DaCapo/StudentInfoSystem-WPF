@@ -30,4 +30,6 @@ public interface IRepository
     /// <typeparam name="T"></typeparam>
     /// <param name="filePath"></param>
     void Delete<T>(string filePath);
+
+    /// TODO 应再补充一个排序接口
 }

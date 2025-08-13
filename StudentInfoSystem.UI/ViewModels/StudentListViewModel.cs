@@ -84,14 +84,7 @@ public partial class StudentListViewModel : ObservableObject
     }
 
 
-    private void UpdateCurrentPage()
-    {
-        CurrentPageStudents = new ObservableCollection<Student>(
-            FilteredStudents
-                .Skip((CurrentPage - 1) * PageSize)
-                .Take(PageSize)
-        );
-    }
+
 
     [RelayCommand]
     private void AddStudent()
@@ -176,10 +169,16 @@ public partial class StudentListViewModel : ObservableObject
         //}
     }
 
-    // 强化ApplyFilters方法
     private void ApplyFilters()
     {
-        if (AllStudents == null || !AllStudents.Any()) return;
+        // 处理空集合情况
+        if (AllStudents == null || AllStudents.Count == 0)
+        {
+            FilteredStudents = new List<Student>();
+            UpdatePagination();
+            UpdateCurrentPage();
+            return;
+        }
 
         // 应用搜索
         var criteria = new SearchCriteria
@@ -187,12 +186,13 @@ public partial class StudentListViewModel : ObservableObject
             Field = SelectedSearchField,
             Keyword = SearchKeyword
         };
-        FilteredStudents = _queryService.Search(criteria).ToList();
+        var results = _queryService.Search(criteria);
 
         // 应用排序
-        FilteredStudents = _queryService.Sort(_selectedSortOption).ToList();
+        results = _queryService.Sort(_selectedSortOption);
 
-        // 更新分页
+        FilteredStudents = results.ToList();
+
         UpdatePagination();
         UpdateCurrentPage();
     }
@@ -200,10 +200,40 @@ public partial class StudentListViewModel : ObservableObject
     private void UpdatePagination()
     {
         TotalCount = FilteredStudents.Count;
-        TotalPages = (int)Math.Ceiling((double)TotalCount / PageSize);
-        if (CurrentPage > TotalPages && TotalPages > 0)
-            CurrentPage = TotalPages;
+        TotalPages = TotalCount == 0 ? 1 : (int)Math.Ceiling((double)TotalCount / PageSize);
+
+        // 确保当前页在有效范围内
+        CurrentPage = Math.Clamp(CurrentPage, 1, TotalPages);
     }
+    private void UpdateCurrentPage()
+    {
+        // 清空现有集合而不是创建新实例
+        CurrentPageStudents.Clear();
+
+        var pageItems = FilteredStudents
+            .Skip((CurrentPage - 1) * PageSize)
+            .Take(PageSize);
+
+        foreach (var item in pageItems)
+        {
+            CurrentPageStudents.Add(item);
+        }
+    }
+    private async Task LoadDataAsync()
+    {
+        IsLoading = true;
+        try
+        {
+            var students = await Task.Run(() => _studentService.GetAll());
+            AllStudents = students.ToList();
+            ApplyFilters();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
 
     // 当任何过滤条件变化时自动刷新
     partial void OnSelectedSearchFieldChanged(SearchField? value) => ApplyFilters();
@@ -222,7 +252,12 @@ public partial class StudentListViewModel
     {
         _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
         _queryService = Bootstrapper.AppHost.Services.GetRequiredService<IQueryService>();
-        LoadData();
+        // 初始化为空集合
+        CurrentPageStudents = new ObservableCollection<Student>();
+        FilteredStudents = new List<Student>();
+
+        // 改为异步加载
+        Task.Run(LoadDataAsync);
     }
 
     public List<SortOption> SortOptions { get; } = Enum.GetValues(typeof(SortOption)).Cast<SortOption>().ToList();
