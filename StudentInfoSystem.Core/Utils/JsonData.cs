@@ -8,7 +8,7 @@ using System;
 
 namespace StudentInfoSystem.Core.Utils;
 
-public static class JsonSettings
+public static class JsonData
 {
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
@@ -161,13 +161,13 @@ public static class JsonSettings
         // 确保文件名有效
         if (string.IsNullOrWhiteSpace(fileName))
         {
-            fileName = "settings.json";
+            fileName = "bak.json";
         }
 
 #if DEBUG
         // 获取当前程序运行目录
         string appDir = AppDomain.CurrentDomain.BaseDirectory;
-        return Path.Combine(appDir, "Settings", fileName);
+        return Path.Combine(appDir, "Config", fileName);
 #else
         // 路径为 C:\Users\[用户名]\AppData\Roaming\
         string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
@@ -175,7 +175,7 @@ public static class JsonSettings
             appDataPath,
             "Fairy",
             "StudentInfoSystem",
-            "Settings",
+            "Config",
             fileName);
 #endif
     }

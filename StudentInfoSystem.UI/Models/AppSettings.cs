@@ -23,7 +23,7 @@ public class AppSettings : INotifyPropertyChanged
     {
         try
         {
-            return JsonSettings.Load<AppSettings>();
+            return JsonData.Load<AppSettings>();
         }
         catch
         {
@@ -60,7 +60,7 @@ public class AppSettings : INotifyPropertyChanged
         try
         {
             await Task.Delay(500, _saveToken.Token);
-            await JsonSettings.SaveAsync(this);
+            await JsonData.SaveAsync(this);
         }
         catch (TaskCanceledException) { /* 正常取消 */ }
     }

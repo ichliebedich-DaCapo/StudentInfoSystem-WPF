@@ -1,6 +1,7 @@
 ﻿using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
+using StudentInfoSystem.Core.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,6 +66,7 @@ namespace StudentInfoSystem.Core.MockImplementations
         /// </summary>
         public void LoadData(string filePath)
         {
+
         }
 
         /// <summary>
