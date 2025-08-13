@@ -1,4 +1,6 @@
-﻿using System;
+﻿using StudentInfoSystem.Core.Models.Enums;
+using StudentInfoSystem.Core.Utils;
+using System;
 using System.Collections.Generic;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -9,7 +11,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using System.Windows;
-using StudentInfoSystem.Core.Utils;
 
 namespace StudentInfoSystem.UI.Models;
 
@@ -108,5 +109,26 @@ public class AppSettings : INotifyPropertyChanged
     {
         get => _pageSize;
         set => SetField(ref _pageSize, value);
+    }
+
+    private bool _isSortOptionAscending = true;
+    public bool IsSortOptionAscending
+    {
+        get => _isSortOptionAscending;
+        set => SetField(ref _isSortOptionAscending, value);
+    }
+
+    private SearchField? _savedSearchField;
+    public SearchField? SavedSearchField
+    {
+        get => _savedSearchField;
+        set => SetField(ref _savedSearchField, value);
+    }
+
+    private SortOption _savedSortOption;
+    public SortOption SavedSortOption
+    {
+        get => _savedSortOption;
+        set => SetField(ref _savedSortOption, value);
     }
 }

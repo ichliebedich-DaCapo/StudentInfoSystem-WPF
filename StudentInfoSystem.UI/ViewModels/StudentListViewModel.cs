@@ -128,6 +128,11 @@ public partial class StudentListViewModel : ObservableObject
     partial void OnSelectedSearchFieldOptionChanged(SearchFieldOption? value)
     {
         SelectedSearchField = value?.Field;
+        // 保存设置
+        if (value != null)
+        {
+            _settings.SavedSearchField = value.Field;
+        }
     }
 
     partial void OnSelectedSortOptionOptionChanged(SortOptionOption? value)
@@ -136,6 +141,7 @@ public partial class StudentListViewModel : ObservableObject
         {
             SelectedSortOption = value.Option;
             ApplySort();
+            _settings.SavedSortOption = value.Option;
         }
     }
     // 当分页大小改变时自动刷新
@@ -150,6 +156,7 @@ public partial class StudentListViewModel : ObservableObject
     partial void OnIsSortOptionAscendingChanged(bool value)
     {
         ApplySort();
+        _settings.IsSortOptionAscending = IsSortOptionAscending;
     }
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
@@ -165,6 +172,17 @@ public partial class StudentListViewModel : ObservableObject
         var savedPageSize = _settings.PageSize;
         PageSize = PageSizes.Contains(savedPageSize) ? savedPageSize : PageSizes.First(); // 使用默认值
 
+        // 加载保存的搜索字段
+        var savedField = _settings.SavedSearchField;
+        SelectedSearchFieldOption = SearchFieldOptions.FirstOrDefault(
+            o => o.Field == savedField) ?? SearchFieldOptions[0];
+
+        // 加载保存的排序选项
+        var savedOption = _settings.SavedSortOption;
+        SelectedSortOptionOption = SortOptionOptions.FirstOrDefault(
+            o => o.Option == savedOption) ?? SortOptionOptions[0];
+
+        IsSortOptionAscending = _settings.IsSortOptionAscending;
     }
 
     // 添加构造函数
