@@ -50,6 +50,10 @@ public partial class StudentListViewModel : ObservableObject
     [ObservableProperty]
     private SortOption _selectedSortOption = SortOption.ByStudentId;
 
+    // 加载状态
+    [ObservableProperty]
+    private bool _isLoading;
+
 
     // 添加分页相关属性和命令
     public bool CanGoPrevious => CurrentPage > 1;
@@ -67,8 +71,7 @@ public partial class StudentListViewModel : ObservableObject
         ApplyFilters();
     }
 
-    [ObservableProperty]
-    private bool _isLoading;
+
 
 
 
