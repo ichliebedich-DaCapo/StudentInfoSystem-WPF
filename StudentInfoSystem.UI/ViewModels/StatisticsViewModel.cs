@@ -108,26 +108,17 @@ public partial class StatisticsViewModel : ObservableObject
     /// </summary>
     private void RefreshData()
     {
-        // 获取各种分布数据（简化参数传递）
-        var collegeDist = GetTop5Distribution("学院分布",
-            (col, yr) => _statisticsService.GetCollegeDistribution(col, yr));
-
-        var deptDist = GetTop5Distribution("院系分布",
-            (col, yr) => _statisticsService.GetDepartmentDistribution(col, yr));
-
-        var classDist = GetTop5Distribution("班级分布",
-            (col, yr) => _statisticsService.GetClassDistribution(col, yr));
-
-        var hometownDist = GetTop5Distribution("生源地分布",
-            (col, yr) => _statisticsService.GetHometownDistribution(col, yr));
-
-        // 创建统计卡片（简化处理）
+        // 使用简洁的初始化方式（减少临时变量）
         StatisticsCards = new ObservableCollection<StatisticsCard>
         {
-            CreateStatisticsCard(collegeDist),
-            CreateStatisticsCard(deptDist),
-            CreateStatisticsCard(classDist),
-            CreateStatisticsCard(hometownDist)
+            CreateStatisticsCard(GetTop5Distribution("学院分布",
+                (col, yr) => _statisticsService.GetCollegeDistribution(col, yr))),
+            CreateStatisticsCard(GetTop5Distribution("院系分布",
+                (col, yr) => _statisticsService.GetDepartmentDistribution(col, yr))),
+            CreateStatisticsCard(GetTop5Distribution("班级分布",
+                (col, yr) => _statisticsService.GetClassDistribution(col, yr))),
+            CreateStatisticsCard(GetTop5Distribution("生源地分布",
+                (col, yr) => _statisticsService.GetHometownDistribution(col, yr)))
         };
 
         // 更新学院对比图表
@@ -197,7 +188,7 @@ public partial class StatisticsViewModel : ObservableObject
         {
             Title = distributionData.Title,
             PieSeries = CreatePieSeries(distributionData.Data),
-            CartesianSeries = CreateBarSeries(distributionData.Data), // 修改属性名以匹配XAML
+            CartesianSeries = CreateBarSeries(distributionData.Data),
             BarLabels = distributionData.Data.Keys.ToArray()
         };
     }
@@ -215,27 +206,29 @@ public partial class StatisticsViewModel : ObservableObject
             var sliceColor = _sliceColors[colorIndex % _sliceColors.Length];
             colorIndex++;
 
+            // 格式化标签文本（过长的标签使用省略号）
+            var displayName = kv.Key.Length > 6 ? kv.Key.Substring(0, 4) + "..." : kv.Key;
+            var percentage = total > 0
+                ? (kv.Value / (double)total * 100).ToString("F1") + "%"
+                : "0%";
+
             return new PieSeries<ObservableValue>
             {
                 Values = [new ObservableValue(kv.Value)],
-                Name = kv.Key,
-                Fill = new SolidColorPaint(sliceColor), // 使用预定义颜色
+                Name = kv.Key,  // 保留完整名称用于提示
+                Fill = new SolidColorPaint(sliceColor),
+                // 修复：在数据标签绘制时使用中文字体
                 DataLabelsPaint = new SolidColorPaint(SKColors.White)
                 {
-                    SKTypeface = _chineseTypeface
+                    SKTypeface = _chineseTypeface,
+                    FontFamily = "Microsoft YaHei"
                 },
                 DataLabelsSize = 12,
-                // 添加百分比标签
-                DataLabelsFormatter = point =>
-                {
-                    var percentage = total > 0
-                        ? (point.Coordinate.PrimaryValue / total * 100).ToString("F1") + "%"
-                        : "0%";
-                    return $"{kv.Key}\n{percentage}";
-                },
-                // 工具提示显示具体数值
+                // 优化：标签只显示百分比，名称通过提示显示
+                DataLabelsFormatter = point => percentage,
+                // 提示显示完整信息
                 ToolTipLabelFormatter = (point) =>
-                    $"{kv.Key}: {point.Coordinate.PrimaryValue}"
+                    $"{kv.Key}: {kv.Value} ({percentage})"
             };
         }).ToArray();
     }
@@ -252,12 +245,20 @@ public partial class StatisticsViewModel : ObservableObject
                 Name = "数量",
                 Stroke = null,
                 Fill = new SolidColorPaint(SKColors.CornflowerBlue),
+                // 修复：在数据标签使用中文字体
                 DataLabelsPaint = new SolidColorPaint(SKColors.Black)
                 {
-                    SKTypeface = _chineseTypeface
+                    SKTypeface = _chineseTypeface,
+                    FontFamily = "Microsoft YaHei"
                 },
                 DataLabelsSize = 12,
-                DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.Top
+                DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.Top,
+                // 优化：过长的标签使用省略号
+                DataLabelsFormatter = point =>
+                {
+                    var label = data.Keys.ElementAt(point.Index);
+                    return label.Length > 6 ? label.Substring(0, 4) + "..." : label;
+                }
             }
         ];
     }
@@ -267,7 +268,7 @@ public partial class StatisticsViewModel : ObservableObject
     /// </summary>
     private void UpdateCollegeComparisonChart(Dictionary<string, int> collegeData)
     {
-        // 设置X轴（仅保留一次设置）
+        // 直接创建轴和系列，避免中间变量
         CollegeComparisonXAxis = [
             new Axis
             {
@@ -275,7 +276,8 @@ public partial class StatisticsViewModel : ObservableObject
                 LabelsRotation = 45,
                 LabelsPaint = new SolidColorPaint(SKColors.Black)
                 {
-                    SKTypeface = _chineseTypeface
+                    SKTypeface = _chineseTypeface,
+                    FontFamily = "Microsoft YaHei"
                 },
                 TextSize = 12,
                 LabelsAlignment = Align.Middle,
@@ -283,7 +285,6 @@ public partial class StatisticsViewModel : ObservableObject
             }
         ];
 
-        // 添加柱状图数据系列（之前缺失的关键部分）
         CollegeComparisonSeries = [
             new ColumnSeries<int>
             {
@@ -292,7 +293,8 @@ public partial class StatisticsViewModel : ObservableObject
                 Fill = new SolidColorPaint(SKColors.CornflowerBlue),
                 DataLabelsPaint = new SolidColorPaint(SKColors.Black)
                 {
-                    SKTypeface = _chineseTypeface
+                    SKTypeface = _chineseTypeface,
+                    FontFamily = "Microsoft YaHei"
                 },
                 DataLabelsSize = 12,
                 DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.Top
