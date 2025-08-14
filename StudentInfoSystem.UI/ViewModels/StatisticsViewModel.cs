@@ -28,6 +28,8 @@ namespace StudentInfoSystem.UI.ViewModels;
 public partial class StatisticsViewModel : ObservableObject
 {
     private readonly IStatisticsService _statisticsService;
+    // 创建共享的字体设置（避免重复创建）
+    private static readonly SKTypeface _chineseTypeface = SKTypeface.FromFamilyName("Microsoft YaHei");
 
     [ObservableProperty]
     private ObservableCollection<string> _colleges = new();
@@ -192,29 +194,25 @@ public partial class StatisticsViewModel : ObservableObject
     /// <returns>饼图系列数组</returns>
     private ISeries[] CreatePieSeries(Dictionary<string, int> data)
     {
-        // 使用兼容性最好的ObservableValue类型
         return data.Select(kv =>
             new PieSeries<ObservableValue>
             {
-                Values = new[] { new ObservableValue(kv.Value) },
+                Values = [new ObservableValue(kv.Value)],
                 Name = kv.Key,
-                // 兼容的数据标签格式化方式
-                DataLabelsFormatter = point =>
+                DataLabelsPaint = new SolidColorPaint(SKColors.White)
                 {
-                    // 获取系列名称和值
-                    var series = (PieSeries<ObservableValue>)point.Context.Series;
-                    var value = point.Coordinate.PrimaryValue;
-                    return $"{series.Name}: {value}";
+                    SKTypeface = _chineseTypeface
                 },
-                // 兼容的工具提示格式化方式
-                ToolTipLabelFormatter = point => // 新版直接使用
+                // 正确设置字体大小（通过DataLabelsSize属性）
+                DataLabelsSize = 12,
+                ToolTipLabelFormatter = point =>
                 {
-                    var series = (PieSeries<ObservableValue>)point.Context.Series;
                     var value = point.Coordinate.PrimaryValue;
-                    return $"{series.Name}: {value}";
+                    return $"{kv.Key}: {value}";
                 }
             }).ToArray();
     }
+
 
     /// <summary>
     /// 创建柱状图系列 - 兼容所有LiveChartsCore版本
@@ -249,30 +247,22 @@ public partial class StatisticsViewModel : ObservableObject
     /// <param name="collegeData">学院分布数据</param>
     private void UpdateCollegeComparisonChart(Dictionary<string, int> collegeData)
     {
-        // 将字典转换为有序列表
-        var keys = collegeData.Keys.ToList();
-        var values = collegeData.Values.ToList();
-
         // 创建学院对比系列
-        CollegeComparisonSeries = new ISeries[]
-        {
-            new ColumnSeries<ObservableValue>
+        CollegeComparisonXAxis =
+        [
+            new Axis
             {
-                Values = [.. collegeData.Values.Select(v =>
-                    new ObservableValue(v))],
-                Name = "学生人数",
-                // 兼容的数据标签格式化方式
-            DataLabelsFormatter = point =>
-            {
-                var value = point.Coordinate.PrimaryValue;
-                // 使用索引位置获取对应的键
-                var position = values.IndexOf((int)value);
-                return $"{keys[position]}: {value}";
-            },
-                Stroke = null,
-                Fill = new SolidColorPaint(SKColors.LightSeaGreen)
+                Labels = collegeData.Keys.ToArray(),
+                LabelsRotation = 45,
+                // 设置坐标轴标签字体
+                LabelsPaint = new SolidColorPaint(SKColors.Black)
+                {
+                    SKTypeface = _chineseTypeface
+                },
+                // 设置坐标轴标签字体大小
+                TextSize = 12
             }
-        };
+        ];
 
         // 创建X轴标签
         CollegeComparisonXAxis =
