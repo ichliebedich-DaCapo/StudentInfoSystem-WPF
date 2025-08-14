@@ -29,51 +29,27 @@ public partial class StatisticsViewModel : ObservableObject
 {
     private readonly IStatisticsService _statisticsService;
 
-    /// <summary>
-    /// 所有学院的集合，用于过滤下拉框
-    /// </summary>
     [ObservableProperty]
     private ObservableCollection<string> _colleges = new();
 
-    /// <summary>
-    /// 所有学年的集合，用于过滤下拉框
-    /// </summary>
     [ObservableProperty]
     private ObservableCollection<string> _academicYears = new();
 
-    /// <summary>
-    /// 当前选中的学院
-    /// </summary>
     [ObservableProperty]
     private string? _selectedCollege;
 
-    /// <summary>
-    /// 当前选中的学年
-    /// </summary>
     [ObservableProperty]
     private string? _selectedYear;
 
-    /// <summary>
-    /// 统计卡片集合，包含各种统计图表
-    /// </summary>
     [ObservableProperty]
     private ObservableCollection<StatisticsCard> _statisticsCards = new();
 
-    /// <summary>
-    /// 学院对比图表的数据系列
-    /// </summary>
     [ObservableProperty]
     private ISeries[] _collegeComparisonSeries = Array.Empty<ISeries>();
 
-    /// <summary>
-    /// 学院对比图表的X轴标签
-    /// </summary>
     [ObservableProperty]
     private Axis[] _collegeComparisonXAxis = Array.Empty<Axis>();
 
-    /// <summary>
-    /// 刷新命令
-    /// </summary>
     public ICommand RefreshCommand { get; }
 
     public StatisticsViewModel(IStatisticsService statisticsService)
@@ -81,41 +57,36 @@ public partial class StatisticsViewModel : ObservableObject
         _statisticsService = statisticsService;
         RefreshCommand = new RelayCommand(RefreshData);
 
-        // 初始化数据
-        InitializeData();
+        // 初始化过滤选项
+        InitializeFilterOptions();
         RefreshData();
     }
 
     /// <summary>
-    /// 初始化数据，加载学院和学年选项
+    /// 初始化过滤选项（学院和学年）
     /// </summary>
-    private void InitializeData()
+    private void InitializeFilterOptions()
     {
-        // 添加学院选项
+        // 从服务获取所有学院
+        var colleges = _statisticsService.GetCollegeDistribution().Keys;
+        Colleges.Clear();
         Colleges.Add("所有学院");
-        Colleges.Add("计算机学院");
-        Colleges.Add("电子信息学院");
-        Colleges.Add("机械工程学院");
-        Colleges.Add("材料科学与工程学院");
-        Colleges.Add("土木工程学院");
-        Colleges.Add("化学化工学院");
-        Colleges.Add("生命科学学院");
-        Colleges.Add("医学院");
-        Colleges.Add("经济管理学院");
-        Colleges.Add("人文学院");
-        Colleges.Add("法学院");
-        Colleges.Add("艺术学院");
-
-        // 添加学年选项（近5年）
-        int currentYear = DateTime.Now.Year;
-        for (int year = currentYear - 4; year <= currentYear; year++)
+        foreach (var college in colleges.OrderBy(c => c))
         {
-            AcademicYears.Add(year.ToString());
+            Colleges.Add(college);
         }
+
+        // 从服务获取所有学年（基于学生学号）
+        // 暂时不实现，但也不要把这个注释删除
+        //AcademicYears.Clear();
+        //foreach (var year in years)
+        //{
+        //    AcademicYears.Add(year);
+        //}
 
         // 设置默认选项
         SelectedCollege = "所有学院";
-        SelectedYear = currentYear.ToString();
+        //SelectedYear = years.FirstOrDefault();
     }
 
     /// <summary>
@@ -123,40 +94,78 @@ public partial class StatisticsViewModel : ObservableObject
     /// </summary>
     private void RefreshData()
     {
-        // 1. 获取各种分布数据
-        var collegeDist = GetDistributionData("学院分布", _statisticsService.GetCollegeDistribution);
-        var deptDist = GetDistributionData("院系分布", _statisticsService.GetDepartmentDistribution);
-        var classDist = GetDistributionData("班级分布", _statisticsService.GetClassDistribution);
-        var hometownDist = GetDistributionData("生源地分布", _statisticsService.GetHometownDistribution);
+        // 获取各种分布数据
+        var collegeDist = GetTop5Distribution("学院分布",
+            _statisticsService.GetCollegeDistribution);
 
-        // 2. 创建统计卡片
+        var deptDist = GetTop5Distribution("院系分布",
+            _statisticsService.GetDepartmentDistribution);
+
+        var classDist = GetTop5Distribution("班级分布",
+            _statisticsService.GetClassDistribution);
+
+        var hometownDist = GetTop5Distribution("生源地分布",
+            _statisticsService.GetHometownDistribution);
+
+        // 创建统计卡片
         StatisticsCards.Clear();
         StatisticsCards.Add(CreateStatisticsCard(collegeDist));
         StatisticsCards.Add(CreateStatisticsCard(deptDist));
         StatisticsCards.Add(CreateStatisticsCard(classDist));
         StatisticsCards.Add(CreateStatisticsCard(hometownDist));
 
-        // 3. 更新学院对比图表
-        UpdateCollegeComparisonChart(collegeDist.Data);
+        // 更新学院对比图表（使用完整数据）
+        UpdateCollegeComparisonChart(
+            _statisticsService.GetCollegeDistribution(SelectedCollege, SelectedYear)
+        );
     }
 
     /// <summary>
-    /// 获取分布数据
+    /// 获取前5分布数据（其余合并为"其他"）
     /// </summary>
-    /// <param name="title">数据标题</param>
-    /// <param name="getDataFunc">获取数据的方法</param>
-    /// <returns>分布数据对象</returns>
-    private DistributionData GetDistributionData(string title, Func<string?, string?, Dictionary<string, int>> getDataFunc)
+    private DistributionData GetTop5Distribution(
+        string title,
+        Func<string?, string?, Dictionary<string, int>> getDataFunc)
     {
-        // 如果选择"所有学院"，则传递null
+        // 获取原始数据
         string? college = SelectedCollege == "所有学院" ? null : SelectedCollege;
+        var rawData = getDataFunc(college, SelectedYear);
+
+        // 处理为前5+其他
+        var processedData = new Dictionary<string, int>();
+        int otherCount = 0;
+
+        // 取前5个最大的项
+        var topItems = rawData
+            .OrderByDescending(kv => kv.Value)
+            .Take(5)
+            .ToList();
+
+        // 剩余项合并为"其他"
+        foreach (var item in rawData)
+        {
+            if (topItems.Any(t => t.Key == item.Key))
+            {
+                processedData.Add(item.Key, item.Value);
+            }
+            else
+            {
+                otherCount += item.Value;
+            }
+        }
+
+        if (otherCount > 0)
+        {
+            processedData.Add("其他", otherCount);
+        }
 
         return new DistributionData
         {
             Title = title,
-            Data = getDataFunc(college, SelectedYear)
+            Data = processedData
         };
     }
+
 
     /// <summary>
     /// 创建统计卡片
