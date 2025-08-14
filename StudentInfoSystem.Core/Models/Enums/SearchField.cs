@@ -1,12 +1,12 @@
-namespace StudentInfoSystem.Core.Models.Enums;
+ï»¿namespace StudentInfoSystem.Core.Models.Enums;
 
 public enum SearchField
 {
-    StudentId,    // °´Ñ§ºÅËÑË÷
-    Name,         // °´ĞÕÃûËÑË÷
-    College,      // °´Ñ§ÔºËÑË÷
-    Department,   // °´ÏµËÑË÷
-    Class,        // °´°à¼¶ËÑË÷
-    Dormitory,    // °´ËŞÉáËÑË÷
-    Hometown      // °´¼®¹áµØËÑË÷
+    StudentId,    // æŒ‰å­¦å·æœç´¢
+    Name,         // æŒ‰å§“åæœç´¢
+    College,      // æŒ‰å­¦é™¢æœç´¢
+    Department,   // æŒ‰ç³»æœç´¢
+    Class,        // æŒ‰ç­çº§æœç´¢
+    Dormitory,    // æŒ‰å®¿èˆæœç´¢
+    Hometown      // æŒ‰ç±è´¯åœ°æœç´¢
 }

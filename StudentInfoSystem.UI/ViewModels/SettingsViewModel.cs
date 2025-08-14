@@ -1,4 +1,5 @@
-﻿using MaterialDesignThemes.Wpf;
+﻿using CommunityToolkit.Mvvm.Input;
+using MaterialDesignThemes.Wpf;
 using StudentInfoSystem.UI.Models;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -94,8 +95,12 @@ namespace StudentInfoSystem.UI.ViewModels
         // 侧边栏按钮效果启闭
         public bool IsSideMenuButtonEffectEnabled
         {
-            get => _settings.IsSideMenuButtonEffectEnabled;
-            set => _settings.IsSideMenuButtonEffectEnabled = value;
+            get => _settings.ButtonEffectVisibility == Visibility.Visible?true:false;
+            
+            set
+            {
+                _settings.ButtonEffectVisibility = value? Visibility.Visible:Visibility.Collapsed;
+            }
         }
 
     }

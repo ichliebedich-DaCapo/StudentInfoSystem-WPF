@@ -1,4 +1,4 @@
-
+﻿
 
 
 namespace StudentInfoSystem.Core.Interfaces;

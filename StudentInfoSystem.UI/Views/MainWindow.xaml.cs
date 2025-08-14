@@ -1,7 +1,6 @@
 ﻿using ControlzEx.Theming;
 using StudentInfoSystem.UI.Models;
 using StudentInfoSystem.UI.Services;
-using StudentInfoSystem.UI.Utils;
 using StudentInfoSystem.UI.ViewModels;
 using System.ComponentModel;
 using System.Diagnostics;

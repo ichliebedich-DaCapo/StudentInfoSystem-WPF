@@ -1,7 +1,6 @@
 ﻿<ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:converters="clr-namespace:StudentInfoSystem.UI.Resources.Converters"
     xmlns:models="clr-namespace:StudentInfoSystem.UI.Models">
 
 
@@ -48,10 +47,8 @@
     </Style>
 
     <!-- ========================= 标准按钮样式 ========================= -->
-    <!-- 添加值转换器 -->
-    <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
-
     <!-- 光效样式 -->
+    <!-- 基础按钮样式（不含光效） -->
     <Style TargetType="Button" x:Key="StandardButtonStyle">
         <Setter Property="Background" Value="{DynamicResource ButtonBackgroundBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource ButtonForegroundBrush}"/>
@@ -66,19 +63,79 @@
                 <ControlTemplate TargetType="Button">
                     <Grid>
                         <Border x:Name="border" 
-                                CornerRadius="{StaticResource ButtonCornerRadius}"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}">
+                            CornerRadius="{StaticResource ButtonCornerRadius}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource ButtonHoverBrush}"/>
+                            <Setter Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="12" Opacity="0.3" ShadowDepth="3" Direction="270"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource ButtonPressedBrush}"/>
+                            <Setter Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="4" Opacity="0.2" ShadowDepth="1" Direction="270"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Background" Value="{DynamicResource ButtonDisabledBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource ButtonDisabledForegroundBrush}"/>
+                            <Setter Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="0" Opacity="0" ShadowDepth="0"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+
+                        <Trigger Property="Tag" Value="Selected">
+                            <Setter Property="Background" Value="{DynamicResource ButtonSelectedBrush}"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="12" Opacity="0.5" ShadowDepth="3" 
+                                  Color="{DynamicResource ButtonSelectedColor}"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 带光效的按钮样式（继承基础样式） -->
+    <Style TargetType="Button" x:Key="StandardEffectButtonStyle" BasedOn="{StaticResource StandardButtonStyle}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border x:Name="border" 
+                            CornerRadius="{StaticResource ButtonCornerRadius}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
                             <Grid>
-                                <!-- 光效层 - 仅在启用时存在 -->
+                                <!-- 光效层 -->
                                 <Border x:Name="glowEffect" 
-                                    CornerRadius="{StaticResource ButtonCornerRadius}"
-                                    Visibility="{Binding Source={x:Static models:AppSettings.Instance}, 
-                                    Path=IsSideMenuButtonEffectEnabled, 
-                                    Converter={StaticResource BoolToVisibilityConverter}}">
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Visibility="{Binding Source={x:Static models:AppSettings.Instance}, 
+                                Path=ButtonEffectVisibility}">
                                     <Border.Background>
-                                        <!-- 渐变光效 -->
                                         <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
                                             <GradientStop Color="Transparent" Offset="0"/>
                                             <GradientStop Color="{DynamicResource SideMenuGlowColor1}" Offset="0.0"/>
@@ -92,14 +149,15 @@
                                 </Border>
 
                                 <ContentPresenter HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  Margin="{TemplateBinding Padding}"/>
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
                             </Grid>
                         </Border>
                     </Grid>
 
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <!-- 保留基础样式中的触发器设置 -->
                             <Setter Property="Background" Value="{DynamicResource ButtonHoverBrush}"/>
                             <Setter Property="Effect">
                                 <Setter.Value>
@@ -107,13 +165,13 @@
                                 </Setter.Value>
                             </Setter>
 
-                            <!-- 光效动画（仅当光效元素可见时执行） -->
+                            <!-- 光效动画 -->
                             <Trigger.EnterActions>
                                 <BeginStoryboard Name="glowEnterStoryboard">
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="glowEffect"
-                                                     Storyboard.TargetProperty="RenderTransform.ScaleX"
-                                                     From="0" To="1" Duration="0:0:0.2"/>
+                                                 Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                                 From="0" To="1" Duration="0:0:0.2"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
@@ -121,13 +179,14 @@
                                 <BeginStoryboard>
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="glowEffect"
-                                                     Storyboard.TargetProperty="RenderTransform.ScaleX"
-                                                     From="1" To="0" Duration="0:0:0.15"/>
+                                                 Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                                 From="1" To="0" Duration="0:0:0.15"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
 
+                        <!-- 保留其他触发器 -->
                         <Trigger Property="IsPressed" Value="True">
                             <Setter Property="Background" Value="{DynamicResource ButtonPressedBrush}"/>
                             <Setter Property="Effect">
@@ -138,13 +197,30 @@
                         </Trigger>
 
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.6"/>
+                            <Setter Property="Background" Value="{DynamicResource ButtonDisabledBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource ButtonDisabledForegroundBrush}"/>
+                            <Setter Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="0" Opacity="0" ShadowDepth="0"/>
+                                </Setter.Value>
+                            </Setter>
                         </Trigger>
 
-                        <!-- 当光效禁用时自动停止动画 -->
+                        <Trigger Property="Tag" Value="Selected">
+                            <Setter Property="Background" Value="{DynamicResource ButtonSelectedBrush}"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="12" Opacity="0.5" ShadowDepth="3" 
+                              Color="{DynamicResource ButtonSelectedColor}"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+
+                        <!-- 光效禁用控制 -->
                         <DataTrigger Binding="{Binding Source={x:Static models:AppSettings.Instance}, 
-                                                  Path=IsSideMenuButtonEffectEnabled}" 
-                                 Value="False">
+                                              Path=ButtonEffectVisibility}" 
+                             Value="Collapsed">
                             <DataTrigger.EnterActions>
                                 <StopStoryboard BeginStoryboardName="glowEnterStoryboard"/>
                             </DataTrigger.EnterActions>
@@ -154,6 +230,58 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style x:Key="GridEditButtonStyle" TargetType="Button" BasedOn="{StaticResource StandardButtonStyle}">
+        <!-- 减少透明度但保持可见 -->
+        <Setter Property="Opacity" Value="0.85"/>
+        <Setter Property="Background" Value="{DynamicResource EditButtonBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Margin" Value="0,6,8,0"/>
+        <!-- 增加右边距 -->
+        <Setter Property="BorderThickness" Value="0"/>
+
+        <!-- 增强悬停效果 -->
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <ScaleTransform ScaleX="1" ScaleY="1"/>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ButtonPressedBrush}"/>
+                <Setter Property="Opacity" Value="1"/>
+                <Setter Property="Effect">
+                    <Setter.Value>
+                        <DropShadowEffect BlurRadius="10" Opacity="0.3" ShadowDepth="2" Color="{DynamicResource PrimaryHueMidColor}"/>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource EditButtonPressedBrush}"/>
+                <Setter Property="Opacity" Value="1"/>
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <ScaleTransform ScaleX="0.97" ScaleY="0.97"/>
+                        <!-- 按压缩小效果 -->
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="GridDeleteButtonStyle" TargetType="Button" BasedOn="{StaticResource GridEditButtonStyle}">
+        <Setter Property="Background" Value="{DynamicResource DeleteButtonBrush}"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource DeleteButtonHoverBrush}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource DeleteButtonPressedBrush}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
 
     <!-- 圆形图标按钮样式 (用于主题切换等图标按钮) -->
     <Style x:Key="CircleIconButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonScaleAnimation}">
@@ -254,7 +382,41 @@
         </Setter>
     </Style>
 
-
+    <!-- 优化开关样式 -->
+    <Style x:Key="ModernToggleSwitch" TargetType="ToggleButton">
+        <Setter Property="Width" Value="42"/>
+        <Setter Property="Height" Value="22"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="{TemplateBinding Background}"
+                                CornerRadius="11"
+                                BorderThickness="1"
+                                BorderBrush="{DynamicResource PrimaryHueMidBrush}">
+                        <Grid>
+                            <Ellipse x:Name="thumb" 
+                                         Width="18" Height="18"
+                                         HorizontalAlignment="Left"
+                                         VerticalAlignment="Center"
+                                         Margin="2"
+                                         Fill="{DynamicResource PrimaryHueMidBrush}"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                            <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right"/>
+                            <Setter TargetName="thumb" Property="Fill" Value="White"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="False">
+                            <Setter Property="Background" Value="Transparent"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
 
     <!-- 文档3：添加玻璃卡片样式 -->
@@ -309,6 +471,9 @@
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="MinWidth" Value="120"/>
+        <Setter Property="MaxWidth" Value="500"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="RenderTransform">
             <Setter.Value>
                 <TranslateTransform X="0" Y="0"/>

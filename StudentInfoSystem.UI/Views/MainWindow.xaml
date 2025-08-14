@@ -6,7 +6,7 @@
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:component="clr-namespace:StudentInfoSystem.UI.Views.Component"
         mc:Ignorable="d"
-        Title="学生信息管理系统" Height="800" Width="1300"
+        Title="学生信息管理系统" Height="800" Width="1300" MinHeight="800" MinWidth="1300" 
         WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ResizeMode="CanResizeWithGrip"
         Loaded="Window_Loaded" SizeChanged="Window_SizeChanged">

@@ -24,7 +24,8 @@
         <!-- 暖金色 -->
     </LinearGradientBrush>
     <!-- 紫色 -->
-    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#BB86FC"/>
+    <Color x:Key="PrimaryHueMidColor">#FFBB86FC</Color>
+    <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="{StaticResource PrimaryHueMidColor}"/>
 
     <!--======================= 卡片 =======================-->
     <SolidColorBrush x:Key="CardBorderBrush" Color="#252540"/>
@@ -35,6 +36,10 @@
     <SolidColorBrush x:Key="ButtonHoverBrush" Color="#5FA3F0"/>
     <SolidColorBrush x:Key="ButtonPressedBrush" Color="#3D7BD5"/>
     <SolidColorBrush x:Key="ButtonForegroundBrush" Color="White"/>
+    <Color x:Key="ButtonSelectedColor">#FFBB86FC</Color>
+    <SolidColorBrush x:Key="ButtonSelectedBrush" Color="{StaticResource ButtonSelectedColor}"/>
+    <SolidColorBrush x:Key="ButtonDisabledBrush" Color="#2A2A3A"/>
+    <SolidColorBrush x:Key="ButtonDisabledForegroundBrush" Color="#666677"/>
     <SolidColorBrush x:Key="IconButtonBackground" Color="#A2BBC2"/>
     <Color x:Key="SideMenuGlowColor1">#0003DAC6</Color>
     <Color x:Key="SideMenuGlowColor2">#FF03DAC6</Color>
@@ -49,4 +54,29 @@
     <Color x:Key="GlassBorderTopColor">#60FFFFFF</Color>
     <Color x:Key="GlassBorderBottomColor">#30FFFFFF</Color>
     <Color x:Key="GlassShadowColor">#000000</Color>
+
+    <!-- 在DarkTheme.xaml的ResourceDictionary中添加 -->
+    <Color x:Key="DataGridHeaderBackgroundColor">#252538</Color>
+    <Color x:Key="DataGridRowBackgroundColor">#1E1E2E</Color>
+    <Color x:Key="DataGridRowHoverColor">#2D2D45</Color>
+    <Color x:Key="DataGridBorderColor">#3A3A5C</Color>
+    <SolidColorBrush x:Key="DataGridHeaderBackgroundBrush" Color="{StaticResource DataGridHeaderBackgroundColor}"/>
+    <SolidColorBrush x:Key="DataGridRowBackgroundBrush" Color="{StaticResource DataGridRowBackgroundColor}"/>
+    <SolidColorBrush x:Key="DataGridRowHoverBrush" Color="{StaticResource DataGridRowHoverColor}"/>
+    <SolidColorBrush x:Key="DataGridBorderBrush" Color="{StaticResource DataGridBorderColor}"/>
+    <SolidColorBrush x:Key="DataGridTextBrush" Color="#E0F7FA"/>
+    <SolidColorBrush x:Key="DataGridHeaderTextBrush" Color="#B2EBF2"/>
+    <SolidColorBrush x:Key="DataGridButtonBrush" Color="#03DAC6"/>
+    <!-- 编辑按钮颜色 -->
+    <SolidColorBrush x:Key="EditButtonBrush">#4FC3F7</SolidColorBrush>
+    <!-- 亮蓝色 -->
+    <SolidColorBrush x:Key="EditButtonHoverBrush">#81D4FA</SolidColorBrush>
+    <SolidColorBrush x:Key="EditButtonPressedBrush">#29B6F6</SolidColorBrush>
+
+    <!-- 删除按钮颜色 -->
+    <SolidColorBrush x:Key="DeleteButtonBrush">#AAD31F3F</SolidColorBrush>
+    <!-- 浅红色 -->
+    <SolidColorBrush x:Key="DeleteButtonHoverBrush">#DDF44336</SolidColorBrush>
+    <SolidColorBrush x:Key="DeleteButtonPressedBrush">#F44336</SolidColorBrush>
+
 </ResourceDictionary>
