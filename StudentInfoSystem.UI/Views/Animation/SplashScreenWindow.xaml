@@ -5,34 +5,78 @@
         WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ResizeMode="NoResize"
         Width="800" Height="600">
+    <Window.Resources>
+        <!-- 卡片投影效果 -->
+        <DropShadowEffect x:Key="CardShadow" 
+                          BlurRadius="20" 
+                          ShadowDepth="0" 
+                          Color="#FF03DAC6" 
+                          Opacity="0.7"/>
+    </Window.Resources>
     <Grid>
-        <!-- 动画容器 -->
+        <!-- 汇聚动画容器 -->
         <Canvas Name="AnimationCanvas">
-            <!-- 复杂动画元素示例 -->
-            <Ellipse Canvas.Left="300" Canvas.Top="200" Width="100" Height="100" Fill="#FF03DAC6">
-                <Ellipse.RenderTransform>
-                    <ScaleTransform x:Name="mainCircleScale"/>
-                </Ellipse.RenderTransform>
-            </Ellipse>
+            <!-- 卡片元素（初始隐藏） -->
+            <Border x:Name="Card" 
+                    Width="0" Height="0" 
+                    CornerRadius="16" 
+                    Opacity="0"
+                    Canvas.Left="300" Canvas.Top="250"
+                    Background="#FF1E1E1E"
+                    BorderBrush="#FFBB86FC"
+                    BorderThickness="2"
+                    Effect="{StaticResource CardShadow}">
+                <StackPanel Margin="20" HorizontalAlignment="Center">
+                    <!-- Logo -->
+                    <Viewbox Width="120" Height="120" Margin="0,10,0,30">
+                        <Path Data="M50,0 L75,50 L100,0 M0,100 L25,50 L50,100 M100,100 L75,50 L50,100" 
+                              Stroke="#FF03DAC6" StrokeThickness="8"/>
+                    </Viewbox>
 
-            <!-- 粒子效果 -->
-            <Path Name="ParticleEffect" Data="M0,0 L10,5 0,10 Z" Fill="#FFD7AA">
-                <Path.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform x:Name="particleScale"/>
-                        <RotateTransform x:Name="particleRotate"/>
-                    </TransformGroup>
-                </Path.RenderTransform>
-            </Path>
+                    <!-- 进度条容器 -->
+                    <Grid Width="300" Height="12" Margin="0,20,0,20">
+                        <!-- 进度条背景 -->
+                        <Border CornerRadius="6" Background="#303030"/>
+
+                        <!-- 进度条前景（带渐变光效） -->
+                        <Border x:Name="ProgressTrack" 
+                                CornerRadius="6"
+                                HorizontalAlignment="Left"
+                                Width="0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                    <GradientStop Color="#4F6DF5" Offset="0"/>
+                                    <GradientStop Color="#BB86FC" Offset="0.5"/>
+                                    <GradientStop Color="#03DAC6" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+
+                        <!-- 光效动画 -->
+                        <Rectangle x:Name="GlowEffect" 
+                                   Width="20" 
+                                   Opacity="0.7"
+                                   IsHitTestVisible="False">
+                            <Rectangle.Fill>
+                                <RadialGradientBrush>
+                                    <GradientStop Color="White" Offset="0"/>
+                                    <GradientStop Color="Transparent" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 汇聚粒子（6个不同颜色的粒子） -->
+            <Ellipse x:Name="Particle1" Width="40" Height="40" Fill="#FF03DAC6" Opacity="0"/>
+            <Ellipse x:Name="Particle2" Width="40" Height="40" Fill="#FFBB86FC" Opacity="0"/>
+            <Ellipse x:Name="Particle3" Width="40" Height="40" Fill="#FF4F6DF5" Opacity="0"/>
+            <Ellipse x:Name="Particle4" Width="40" Height="40" Fill="#FF03DAC6" Opacity="0"/>
+            <Ellipse x:Name="Particle5" Width="40" Height="40" Fill="#FFBB86FC" Opacity="0"/>
+            <Ellipse x:Name="Particle6" Width="40" Height="40" Fill="#FF4F6DF5" Opacity="0"/>
         </Canvas>
-
-        <!-- 进度条 -->
-        <ProgressBar Name="LoadingProgress" Height="8" Width="400" 
-                     VerticalAlignment="Bottom" Margin="0,0,0,60"
-                     Foreground="#FFBB86FC" Background="#202020"/>
-
-        <TextBlock Text="加载中..." HorizontalAlignment="Center" 
-                   VerticalAlignment="Bottom" Margin="0,0,0,30"
-                   Foreground="White" FontSize="16"/>
     </Grid>
+
+
 </Window>
