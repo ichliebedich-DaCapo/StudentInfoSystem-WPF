@@ -55,7 +55,7 @@ public partial class App : Application
         LiveCharts.Configure(config => config.HasGlobalSKTypeface(SKFontManager.Default.MatchCharacter('汉')));
 
         // 创建主窗口但不显示
-        var mainWindow = new MainWindow();
+        var mainWindow = new MainWindow { };
         Application.Current.MainWindow = mainWindow;
     }
 }

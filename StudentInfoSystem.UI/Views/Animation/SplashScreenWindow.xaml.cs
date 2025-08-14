@@ -32,6 +32,8 @@ namespace StudentInfoSystem.UI.Views
         public SplashScreenWindow()
         {
             InitializeComponent();
+            // 设置启动画面居中
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
             StartAnimations();
         }
 
@@ -86,9 +88,9 @@ namespace StudentInfoSystem.UI.Views
                 }
             };
 
-            // 创建汇聚动画
-            var centerX = 350; // 卡片中心X
-            var centerY = 300; // 卡片中心Y
+            // 动态计算窗口中心（替代硬编码350,300）
+            var centerX = SystemParameters.PrimaryScreenWidth / 2;
+            var centerY = SystemParameters.PrimaryScreenHeight / 2;
 
             foreach (var particle in particles)
             {
@@ -130,53 +132,40 @@ namespace StudentInfoSystem.UI.Views
             // 确保粒子动画已完成
             if (!_particleAnimationCompleted)
             {
-                // 强行完成粒子动画
+                // 添加平滑过渡：粒子淡出动画
+                var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(300));
                 foreach (var particle in particles)
                 {
-                    particle.Opacity = 0;
+                    particle.BeginAnimation(OpacityProperty, fadeOut);
                 }
                 _particleAnimationCompleted = true;
                 ParticleAnimationCompleted?.Invoke();
             }
 
-            // 修改卡片初始化状态（原代码会导致突变）
+            // ==== 保持以下代码不变 ====
             Card.Opacity = 1;
-            Card.RenderTransform = new ScaleTransform(0.1, 0.1); // 从10%大小开始动画
+            Card.RenderTransform = new ScaleTransform(0.1, 0.1);
 
-            // 增强动画流畅性：添加粒子淡出效果
-            var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(300));
-            foreach (var particle in particles)
-            {
-                particle.BeginAnimation(OpacityProperty, fadeOut);
-            }
             // 卡片缩放动画
             var scaleX = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(CardDurationMs))
             {
                 EasingFunction = new BackEase { Amplitude = 0.3, EasingMode = EasingMode.EaseOut }
             };
 
-            // 添加动画完成回调
             scaleX.Completed += (s, e) =>
             {
-                // 确保进度条可见
                 ProgressTrack.Opacity = 1;
-
                 _cardAnimationCompleted = true;
                 CardAnimationCompleted?.Invoke();
             };
 
-            // 卡片淡入动画
             var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(CardDurationMs));
             Card.BeginAnimation(OpacityProperty, fadeIn);
-
-            // 应用缩放动画
             Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
             Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleX.Clone());
 
-            // 启动光效动画（在卡片形成后启动）
             StartGlowAnimation();
         }
-
         private void StartGlowAnimation()
         {
             // 确保光效可见

@@ -50,24 +50,30 @@ namespace StudentInfoSystem.UI.Services
                 cardAnimationTask.Task
             );
 
-            // 阶段3: 主窗口初始化
-            await ExecuteUiTask(60, "准备主界面...", _mainWindowInitializer);
-
-            // 阶段4: 最终操作（确保最小显示时间）
-            await ExecuteUiTask(80, "最后检查...", () =>
+            // 阶段3: 主窗口初始化（增加中间进度）
+            await ExecuteUiTask(60, "准备主界面...", () =>
             {
-                // 计算已经过的时间
+                _mainWindowInitializer();
+                // 增加中间进度点
+                UpdateProgress(70, "初始化界面组件...");
+            });
+
+            // 阶段4: 确保最小显示时间（增加进度动画）
+            await ExecuteUiTask(80, "最后检查...", async () =>
+            {
                 var elapsed = DateTime.Now - _startTime;
-                // 确保至少显示3秒
                 var minDisplayTime = TimeSpan.FromSeconds(3);
+                var remaining = minDisplayTime - elapsed;
 
-                if (elapsed < minDisplayTime)
+                if (remaining > TimeSpan.Zero)
                 {
-                    // 如果时间不足，等待剩余时间
-                    Thread.Sleep(minDisplayTime - elapsed);
+                    // 平滑增加进度（每100ms增加1%）
+                    for (int i = 81; i <= 99; i++)
+                    {
+                        await Task.Delay(100);
+                        UpdateProgress(i, $"启动中...({i}%)");
+                    }
                 }
-
-                
             });
 
             await ExecuteUiTask(100, "启动完成", () => {
@@ -89,8 +95,10 @@ namespace StudentInfoSystem.UI.Services
         // 辅助方法：后台线程执行
         private async Task ExecuteBackgroundTask(int progress, string message, Action action)
         {
-            UpdateProgress(progress, message);
-            await Task.Run(action);
+            await Task.Run(() => {
+                UpdateProgress(progress, message);
+                action();
+            });
         }
 
         // 辅助方法：UI线程执行
