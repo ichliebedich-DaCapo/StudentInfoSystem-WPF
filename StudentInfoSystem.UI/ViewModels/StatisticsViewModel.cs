@@ -204,8 +204,12 @@ public partial class StatisticsViewModel : ObservableObject
                     SKTypeface = _chineseTypeface
                 },
                 DataLabelsSize = 12,
-                ToolTipLabelFormatter = point =>
-                    $"{kv.Key}: {point.Coordinate.PrimaryValue}" // 保持中文标签
+                ToolTipLabelFormatter = (chartPoint) =>
+                    $"{kv.Key}: {chartPoint.Coordinate.PrimaryValue}",
+                Fill = new SolidColorPaint(SKColors.White)
+                {
+                    SKTypeface = _chineseTypeface // 设置悬停提示的字体
+                }
             }).ToArray();
     }
 
