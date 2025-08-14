@@ -25,18 +25,7 @@ public partial class App : Application
 
         // 创建启动窗口
         var splashScreen = new SplashScreenWindow();
-
-        // 主窗口初始化方法
-        void InitializeMainWindow()
-        {
-            // 配置LiveCharts 全局设置字体
-            LiveCharts.Configure(config => config.HasGlobalSKTypeface(SKFontManager.Default.MatchCharacter('汉')));
-
-            // 创建主窗口但不显示
-            var mainWindow = new MainWindow();
-            Application.Current.MainWindow = mainWindow;
-        }
-
+        splashScreen.Show();
         // 创建任务管理器
         var taskManager = new StartupTaskManager(
             splashScreen,
@@ -50,12 +39,23 @@ public partial class App : Application
         );
 
         // 在后台线程启动加载
-        Task.Run(() => taskManager.Start());
+        Task.Run(() => taskManager.StartAsync());
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         _bootstrapper?.Stop();
         base.OnExit(e);
+    }
+
+    // 主窗口初始化方法
+    private void InitializeMainWindow()
+    {
+        // 配置LiveCharts 全局设置字体
+        LiveCharts.Configure(config => config.HasGlobalSKTypeface(SKFontManager.Default.MatchCharacter('汉')));
+
+        // 创建主窗口但不显示
+        var mainWindow = new MainWindow();
+        Application.Current.MainWindow = mainWindow;
     }
 }

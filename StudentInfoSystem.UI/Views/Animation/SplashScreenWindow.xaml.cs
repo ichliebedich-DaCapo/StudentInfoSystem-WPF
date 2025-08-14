@@ -1,5 +1,6 @@
 ﻿// SplashScreenWindow.xaml.cs
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
@@ -41,9 +42,18 @@ namespace StudentInfoSystem.UI.Views
             particleScale.BeginAnimation(ScaleTransform.ScaleYProperty, particleScaleAnim);
         }
 
+        // 添加进度动画
+        private readonly DoubleAnimation _progressAnimation = new()
+        {
+            Duration = TimeSpan.FromMilliseconds(500),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+
         public void UpdateProgress(double value)
         {
-            LoadingProgress.Value = value;
+            // 使用动画过渡代替直接赋值
+            _progressAnimation.To = value;
+            LoadingProgress.BeginAnimation(RangeBase.ValueProperty, _progressAnimation);
         }
     }
 }

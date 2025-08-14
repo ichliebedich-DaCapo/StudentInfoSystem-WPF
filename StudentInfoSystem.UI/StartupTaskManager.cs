@@ -23,31 +23,30 @@ namespace StudentInfoSystem.UI.Services
             _postLoadActions = postLoadActions;
         }
 
-        public void Start()
+        public async Task StartAsync()
         {
             // 获取UI线程调度器
             var dispatcher = Application.Current.Dispatcher;
 
-            // 任务1: 初始化依赖注入
+            // 任务1: 异步初始化DI
             UpdateProgress(20, "初始化系统模块...");
-            var bootstrapper = new Bootstrapper();
-
-            // 使用UI线程调度器执行Bootstrapper
-            dispatcher.Invoke(() => {
-                bootstrapper.Start();
+            await Task.Run(() => {
+                var bootstrapper = new Bootstrapper();
+                dispatcher.Invoke(bootstrapper.Start);
             });
+            
 
             // 任务2: 预加载资源
             UpdateProgress(40, "加载资源...");
-            dispatcher.Invoke(() => ThemeService.PreloadResources());
+            await Task.Run(()=>dispatcher.Invoke(() => ThemeService.PreloadResources()));
 
             // 任务3: 初始化主窗口（在UI线程）
             UpdateProgress(70, "准备主界面...");
-            dispatcher.Invoke(_mainWindowInitializer);
+            await Task.Run(() => dispatcher.Invoke(_mainWindowInitializer));
 
             // 任务4: 执行附加初始化
             UpdateProgress(90, "最后检查...");
-            dispatcher.Invoke(() => _postLoadActions?.Invoke());
+            await Task.Run(() => dispatcher.Invoke(() => _postLoadActions?.Invoke()));
         }
 
         private void UpdateProgress(int progress, string message = "")
