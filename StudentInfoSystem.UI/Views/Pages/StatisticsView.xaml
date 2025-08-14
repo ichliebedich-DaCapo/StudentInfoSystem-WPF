@@ -30,7 +30,7 @@
             <TextBlock Grid.Row="0" Text="数据统计分析" FontSize="24" FontWeight="Bold" 
                    Foreground="{DynamicResource TitleForeground}" Margin="0,0,0,15"/>
             <!-- 过滤条件（独立区域） -->
-            <Border Grid.Row="1" Padding="10" Margin="0,0,0,20" 
+            <Border Grid.Row="1" Padding="10" Margin="0,0,0,10" 
                 Background="{DynamicResource CardBackgroundBrush}" 
                 CornerRadius="8">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
@@ -60,21 +60,31 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Padding="15" Margin="10" 
-                                Style="{DynamicResource SettingsCardStyle}">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Title}" 
-                                           Style="{StaticResource SectionTitle}"/>
+                    Style="{DynamicResource SettingsCardStyle}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
 
-                                <!-- 饼图 -->
-                                <lvc:PieChart Series="{Binding PieSeries}" 
-                                              Height="180"
-                                              Margin="0,10,0,0"/>
+                                <!-- 标题 -->
+                                <TextBlock Grid.Row="0" Text="{Binding Title}" 
+                               Style="{StaticResource SectionTitle}"/>
+
+                                <!-- 饼图容器 - 增加高度并添加纵向滚动 -->
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  MaxHeight="300" Margin="0,10,0,10">
+                                    <lvc:PieChart Series="{Binding PieSeries}" 
+                                      Height="250" MinHeight="200"/>
+                                </ScrollViewer>
 
                                 <!-- 柱状图 -->
-                                <lvc:CartesianChart Series="{Binding CartesianSeries}" 
-                                                    Height="180"
-                                                    Margin="0,10,0,0"/>
-                            </StackPanel>
+                                <lvc:CartesianChart Grid.Row="2" 
+                                        Series="{Binding CartesianSeries}" 
+                                        Height="180"
+                                        Margin="0,10,0,0"/>
+                            </Grid>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
