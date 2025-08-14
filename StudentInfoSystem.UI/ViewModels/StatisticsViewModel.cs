@@ -205,9 +205,23 @@ public partial class StatisticsViewModel : ObservableObject
             colorIndex++;
 
             // 计算百分比
-            var percentage = total > 0
-                ? (kv.Value / (double)total * 100).ToString("F1") + "%"
-                : "0%";
+            double percentage = total > 0 ? (kv.Value / (double)total * 100) : 0;
+            string percentageText = percentage.ToString("F1") + "%";
+
+            // 智能标签截断：根据扇叶大小动态决定截断长度
+            string GetSmartLabel(string name)
+            {
+                if (percentage > 35)
+                    return $"{(name.Length > 6 ? string.Concat(name.AsSpan(0, 6), "..") : name)} {percentageText}";
+
+                if (percentage > 20)
+                    return $"{(name.Length > 4 ? string.Concat(name.AsSpan(0, 4), "..") : name)} {percentageText}";
+
+                if (percentage > 10)
+                    return $"{(name.Length > 2 ? string.Concat(name.AsSpan(0, 2), "..") : name)} {percentageText}";
+
+                return percentageText;
+            }
 
             return new PieSeries<ObservableValue>
             {
@@ -216,16 +230,11 @@ public partial class StatisticsViewModel : ObservableObject
                 Fill = new SolidColorPaint(sliceColor),
                 DataLabelsPaint = new SolidColorPaint(SKColors.White){},
                 DataLabelsSize = 12,
-                // 修复1：数据标签显示名称+百分比
-                DataLabelsFormatter = point =>
-                {
-                    var name = kv.Key.Length > 4 ? kv.Key.Substring(0, 4) + ".." : kv.Key;
-                    return $"{name} {percentage}";
-                },
-
+                // 智能标签格式化
+                DataLabelsFormatter = point => GetSmartLabel(kv.Key),
                 // 修复2：简化提示信息，避免重复
                 ToolTipLabelFormatter = (point) =>
-                    $"{kv.Value}人 ({percentage})"  // 只显示数值和百分比
+                    $"{kv.Value}人 ({percentageText})"  // 只显示数值和百分比
 
             };
         }).ToArray();
@@ -250,7 +259,7 @@ public partial class StatisticsViewModel : ObservableObject
                 DataLabelsFormatter = point =>
                 {
                     var label = data.Keys.ElementAt(point.Index);
-                    return label.Length > 4 ? label.Substring(0, 4) + "..." : label;
+                    return label.Length > 4 ? string.Concat(label.AsSpan(0, 4), "...") : label;
                 }
             }
         ];
