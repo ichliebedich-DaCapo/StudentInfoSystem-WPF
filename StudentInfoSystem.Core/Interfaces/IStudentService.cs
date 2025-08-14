@@ -27,7 +27,8 @@ public interface IStudentService
     List<Student> GetAll();
 
 
-    Student GetById(string studentId);
+    // 获取指定id的学生信息，可能为Null
+    Student? GetById(string studentId);
 
     /// <summary>
     /// 添加学生信息

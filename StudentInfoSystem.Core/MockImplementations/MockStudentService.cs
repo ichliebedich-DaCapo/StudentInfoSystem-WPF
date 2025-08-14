@@ -144,7 +144,7 @@ public class MockStudentService : IStudentService, IMockable
     }
 
 
-    public Student GetById(string studentId)
+    public Student? GetById(string studentId)
     {
         // 在一级缓存中查找匹配的学生
         return _students.FirstOrDefault(s => s.Id == studentId);
