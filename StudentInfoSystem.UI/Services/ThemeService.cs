@@ -7,17 +7,21 @@ namespace StudentInfoSystem.UI.Services;
 public static class ThemeService
 {
     // 预加载所有主题资源
-    private static readonly Dictionary<string, ResourceDictionary> _preloadedThemes = new()
-    {
-        ["Dark"] = CreateThemeResource("DarkTheme"),
-        ["Light"] = CreateThemeResource("LightTheme")
-    };
+    private static  Dictionary<string, ResourceDictionary> _preloadedThemes;
 
     private static ResourceDictionary CreateThemeResource(string themeName)
     {
         return new ResourceDictionary
         {
             Source = new Uri($"/Resources/Themes/{themeName}.xaml", UriKind.Relative)
+        };
+    }
+    public static void PreloadResources()
+    {
+        _preloadedThemes = new()
+        {
+            ["Dark"] = CreateThemeResource("DarkTheme"),
+            ["Light"] = CreateThemeResource("LightTheme")
         };
     }
 

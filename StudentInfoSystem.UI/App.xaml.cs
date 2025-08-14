@@ -2,6 +2,8 @@
 using LiveChartsCore.SkiaSharpView;
 using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
+using StudentInfoSystem.UI.Models;
+using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
 using StudentInfoSystem.UI.Views;
 using System.Configuration;
@@ -21,14 +23,34 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // 配置依赖注入
-        // 初始化DI容器
-        _bootstrapper = new Bootstrapper();
-        _bootstrapper.Start();
+        // 创建启动窗口
+        var splashScreen = new SplashScreenWindow();
 
-        // 配置LiveCharts 全局设置字体
-        LiveCharts.Configure(config => config.HasGlobalSKTypeface(SKFontManager.Default.MatchCharacter('汉')));
+        // 主窗口初始化方法
+        void InitializeMainWindow()
+        {
+            // 配置LiveCharts 全局设置字体
+            LiveCharts.Configure(config => config.HasGlobalSKTypeface(SKFontManager.Default.MatchCharacter('汉')));
 
+            // 创建主窗口但不显示
+            var mainWindow = new MainWindow();
+            Application.Current.MainWindow = mainWindow;
+        }
+
+        // 创建任务管理器
+        var taskManager = new StartupTaskManager(
+            splashScreen,
+            InitializeMainWindow,
+            () => {
+                // 启动后执行的操作
+                ThemeService.ApplyTheme(AppSettings.Instance.IsDarkTheme);
+                splashScreen.Close();
+                Application.Current.MainWindow?.Show();
+            }
+        );
+
+        // 在后台线程启动加载
+        Task.Run(() => taskManager.Start());
     }
 
     protected override void OnExit(ExitEventArgs e)

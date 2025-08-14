@@ -42,10 +42,6 @@ public class Bootstrapper
         // 初始化模拟数据
         var mockService = AppHost.Services.GetRequiredService<IMockable>();
         mockService.InitializeMockData();
-
-        // 启动主窗口
-        var mainWindow = new MainWindow { };
-        mainWindow.Show();
     }
 
     public void Stop()
