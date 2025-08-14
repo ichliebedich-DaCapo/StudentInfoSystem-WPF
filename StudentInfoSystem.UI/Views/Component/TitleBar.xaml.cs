@@ -64,7 +64,11 @@ public partial class TitleBar : UserControl
     // 更新方法，用于设置正确的图标
     public void SetThemeIcon(bool isDarkTheme)
     {
-        ThemeService.ApplyTheme(isDarkTheme);
+        // 异步切换避免UI阻塞
+        Application.Current.Dispatcher.InvokeAsync(() =>
+        {
+            ThemeService.ApplyTheme(isDarkTheme);
+        });
         ThemeIcon.Kind = isDarkTheme ? PackIconKind.WeatherSunny : PackIconKind.WeatherNight;
     }
 

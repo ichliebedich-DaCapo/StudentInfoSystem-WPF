@@ -1,38 +1,70 @@
-﻿using System.Windows;
+﻿// 文档32: ThemeService.cs
+using System.Windows;
 using System.Windows.Media;
+using System.Collections.Generic;
 
 namespace StudentInfoSystem.UI.Services;
-
-
 public static class ThemeService
 {
+    // 预加载所有主题资源
+    private static readonly Dictionary<string, ResourceDictionary> _preloadedThemes = new()
+    {
+        ["Dark"] = CreateThemeResource("DarkTheme"),
+        ["Light"] = CreateThemeResource("LightTheme")
+    };
 
+    private static ResourceDictionary CreateThemeResource(string themeName)
+    {
+        return new ResourceDictionary
+        {
+            Source = new Uri($"/Resources/Themes/{themeName}.xaml", UriKind.Relative)
+        };
+    }
 
     public static void ApplyTheme(bool isDarkTheme)
     {
+        var themeKey = isDarkTheme ? "Dark" : "Light";
+        var newTheme = _preloadedThemes[themeKey];
+
+        // 动态更新资源而不是替换整个字典
+        UpdateDynamicResources(newTheme);
+    }
+
+    private static void UpdateDynamicResources(ResourceDictionary newTheme)
+    {
         var app = Application.Current;
 
-        // 只移除动态资源（主题和GlobalStyles），避免样式不存在导致抛出异常
-        var dynamicResources = app.Resources.MergedDictionaries
-            .Where(d => d.Source != null && (
-                d.Source.ToString().Contains("Resources/Themes/") ||
-                d.Source.ToString().Contains("Resources/Shared/")
-            )).ToList();
-
-        // 先添加新主题再移除旧资源，避免空窗期
-        foreach (var resource in dynamicResources)
+        // 1. 更新全局资源
+        foreach (var key in newTheme.Keys)
         {
-            app.Resources.MergedDictionaries.Remove(resource);
+            if (app.Resources.Contains(key))
+            {
+                app.Resources[key] = newTheme[key];
+            }
+            else
+            {
+                app.Resources.Add(key, newTheme[key]);
+            }
         }
 
-        // 添加新主题资源
-        var themeUri = isDarkTheme
-            ? new Uri("/Resources/Themes/DarkTheme.xaml", UriKind.Relative)
-            : new Uri("/Resources/Themes/LightTheme.xaml", UriKind.Relative);
-        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = themeUri });
+        // 2. 特别处理需要动态刷新的依赖属性
+        RefreshVisualTree(app.MainWindow);
+    }
 
-        // 添加GlobalStyles
-        var globalUri = new Uri("/Resources/Shared/GlobalStyles.xaml", UriKind.Relative);
-        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = globalUri });
+    private static void RefreshVisualTree(DependencyObject obj)
+    {
+        // 递归刷新整个视觉树
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(obj); i++)
+        {
+            var child = VisualTreeHelper.GetChild(obj, i);
+            if (child is FrameworkElement element)
+            {
+                // 强制刷新动态资源绑定
+                element.InvalidateVisual();
+                element.InvalidateArrange();
+                element.InvalidateMeasure();
+            }
+            RefreshVisualTree(child);
+        }
     }
 }
