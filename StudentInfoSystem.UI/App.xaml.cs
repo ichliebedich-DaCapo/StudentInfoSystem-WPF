@@ -1,4 +1,7 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using Microsoft.Extensions.DependencyInjection;
+using SkiaSharp;
 using StudentInfoSystem.UI.ViewModels;
 using StudentInfoSystem.UI.Views;
 using System.Configuration;
@@ -22,6 +25,9 @@ public partial class App : Application
         // 初始化DI容器
         _bootstrapper = new Bootstrapper();
         _bootstrapper.Start();
+
+        // 配置LiveCharts
+        LiveCharts.Configure(config => config.HasGlobalSKTypeface(SKFontManager.Default.MatchCharacter('汉')));
 
     }
 
