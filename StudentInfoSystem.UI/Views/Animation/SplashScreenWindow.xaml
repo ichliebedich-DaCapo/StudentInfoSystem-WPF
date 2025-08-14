@@ -18,10 +18,10 @@
         <Canvas Name="AnimationCanvas">
             <!-- 卡片元素（初始隐藏） -->
             <Border x:Name="Card" 
-                    Width="0" Height="0" 
+                    Width="400" Height="300" 
                     CornerRadius="16" 
                     Opacity="0"
-                    Canvas.Left="300" Canvas.Top="250"
+                    Canvas.Left="200" Canvas.Top="150"
                     Background="#FF1E1E1E"
                     BorderBrush="#FFBB86FC"
                     BorderThickness="2"

@@ -139,31 +139,35 @@ namespace StudentInfoSystem.UI.Views
                 ParticleAnimationCompleted?.Invoke();
             }
 
+            // 确保卡片可见性
+            Card.Opacity = 1; // 关键修改：强制卡片可见
+
+            // 关键修复：设置卡片初始缩放状态
+            Card.RenderTransform = new ScaleTransform(0, 0); // 初始缩放为0
+
             // 卡片缩放动画
             var scaleX = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(CardDurationMs))
             {
                 EasingFunction = new BackEase { Amplitude = 0.3, EasingMode = EasingMode.EaseOut }
             };
 
-            var scaleY = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(CardDurationMs))
-            {
-                EasingFunction = new BackEase { Amplitude = 0.3, EasingMode = EasingMode.EaseOut }
-            };
-
+            // 添加动画完成回调
             scaleX.Completed += (s, e) =>
             {
+                // 确保进度条可见
+                ProgressTrack.Opacity = 1;
+
                 _cardAnimationCompleted = true;
-                CardAnimationCompleted?.Invoke(); // 触发卡片动画完成事件
+                CardAnimationCompleted?.Invoke();
             };
 
-            Card.RenderTransformOrigin = new Point(0.5, 0.5);
-            Card.RenderTransform = new ScaleTransform();
-            Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
-            Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleY);
-
-            // 卡片淡入
+            // 卡片淡入动画
             var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(CardDurationMs));
             Card.BeginAnimation(OpacityProperty, fadeIn);
+
+            // 应用缩放动画
+            Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
+            Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleX.Clone());
 
             // 启动光效动画（在卡片形成后启动）
             StartGlowAnimation();
