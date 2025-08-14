@@ -54,6 +54,18 @@ public partial class StatisticsViewModel : ObservableObject
 
     public ICommand RefreshCommand { get; }
 
+    // 预定义饼图颜色序列（解决白色问题）
+    private static readonly SKColor[] _sliceColors = new SKColor[]
+    {
+        SKColor.Parse("#266489"),
+        SKColor.Parse("#68B9C0"),
+        SKColor.Parse("#90D585"),
+        SKColor.Parse("#F3A151"),
+        SKColor.Parse("#F15C61"),
+        SKColor.Parse("#A89CC8")
+    };
+
+
     public StatisticsViewModel(IStatisticsService statisticsService)
     {
         _statisticsService = statisticsService;
@@ -96,31 +108,36 @@ public partial class StatisticsViewModel : ObservableObject
     /// </summary>
     private void RefreshData()
     {
-        // 获取各种分布数据
+        // 获取各种分布数据（简化参数传递）
         var collegeDist = GetTop5Distribution("学院分布",
-            _statisticsService.GetCollegeDistribution);
+            (col, yr) => _statisticsService.GetCollegeDistribution(col, yr));
 
         var deptDist = GetTop5Distribution("院系分布",
-            _statisticsService.GetDepartmentDistribution);
+            (col, yr) => _statisticsService.GetDepartmentDistribution(col, yr));
 
         var classDist = GetTop5Distribution("班级分布",
-            _statisticsService.GetClassDistribution);
+            (col, yr) => _statisticsService.GetClassDistribution(col, yr));
 
         var hometownDist = GetTop5Distribution("生源地分布",
-            _statisticsService.GetHometownDistribution);
+            (col, yr) => _statisticsService.GetHometownDistribution(col, yr));
 
-        // 创建统计卡片
-        StatisticsCards.Clear();
-        StatisticsCards.Add(CreateStatisticsCard(collegeDist));
-        StatisticsCards.Add(CreateStatisticsCard(deptDist));
-        StatisticsCards.Add(CreateStatisticsCard(classDist));
-        StatisticsCards.Add(CreateStatisticsCard(hometownDist));
+        // 创建统计卡片（简化处理）
+        StatisticsCards = new ObservableCollection<StatisticsCard>
+        {
+            CreateStatisticsCard(collegeDist),
+            CreateStatisticsCard(deptDist),
+            CreateStatisticsCard(classDist),
+            CreateStatisticsCard(hometownDist)
+        };
 
-        // 更新学院对比图表（使用完整数据）
+        // 更新学院对比图表
         UpdateCollegeComparisonChart(
-            _statisticsService.GetCollegeDistribution(SelectedCollege, SelectedYear)
+            _statisticsService.GetCollegeDistribution(
+                SelectedCollege == "所有学院" ? null : SelectedCollege,
+                SelectedYear)
         );
     }
+
 
     /// <summary>
     /// 获取前5分布数据（其余合并为"其他"）
@@ -176,102 +193,109 @@ public partial class StatisticsViewModel : ObservableObject
     /// <returns>统计卡片对象</returns>
     private StatisticsCard CreateStatisticsCard(DistributionData distributionData)
     {
-        var card = new StatisticsCard
+        return new StatisticsCard
         {
             Title = distributionData.Title,
             PieSeries = CreatePieSeries(distributionData.Data),
-            BarSeries = CreateBarSeries(distributionData.Data),
+            CartesianSeries = CreateBarSeries(distributionData.Data), // 修改属性名以匹配XAML
             BarLabels = distributionData.Data.Keys.ToArray()
         };
-
-        return card;
     }
 
     /// <summary>
-    /// 创建饼图系列 - 兼容所有LiveChartsCore版本
+    /// 创建饼图系列 - 添加颜色和百分比标签
     /// </summary>
-    /// <param name="data">分布数据</param>
-    /// <returns>饼图系列数组</returns>
     private ISeries[] CreatePieSeries(Dictionary<string, int> data)
     {
+        var total = data.Sum(kv => kv.Value);
+        int colorIndex = 0;
+
         return data.Select(kv =>
-            new PieSeries<ObservableValue>
+        {
+            var sliceColor = _sliceColors[colorIndex % _sliceColors.Length];
+            colorIndex++;
+
+            return new PieSeries<ObservableValue>
             {
                 Values = [new ObservableValue(kv.Value)],
                 Name = kv.Key,
+                Fill = new SolidColorPaint(sliceColor), // 使用预定义颜色
                 DataLabelsPaint = new SolidColorPaint(SKColors.White)
                 {
                     SKTypeface = _chineseTypeface
                 },
                 DataLabelsSize = 12,
-                ToolTipLabelFormatter = (chartPoint) =>
-                    $"{kv.Key}: {chartPoint.Coordinate.PrimaryValue}",
-                Fill = new SolidColorPaint(SKColors.White)
+                // 添加百分比标签
+                DataLabelsFormatter = point =>
                 {
-                    SKTypeface = _chineseTypeface // 设置悬停提示的字体
-                }
-            }).ToArray();
+                    var percentage = total > 0
+                        ? (point.Coordinate.PrimaryValue / total * 100).ToString("F1") + "%"
+                        : "0%";
+                    return $"{kv.Key}\n{percentage}";
+                },
+                // 工具提示显示具体数值
+                ToolTipLabelFormatter = (point) =>
+                    $"{kv.Key}: {point.Coordinate.PrimaryValue}"
+            };
+        }).ToArray();
     }
 
     /// <summary>
-    /// 创建柱状图系列 - 兼容所有LiveChartsCore版本
+    /// 创建柱状图系列 - 简化实现
     /// </summary>
-    /// <param name="data">分布数据</param>
-    /// <returns>柱状图系列数组</returns>
     private ISeries[] CreateBarSeries(Dictionary<string, int> data)
     {
-        // 使用ColumnSeries而不是ColumnSeries<int>
-        return new ISeries[]
-        {
-            new ColumnSeries<ObservableValue>
+        return [
+            new ColumnSeries<int>
             {
-                Values = data.Select(kv =>
-                    new ObservableValue(kv.Value)).ToArray(),
+                Values = data.Values.ToArray(),
                 Name = "数量",
                 Stroke = null,
                 Fill = new SolidColorPaint(SKColors.CornflowerBlue),
-                // 兼容的数据标签格式化方式
-                DataLabelsFormatter = point =>
+                DataLabelsPaint = new SolidColorPaint(SKColors.Black)
                 {
-                    var value = point.Coordinate.PrimaryValue;
-                    return value.ToString();
-                }
+                    SKTypeface = _chineseTypeface
+                },
+                DataLabelsSize = 12,
+                DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.Top
             }
-        };
+        ];
     }
 
     /// <summary>
-    /// 更新学院对比图表
+    /// 更新学院对比图表 - 修复X轴设置并添加系列数据
     /// </summary>
-    /// <param name="collegeData">学院分布数据</param>
     private void UpdateCollegeComparisonChart(Dictionary<string, int> collegeData)
     {
-        // 创建学院对比系列
-        CollegeComparisonXAxis =
-        [
+        // 设置X轴（仅保留一次设置）
+        CollegeComparisonXAxis = [
             new Axis
             {
                 Labels = collegeData.Keys.ToArray(),
                 LabelsRotation = 45,
-                // 设置坐标轴标签字体
                 LabelsPaint = new SolidColorPaint(SKColors.Black)
                 {
                     SKTypeface = _chineseTypeface
                 },
-                // 设置坐标轴标签字体大小
-                TextSize = 12
+                TextSize = 12,
+                LabelsAlignment = Align.Middle,
+                Position = AxisPosition.Start
             }
         ];
 
-        // 创建X轴标签
-        CollegeComparisonXAxis =
-        [
-            new() {
-                Labels = collegeData.Keys.ToArray(),
-                LabelsRotation = 45,
-                TextSize = 12,
-                LabelsAlignment = Align.Middle, // 直接使用Align枚举
-                Position = AxisPosition.Start   // 替代LabelsPosition
+        // 添加柱状图数据系列（之前缺失的关键部分）
+        CollegeComparisonSeries = [
+            new ColumnSeries<int>
+            {
+                Values = collegeData.Values.ToArray(),
+                Name = "学生人数",
+                Fill = new SolidColorPaint(SKColors.CornflowerBlue),
+                DataLabelsPaint = new SolidColorPaint(SKColors.Black)
+                {
+                    SKTypeface = _chineseTypeface
+                },
+                DataLabelsSize = 12,
+                DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.Top
             }
         ];
     }
@@ -293,6 +317,7 @@ public class StatisticsCard
 {
     public string Title { get; set; } = string.Empty;
     public ISeries[] PieSeries { get; set; } = Array.Empty<ISeries>();
-    public ISeries[] BarSeries { get; set; } = Array.Empty<ISeries>();
+    // 修改属性名以匹配XAML中的CartesianSeries绑定
+    public ISeries[] CartesianSeries { get; set; } = Array.Empty<ISeries>();
     public string[] BarLabels { get; set; } = Array.Empty<string>();
 }

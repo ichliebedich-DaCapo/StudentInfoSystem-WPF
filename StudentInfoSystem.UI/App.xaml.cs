@@ -26,7 +26,7 @@ public partial class App : Application
         _bootstrapper = new Bootstrapper();
         _bootstrapper.Start();
 
-        // 配置LiveCharts
+        // 配置LiveCharts 全局设置字体
         LiveCharts.Configure(config => config.HasGlobalSKTypeface(SKFontManager.Default.MatchCharacter('汉')));
 
     }
