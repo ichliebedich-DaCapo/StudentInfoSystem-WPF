@@ -214,17 +214,13 @@ public partial class StatisticsViewModel : ObservableObject
                 Values = [new ObservableValue(kv.Value)],
                 Name = kv.Key,  // 系列名称（用于提示）
                 Fill = new SolidColorPaint(sliceColor),
-                DataLabelsPaint = new SolidColorPaint(SKColors.White)
-                {
-                    //SKTypeface = _chineseTypeface,
-                    //FontFamily = "Microsoft YaHei"
-                },
+                DataLabelsPaint = new SolidColorPaint(SKColors.White){},
                 DataLabelsSize = 12,
                 // 修复1：数据标签显示名称+百分比
                 DataLabelsFormatter = point =>
                 {
                     var name = kv.Key.Length > 4 ? kv.Key.Substring(0, 4) + ".." : kv.Key;
-                    return $"{name}\n{percentage}";
+                    return $"{name} {percentage}";
                 },
 
                 // 修复2：简化提示信息，避免重复
