@@ -5,60 +5,67 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 
-namespace StudentInfoSystem.UI.Services
+namespace StudentInfoSystem.UI.Services;
+
+public class StartupTaskManager
 {
-    public class StartupTaskManager
+    private readonly SplashScreenWindow _splashScreen;
+    private readonly Action _mainWindowInitializer;
+    private readonly Action _postLoadActions;
+
+    public StartupTaskManager(
+        SplashScreenWindow splashScreen,
+        Action mainWindowInitializer,
+        Action postLoadActions = null)
     {
-        private readonly SplashScreenWindow _splashScreen;
-        private readonly Action _mainWindowInitializer;
-        private readonly Action _postLoadActions;
+        _splashScreen = splashScreen;
+        _mainWindowInitializer = mainWindowInitializer;
+        _postLoadActions = postLoadActions;
+    }
 
-        public StartupTaskManager(
-            SplashScreenWindow splashScreen,
-            Action mainWindowInitializer,
-            Action postLoadActions = null)
-        {
-            _splashScreen = splashScreen;
-            _mainWindowInitializer = mainWindowInitializer;
-            _postLoadActions = postLoadActions;
-        }
+    public async Task StartAsync()
+    {
+        // 获取UI线程调度器
+        var dispatcher = Application.Current.Dispatcher;
 
-        public async Task StartAsync()
-        {
-            // 获取UI线程调度器
-            var dispatcher = Application.Current.Dispatcher;
+        // 任务1: 异步初始化DI（完全后台执行）
+        await ExecuteBackgroundTask(20, "初始化系统模块...", () => {
+            var bootstrapper = new Bootstrapper();
+            bootstrapper.Start();
+        });
 
-            // 任务1: 异步初始化DI
-            UpdateProgress(20, "初始化系统模块...");
-            await Task.Run(() => {
-                var bootstrapper = new Bootstrapper();
-                dispatcher.Invoke(bootstrapper.Start);
-            });
-            
+        // 并行执行任务2和任务3
+        var loadResourcesTask = ExecuteUiTask(40, "加载资源...", () => ThemeService.PreloadResources());
+        var initMainWindowTask = ExecuteUiTask(60, "准备主界面...", _mainWindowInitializer);
 
-            // 任务2: 预加载资源
-            UpdateProgress(40, "加载资源...");
-            await Task.Run(()=>dispatcher.Invoke(() => ThemeService.PreloadResources()));
+        await Task.WhenAll(loadResourcesTask, initMainWindowTask);
 
-            // 任务3: 初始化主窗口（在UI线程）
-            UpdateProgress(70, "准备主界面...");
-            await Task.Run(() => dispatcher.Invoke(_mainWindowInitializer));
+        // 任务4: UI线程后续操作
+        await ExecuteUiTask(90, "最后检查...", () => _postLoadActions?.Invoke());
+    }
 
-            // 任务4: 执行附加初始化
-            UpdateProgress(90, "最后检查...");
-            await Task.Run(() => dispatcher.Invoke(() => _postLoadActions?.Invoke()));
-        }
+    private void UpdateProgress(int progress, string message = "")
+    {
+        // 通过UI线程更新进度
+        _splashScreen.Dispatcher.Invoke(() => {
+            _splashScreen.UpdateProgress(progress);
+            if (!string.IsNullOrEmpty(message))
+            {
+                // 更新状态文本
+            }
+        });
+    }
+    // 辅助方法：后台线程执行
+    private async Task ExecuteBackgroundTask(int progress, string message, Action action)
+    {
+        UpdateProgress(progress, message);
+        await Task.Run(action);
+    }
 
-        private void UpdateProgress(int progress, string message = "")
-        {
-            // 通过UI线程更新进度
-            _splashScreen.Dispatcher.Invoke(() => {
-                _splashScreen.UpdateProgress(progress);
-                if (!string.IsNullOrEmpty(message))
-                {
-                    // 更新状态文本
-                }
-            });
-        }
+    // 辅助方法：UI线程执行
+    private async Task ExecuteUiTask(int progress, string message, Action action)
+    {
+        UpdateProgress(progress, message);
+        await Application.Current.Dispatcher.InvokeAsync(action);
     }
 }
