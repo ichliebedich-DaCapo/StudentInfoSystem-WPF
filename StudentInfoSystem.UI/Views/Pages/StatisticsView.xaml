@@ -89,7 +89,7 @@
 
                     <lvc:CartesianChart Series="{Binding CollegeComparisonSeries}" 
                                         XAxes="{Binding CollegeComparisonXAxis}"
-                                        Height="300"/>
+                                        Height="300" FontFamily="Microsoft YaHei"/>
                 </StackPanel>
             </Border>
         </Grid>

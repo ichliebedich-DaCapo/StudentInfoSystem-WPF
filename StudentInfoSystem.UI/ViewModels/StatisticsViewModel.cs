@@ -203,16 +203,11 @@ public partial class StatisticsViewModel : ObservableObject
                 {
                     SKTypeface = _chineseTypeface
                 },
-                // 正确设置字体大小（通过DataLabelsSize属性）
                 DataLabelsSize = 12,
                 ToolTipLabelFormatter = point =>
-                {
-                    var value = point.Coordinate.PrimaryValue;
-                    return $"{kv.Key}: {value}";
-                }
+                    $"{kv.Key}: {point.Coordinate.PrimaryValue}" // 保持中文标签
             }).ToArray();
     }
-
 
     /// <summary>
     /// 创建柱状图系列 - 兼容所有LiveChartsCore版本
