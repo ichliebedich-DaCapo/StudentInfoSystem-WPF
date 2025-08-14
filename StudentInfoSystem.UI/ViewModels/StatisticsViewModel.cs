@@ -28,8 +28,6 @@ namespace StudentInfoSystem.UI.ViewModels;
 public partial class StatisticsViewModel : ObservableObject
 {
     private readonly IStatisticsService _statisticsService;
-    // 创建共享的字体设置（避免重复创建）
-    private static readonly SKTypeface _chineseTypeface = SKTypeface.FromFamilyName("Microsoft YaHei");
 
     [ObservableProperty]
     private ObservableCollection<string> _colleges = new();
@@ -206,8 +204,7 @@ public partial class StatisticsViewModel : ObservableObject
             var sliceColor = _sliceColors[colorIndex % _sliceColors.Length];
             colorIndex++;
 
-            // 格式化标签文本（过长的标签使用省略号）
-            var displayName = kv.Key.Length > 6 ? kv.Key.Substring(0, 4) + "..." : kv.Key;
+            // 计算百分比
             var percentage = total > 0
                 ? (kv.Value / (double)total * 100).ToString("F1") + "%"
                 : "0%";
@@ -215,20 +212,25 @@ public partial class StatisticsViewModel : ObservableObject
             return new PieSeries<ObservableValue>
             {
                 Values = [new ObservableValue(kv.Value)],
-                Name = kv.Key,  // 保留完整名称用于提示
+                Name = kv.Key,  // 系列名称（用于提示）
                 Fill = new SolidColorPaint(sliceColor),
-                // 修复：在数据标签绘制时使用中文字体
                 DataLabelsPaint = new SolidColorPaint(SKColors.White)
                 {
-                    SKTypeface = _chineseTypeface,
-                    FontFamily = "Microsoft YaHei"
+                    //SKTypeface = _chineseTypeface,
+                    //FontFamily = "Microsoft YaHei"
                 },
                 DataLabelsSize = 12,
-                // 优化：标签只显示百分比，名称通过提示显示
-                DataLabelsFormatter = point => percentage,
-                // 提示显示完整信息
+                // 修复1：数据标签显示名称+百分比
+                DataLabelsFormatter = point =>
+                {
+                    var name = kv.Key.Length > 4 ? kv.Key.Substring(0, 4) + ".." : kv.Key;
+                    return $"{name}\n{percentage}";
+                },
+
+                // 修复2：简化提示信息，避免重复
                 ToolTipLabelFormatter = (point) =>
-                    $"{kv.Key}: {kv.Value} ({percentage})"
+                    $"{kv.Value}人 ({percentage})"  // 只显示数值和百分比
+
             };
         }).ToArray();
     }
@@ -245,19 +247,14 @@ public partial class StatisticsViewModel : ObservableObject
                 Name = "数量",
                 Stroke = null,
                 Fill = new SolidColorPaint(SKColors.CornflowerBlue),
-                // 修复：在数据标签使用中文字体
-                DataLabelsPaint = new SolidColorPaint(SKColors.Black)
-                {
-                    SKTypeface = _chineseTypeface,
-                    FontFamily = "Microsoft YaHei"
-                },
+                DataLabelsPaint = new SolidColorPaint(SKColors.Black){},
                 DataLabelsSize = 12,
                 DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.Top,
                 // 优化：过长的标签使用省略号
                 DataLabelsFormatter = point =>
                 {
                     var label = data.Keys.ElementAt(point.Index);
-                    return label.Length > 6 ? label.Substring(0, 4) + "..." : label;
+                    return label.Length > 4 ? label.Substring(0, 4) + "..." : label;
                 }
             }
         ];
@@ -274,11 +271,7 @@ public partial class StatisticsViewModel : ObservableObject
             {
                 Labels = collegeData.Keys.ToArray(),
                 LabelsRotation = 45,
-                LabelsPaint = new SolidColorPaint(SKColors.Black)
-                {
-                    SKTypeface = _chineseTypeface,
-                    FontFamily = "Microsoft YaHei"
-                },
+                LabelsPaint = new SolidColorPaint(SKColors.Black){},
                 TextSize = 12,
                 LabelsAlignment = Align.Middle,
                 Position = AxisPosition.Start
@@ -291,11 +284,7 @@ public partial class StatisticsViewModel : ObservableObject
                 Values = collegeData.Values.ToArray(),
                 Name = "学生人数",
                 Fill = new SolidColorPaint(SKColors.CornflowerBlue),
-                DataLabelsPaint = new SolidColorPaint(SKColors.Black)
-                {
-                    SKTypeface = _chineseTypeface,
-                    FontFamily = "Microsoft YaHei"
-                },
+                DataLabelsPaint = new SolidColorPaint(SKColors.Black){},
                 DataLabelsSize = 12,
                 DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.Top
             }

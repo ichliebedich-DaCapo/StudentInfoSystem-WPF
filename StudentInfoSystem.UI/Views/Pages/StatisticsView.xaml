@@ -68,8 +68,7 @@
                                 <!-- 饼图 -->
                                 <lvc:PieChart Series="{Binding PieSeries}" 
                                               Height="180"
-                                              Margin="0,10,0,0"
-                                              FontFamily="Microsoft YaHei"/>
+                                              Margin="0,10,0,0"/>
 
                                 <!-- 柱状图 -->
                                 <lvc:CartesianChart Series="{Binding CartesianSeries}" 
@@ -90,7 +89,7 @@
 
                     <lvc:CartesianChart Series="{Binding CollegeComparisonSeries}" 
                                         XAxes="{Binding CollegeComparisonXAxis}"
-                                        Height="300" FontFamily="Microsoft YaHei"/>
+                                        Height="300"/>
                 </StackPanel>
             </Border>
         </Grid>
