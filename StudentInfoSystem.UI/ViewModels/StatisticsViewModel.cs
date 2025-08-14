@@ -1,218 +1,291 @@
-﻿using CommunityToolkit.Mvvm.Input;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using LiveChartsCore;
+using LiveChartsCore.Defaults;
+using LiveChartsCore.Drawing;
+using LiveChartsCore.Measure;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
 using StudentInfoSystem.Core.Interfaces;
-using StudentInfoSystem.Core.Models;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
 
-namespace StudentInfoSystem.UI.ViewModels
+namespace StudentInfoSystem.UI.ViewModels;
+
+public partial class StatisticsViewModel : ObservableObject
 {
-    public class StatisticsViewModel : ObservableObject
+    private readonly IStatisticsService _statisticsService;
+
+    /// <summary>
+    /// 所有学院的集合，用于过滤下拉框
+    /// </summary>
+    [ObservableProperty]
+    private ObservableCollection<string> _colleges = new();
+
+    /// <summary>
+    /// 所有学年的集合，用于过滤下拉框
+    /// </summary>
+    [ObservableProperty]
+    private ObservableCollection<string> _academicYears = new();
+
+    /// <summary>
+    /// 当前选中的学院
+    /// </summary>
+    [ObservableProperty]
+    private string? _selectedCollege;
+
+    /// <summary>
+    /// 当前选中的学年
+    /// </summary>
+    [ObservableProperty]
+    private string? _selectedYear;
+
+    /// <summary>
+    /// 统计卡片集合，包含各种统计图表
+    /// </summary>
+    [ObservableProperty]
+    private ObservableCollection<StatisticsCard> _statisticsCards = new();
+
+    /// <summary>
+    /// 学院对比图表的数据系列
+    /// </summary>
+    [ObservableProperty]
+    private ISeries[] _collegeComparisonSeries = Array.Empty<ISeries>();
+
+    /// <summary>
+    /// 学院对比图表的X轴标签
+    /// </summary>
+    [ObservableProperty]
+    private Axis[] _collegeComparisonXAxis = Array.Empty<Axis>();
+
+    /// <summary>
+    /// 刷新命令
+    /// </summary>
+    public ICommand RefreshCommand { get; }
+
+    public StatisticsViewModel(IStatisticsService statisticsService)
     {
-        private readonly IStatisticsService _statisticsService;
+        _statisticsService = statisticsService;
+        RefreshCommand = new RelayCommand(RefreshData);
 
-        private College _selectedCollege;
-        private AcademicYear _selectedYear;
-        private ISeries[] _collegeComparisonSeries;
-        private Axis[] _collegeComparisonXAxis;
+        // 初始化数据
+        InitializeData();
+        RefreshData();
+    }
 
-        public ObservableCollection<College> Colleges { get; } = new();
-        public ObservableCollection<AcademicYear> AcademicYears { get; } = new();
-        public ObservableCollection<StatisticsCard> StatisticsCards { get; } = new();
+    /// <summary>
+    /// 初始化数据，加载学院和学年选项
+    /// </summary>
+    private void InitializeData()
+    {
+        // 添加学院选项
+        Colleges.Add("所有学院");
+        Colleges.Add("计算机学院");
+        Colleges.Add("电子信息学院");
+        Colleges.Add("机械工程学院");
+        Colleges.Add("材料科学与工程学院");
+        Colleges.Add("土木工程学院");
+        Colleges.Add("化学化工学院");
+        Colleges.Add("生命科学学院");
+        Colleges.Add("医学院");
+        Colleges.Add("经济管理学院");
+        Colleges.Add("人文学院");
+        Colleges.Add("法学院");
+        Colleges.Add("艺术学院");
 
-        public College SelectedCollege
+        // 添加学年选项（近5年）
+        int currentYear = DateTime.Now.Year;
+        for (int year = currentYear - 4; year <= currentYear; year++)
         {
-            get => _selectedCollege;
-            set => SetProperty(ref _selectedCollege, value);
+            AcademicYears.Add(year.ToString());
         }
 
-        public AcademicYear SelectedYear
+        // 设置默认选项
+        SelectedCollege = "所有学院";
+        SelectedYear = currentYear.ToString();
+    }
+
+    /// <summary>
+    /// 刷新统计数据
+    /// </summary>
+    private void RefreshData()
+    {
+        // 1. 获取各种分布数据
+        var collegeDist = GetDistributionData("学院分布", _statisticsService.GetCollegeDistribution);
+        var deptDist = GetDistributionData("院系分布", _statisticsService.GetDepartmentDistribution);
+        var classDist = GetDistributionData("班级分布", _statisticsService.GetClassDistribution);
+        var hometownDist = GetDistributionData("生源地分布", _statisticsService.GetHometownDistribution);
+
+        // 2. 创建统计卡片
+        StatisticsCards.Clear();
+        StatisticsCards.Add(CreateStatisticsCard(collegeDist));
+        StatisticsCards.Add(CreateStatisticsCard(deptDist));
+        StatisticsCards.Add(CreateStatisticsCard(classDist));
+        StatisticsCards.Add(CreateStatisticsCard(hometownDist));
+
+        // 3. 更新学院对比图表
+        UpdateCollegeComparisonChart(collegeDist.Data);
+    }
+
+    /// <summary>
+    /// 获取分布数据
+    /// </summary>
+    /// <param name="title">数据标题</param>
+    /// <param name="getDataFunc">获取数据的方法</param>
+    /// <returns>分布数据对象</returns>
+    private DistributionData GetDistributionData(string title, Func<string?, string?, Dictionary<string, int>> getDataFunc)
+    {
+        // 如果选择"所有学院"，则传递null
+        string? college = SelectedCollege == "所有学院" ? null : SelectedCollege;
+
+        return new DistributionData
         {
-            get => _selectedYear;
-            set => SetProperty(ref _selectedYear, value);
-        }
+            Title = title,
+            Data = getDataFunc(college, SelectedYear)
+        };
+    }
 
-        public ISeries[] CollegeComparisonSeries
+    /// <summary>
+    /// 创建统计卡片
+    /// </summary>
+    /// <param name="distributionData">分布数据</param>
+    /// <returns>统计卡片对象</returns>
+    private StatisticsCard CreateStatisticsCard(DistributionData distributionData)
+    {
+        var card = new StatisticsCard
         {
-            get => _collegeComparisonSeries;
-            set => SetProperty(ref _collegeComparisonSeries, value);
-        }
+            Title = distributionData.Title,
+            PieSeries = CreatePieSeries(distributionData.Data),
+            BarSeries = CreateBarSeries(distributionData.Data),
+            BarLabels = distributionData.Data.Keys.ToArray()
+        };
 
-        public Axis[] CollegeComparisonXAxis
-        {
-            get => _collegeComparisonXAxis;
-            set => SetProperty(ref _collegeComparisonXAxis, value);
-        }
+        return card;
+    }
 
-        public ICommand RefreshCommand { get; }
-
-        public StatisticsViewModel(IStatisticsService statisticsService)
-        {
-            _statisticsService = statisticsService;
-            RefreshCommand = new RelayCommand(RefreshData);
-            LoadFilterOptions();
-            RefreshData();
-        }
-
-        private void LoadFilterOptions()
-        {
-            Colleges.Add(new College(1, "计算机学院"));
-            Colleges.Add(new College(2, "文学院"));
-
-            AcademicYears.Add(new AcademicYear(2023, "2023-2024学年"));
-            AcademicYears.Add(new AcademicYear(2022, "2022-2023学年"));
-
-            SelectedCollege = Colleges.FirstOrDefault();
-            SelectedYear = AcademicYears.FirstOrDefault();
-        }
-
-        private void RefreshData()
-        {
-            var collegeData = _statisticsService.GetCollegeDistribution();
-            var departmentData = _statisticsService.GetDepartmentDistribution();
-            var classData = _statisticsService.GetClassDistribution();
-            var hometownData = _statisticsService.GetHometownDistribution();
-
-            StatisticsCards.Clear();
-
-            StatisticsCards.Add(new StatisticsCard(
-                "学院分布",
-                CreatePieSeries(collegeData),
-                CreateBarSeries(collegeData)
-            ));
-
-            StatisticsCards.Add(new StatisticsCard(
-                "系分布",
-                CreatePieSeries(departmentData),
-                CreateBarSeries(departmentData)
-            ));
-
-            StatisticsCards.Add(new StatisticsCard(
-                "班级分布",
-                CreatePieSeries(classData),
-                CreateBarSeries(classData)
-            ));
-
-            StatisticsCards.Add(new StatisticsCard(
-                "生源地分布",
-                CreatePieSeries(hometownData),
-                CreateBarSeries(hometownData)
-            ));
-
-            UpdateCollegeComparisonChart(collegeData);
-        }
-
-        private ObservableCollection<ISeries> CreatePieSeries(Dictionary<string, int> data)
-        {
-            var series = new ObservableCollection<ISeries>();
-            int colorIndex = 0;
-
-            foreach (var item in data)
+    /// <summary>
+    /// 创建饼图系列 - 兼容所有LiveChartsCore版本
+    /// </summary>
+    /// <param name="data">分布数据</param>
+    /// <returns>饼图系列数组</returns>
+    private ISeries[] CreatePieSeries(Dictionary<string, int> data)
+    {
+        // 使用兼容性最好的ObservableValue类型
+        return data.Select(kv =>
+            new PieSeries<ObservableValue>
             {
-                series.Add(new PieSeries<int>
+                Values = new[] { new ObservableValue(kv.Value) },
+                Name = kv.Key,
+                // 兼容的数据标签格式化方式
+                DataLabelsFormatter = point =>
                 {
-                    Values = [item.Value],
-                    Name = item.Key,
-                    Fill = new SolidColorPaint(GetChartColor(colorIndex++)),
-                    DataLabelsPaint = new SolidColorPaint(SKColors.White)
-                });
+                    // 获取系列名称和值
+                    var series = (PieSeries<ObservableValue>)point.Context.Series;
+                    var value = point.Coordinate.PrimaryValue;
+                    return $"{series.Name}: {value}";
+                },
+                // 兼容的工具提示格式化方式
+                ToolTipLabelFormatter = point => // 新版直接使用
+                {
+                    var series = (PieSeries<ObservableValue>)point.Context.Series;
+                    var value = point.Coordinate.PrimaryValue;
+                    return $"{series.Name}: {value}";
+                }
+            }).ToArray();
+    }
+
+    /// <summary>
+    /// 创建柱状图系列 - 兼容所有LiveChartsCore版本
+    /// </summary>
+    /// <param name="data">分布数据</param>
+    /// <returns>柱状图系列数组</returns>
+    private ISeries[] CreateBarSeries(Dictionary<string, int> data)
+    {
+        // 使用ColumnSeries而不是ColumnSeries<int>
+        return new ISeries[]
+        {
+            new ColumnSeries<ObservableValue>
+            {
+                Values = data.Select(kv =>
+                    new ObservableValue(kv.Value)).ToArray(),
+                Name = "数量",
+                Stroke = null,
+                Fill = new SolidColorPaint(SKColors.CornflowerBlue),
+                // 兼容的数据标签格式化方式
+                DataLabelsFormatter = point =>
+                {
+                    var value = point.Coordinate.PrimaryValue;
+                    return value.ToString();
+                }
             }
+        };
+    }
 
-            return series;
-        }
+    /// <summary>
+    /// 更新学院对比图表
+    /// </summary>
+    /// <param name="collegeData">学院分布数据</param>
+    private void UpdateCollegeComparisonChart(Dictionary<string, int> collegeData)
+    {
+        // 将字典转换为有序列表
+        var keys = collegeData.Keys.ToList();
+        var values = collegeData.Values.ToList();
 
-        private ObservableCollection<ISeries> CreateBarSeries(Dictionary<string, int> data)
+        // 创建学院对比系列
+        CollegeComparisonSeries = new ISeries[]
         {
-            return new ObservableCollection<ISeries>
+            new ColumnSeries<ObservableValue>
             {
-                new ColumnSeries<int>
-                {
-                    Values = data.Values.ToArray(),
-                    DataLabelsPaint = new SolidColorPaint(SKColors.Black),
-                    Fill = new SolidColorPaint(SKColors.CornflowerBlue)
-                }
-            };
-        }
-
-        private void UpdateCollegeComparisonChart(Dictionary<string, int> collegeData)
-        {
-            CollegeComparisonSeries =
-            [
-                new ColumnSeries<int>
-                {
-                    Values = collegeData.Values.ToArray(),
-                    Name = "学生人数",
-                    DataLabelsPaint = new SolidColorPaint(SKColors.Black)
-                }
-            ];
-
-            CollegeComparisonXAxis =
-            [
-                new Axis
-                {
-                    Labels = collegeData.Keys.ToArray(),
-                    LabelsRotation = 45,
-                    TextSize = 12
-                }
-            ];
-        }
-
-        private SKColor GetChartColor(int index)
-        {
-            var colors = new[]
+                Values = [.. collegeData.Values.Select(v =>
+                    new ObservableValue(v))],
+                Name = "学生人数",
+                // 兼容的数据标签格式化方式
+            DataLabelsFormatter = point =>
             {
-                SKColors.CornflowerBlue,
-                SKColors.LightGreen,
-                SKColors.Orange,
-                SKColors.Violet,
-                SKColors.Tomato
-            };
-            return colors[index % colors.Length];
-        }
+                var value = point.Coordinate.PrimaryValue;
+                // 使用索引位置获取对应的键
+                var position = values.IndexOf((int)value);
+                return $"{keys[position]}: {value}";
+            },
+                Stroke = null,
+                Fill = new SolidColorPaint(SKColors.LightSeaGreen)
+            }
+        };
+
+        // 创建X轴标签
+        CollegeComparisonXAxis =
+        [
+            new() {
+                Labels = collegeData.Keys.ToArray(),
+                LabelsRotation = 45,
+                TextSize = 12,
+                LabelsAlignment = Align.Middle, // 直接使用Align枚举
+                Position = AxisPosition.Start   // 替代LabelsPosition
+            }
+        ];
     }
+}
 
-    public class College
-    {
-        public int Id { get; }
-        public string Name { get; }
+/// <summary>
+/// 分布数据类，包含标题和具体数据
+/// </summary>
+public class DistributionData
+{
+    public string Title { get; set; } = string.Empty;
+    public Dictionary<string, int> Data { get; set; } = new Dictionary<string, int>();
+}
 
-        public College(int id, string name)
-        {
-            Id = id;
-            Name = name;
-        }
-    }
-
-    public class AcademicYear
-    {
-        public int Year { get; }
-        public string Name { get; }
-
-        public AcademicYear(int year, string name)
-        {
-            Year = year;
-            Name = name;
-        }
-    }
-
-    public class StatisticsCard
-    {
-        public string Title { get; }
-        public ObservableCollection<ISeries> PieSeries { get; }
-        public ObservableCollection<ISeries> CartesianSeries { get; }
-
-        public StatisticsCard(string title,
-                             ObservableCollection<ISeries> pieSeries,
-                             ObservableCollection<ISeries> cartesianSeries)
-        {
-            Title = title;
-            PieSeries = pieSeries;
-            CartesianSeries = cartesianSeries;
-        }
-    }
+/// <summary>
+/// 统计卡片类，包含各种图表数据
+/// </summary>
+public class StatisticsCard
+{
+    public string Title { get; set; } = string.Empty;
+    public ISeries[] PieSeries { get; set; } = Array.Empty<ISeries>();
+    public ISeries[] BarSeries { get; set; } = Array.Empty<ISeries>();
+    public string[] BarLabels { get; set; } = Array.Empty<string>();
 }

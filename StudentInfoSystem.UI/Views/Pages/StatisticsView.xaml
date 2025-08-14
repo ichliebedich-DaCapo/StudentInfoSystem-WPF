@@ -19,24 +19,38 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="15">
         <Grid>
-            <!-- 标题和过滤选项 -->
-            <StackPanel Margin="0,0,0,20">
-                <TextBlock Text="数据统计分析" FontSize="24" FontWeight="Bold" 
-                           Foreground="{DynamicResource TitleForeground}"/>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-                <StackPanel Orientation="Horizontal" Margin="0,15,0,0">
-                    <ComboBox ItemsSource="{Binding Colleges}" 
-                              SelectedItem="{Binding SelectedCollege}" />
+            <!-- 标题 -->
+            <TextBlock Grid.Row="0" Text="数据统计分析" FontSize="24" FontWeight="Bold" 
+                   Foreground="{DynamicResource TitleForeground}" Margin="0,0,0,15"/>
+            <!-- 过滤条件（独立区域） -->
+            <Border Grid.Row="1" Padding="10" Margin="0,0,0,20" 
+                Background="{DynamicResource CardBackgroundBrush}" 
+                CornerRadius="8">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <ComboBox Width="150" Margin="0,0,10,0"
+                          ItemsSource="{Binding Colleges}" 
+                          SelectedItem="{Binding SelectedCollege}"
+                          DisplayMemberPath="."/>
 
-                    <ComboBox ItemsSource="{Binding AcademicYears}" 
-                              SelectedItem="{Binding SelectedYear}" />
+                    <ComboBox Width="100" Margin="0,0,10,0"
+                          ItemsSource="{Binding AcademicYears}" 
+                          SelectedItem="{Binding SelectedYear}"
+                          DisplayMemberPath="."/>
 
-                    <Button Content="刷新数据" Command="{Binding RefreshCommand}"/>
+                    <Button Content="刷新数据" Command="{Binding RefreshCommand}" 
+                        Style="{DynamicResource StandardButtonStyle}"/>
                 </StackPanel>
-            </StackPanel>
+            </Border>
 
             <!-- 统计卡片网格 -->
-            <ItemsControl ItemsSource="{Binding StatisticsCards}" Margin="0,50,0,0">
+            <ItemsControl Grid.Row="2" ItemsSource="{Binding StatisticsCards}" Margin="0,50,0,0">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Columns="2" Rows="2" Margin="0,0,0,20"/>
@@ -67,7 +81,7 @@
             </ItemsControl>
 
             <!-- 学院对比图表 -->
-            <Border Style="{DynamicResource SettingsCardStyle}" 
+            <Border Grid.Row="3" Style="{DynamicResource SettingsCardStyle}" 
                     Margin="0,350,0,0" Padding="15">
                 <StackPanel>
                     <TextBlock Text="学院对比分析" 
