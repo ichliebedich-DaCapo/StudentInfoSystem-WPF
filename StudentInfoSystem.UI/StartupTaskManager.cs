@@ -34,8 +34,15 @@ public class StartupTaskManager
             bootstrapper.Start();
         });
 
+        // 等待粒子动画完成 (1000ms)
+        await WaitForAnimationPhase(40, "准备资源...", TimeSpan.FromSeconds(1));
+
         // 并行执行任务2和任务3
         var loadResourcesTask = ExecuteUiTask(40, "加载资源...", () => ThemeService.PreloadResources());
+
+        // 等待卡片动画完成 (600ms)
+        await WaitForAnimationPhase(80, "初始化界面...", TimeSpan.FromMilliseconds(600));
+
         var initMainWindowTask = ExecuteUiTask(60, "准备主界面...", _mainWindowInitializer);
 
         await Task.WhenAll(loadResourcesTask, initMainWindowTask);
@@ -67,5 +74,11 @@ public class StartupTaskManager
     {
         UpdateProgress(progress, message);
         await Application.Current.Dispatcher.InvokeAsync(action);
+    }
+
+    private async Task WaitForAnimationPhase(int progress, string message, TimeSpan duration)
+    {
+        UpdateProgress(progress, message);
+        await Task.Delay(duration); // 模拟动画耗时
     }
 }
