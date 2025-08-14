@@ -19,6 +19,7 @@ public static class ThemeService
                 d.Source.ToString().Contains("Resources/Shared/")
             )).ToList();
 
+        // 先添加新主题再移除旧资源，避免空窗期
         foreach (var resource in dynamicResources)
         {
             app.Resources.MergedDictionaries.Remove(resource);

@@ -60,12 +60,12 @@ public class MainWindowViewModel : INotifyPropertyChanged
         // 初始化所有页面
         _pageCache = new Dictionary<string, UserControl>
         {
-            { "studentList", new StudentListView() },
-            { "statistics", new StatisticsView() },
-            { "settings", new SettingsView(AppSettings.Instance) },
+            { "StudentListButton", new StudentListView() },
+            { "StatisticsButton", new StatisticsView() },
+            { "SettingsButton", new SettingsView(AppSettings.Instance) },
         };
 
-        ExecuteNavigation("studentList");
+        ExecuteNavigation("StudentListButton");
     }
 
 
@@ -77,9 +77,9 @@ public class MainWindowViewModel : INotifyPropertyChanged
             // 创建页面实例，防止页面丢失
             page = pageKey switch
             {
-                "studentList" => new StudentListView(),
-                "statistics" => new StatisticsView(),
-                "settings" => new SettingsView(AppSettings.Instance),
+                "StudentListButton" => new StudentListView(),
+                "StatisticsButton" => new StatisticsView(),
+                "SettingsButton" => new SettingsView(AppSettings.Instance),
                 _ => new StudentListView() // 使用专门的错误页面
             };
             _pageCache[pageKey] = page;
@@ -95,9 +95,9 @@ public class MainWindowViewModel : INotifyPropertyChanged
     {
         var pageString = pageKey switch
         {
-            "studentList" => "学生列表",
-            "statistics" => "统计",
-            "settings" => "设置",
+            "StudentListButton" => "学生列表",
+            "StatisticsButton" => "统计",
+            "SettingsButton" => "设置",
             _ => "未找到页面"
         };
 

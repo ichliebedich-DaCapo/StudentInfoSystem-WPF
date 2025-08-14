@@ -35,41 +35,7 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- 优化开关样式 -->
-        <Style x:Key="ModernToggleSwitch" TargetType="ToggleButton">
-            <Setter Property="Width" Value="42"/>
-            <Setter Property="Height" Value="22"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ToggleButton">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="11"
-                                BorderThickness="1"
-                                BorderBrush="{DynamicResource PrimaryHueMidBrush}">
-                            <Grid>
-                                <Ellipse x:Name="thumb" 
-                                         Width="18" Height="18"
-                                         HorizontalAlignment="Left"
-                                         VerticalAlignment="Center"
-                                         Margin="2"
-                                         Fill="{DynamicResource PrimaryHueMidBrush}"/>
-                            </Grid>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
-                                <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right"/>
-                                <Setter TargetName="thumb" Property="Fill" Value="White"/>
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="False">
-                                <Setter Property="Background" Value="Transparent"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+
 
 
         <!-- 设置项容器样式 -->
@@ -135,7 +101,7 @@
                                         <TextBlock Text="菜单按钮光效" 
                                                    Style="{StaticResource SettingItemTextStyle}"
                                                    Margin="0,0,10,0"/>
-                                        <ToggleButton x:Name="SideMenuButtonEffectToggle" Style="{StaticResource ModernToggleSwitch}"
+                                        <ToggleButton x:Name="SideMenuButtonEffectToggle" Style="{DynamicResource ModernToggleSwitch}"
                                                       IsChecked="{Binding IsSideMenuButtonEffectEnabled}"/>
                                     </StackPanel>
 
@@ -144,7 +110,7 @@
                                         <TextBlock Text="启用背景图片" 
                                                    Style="{StaticResource SettingItemTextStyle}"
                                                    Margin="0,0,10,0"/>
-                                        <ToggleButton x:Name="BackgroundToggle" Style="{StaticResource ModernToggleSwitch}"
+                                        <ToggleButton x:Name="BackgroundToggle" Style="{DynamicResource ModernToggleSwitch}"
                                                       IsChecked="{Binding IsBackgroundImageEnabled}"/>
                                     </StackPanel>
 
@@ -194,7 +160,7 @@
                                         <TextBlock Text="启用自动保存" 
                                                    Style="{StaticResource SettingItemTextStyle}"
                                                    Margin="0,0,10,0"/>
-                                        <ToggleButton Style="{StaticResource ModernToggleSwitch}"
+                                        <ToggleButton Style="{DynamicResource ModernToggleSwitch}"
                                                       IsChecked="{Binding AutoSaveEnabled}"/>
                                     </StackPanel>
 

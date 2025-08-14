@@ -1,4 +1,5 @@
-﻿using StudentInfoSystem.UI.Utils;
+﻿using StudentInfoSystem.Core.Models.Enums;
+using StudentInfoSystem.Core.Utils;
 using System;
 using System.Collections.Generic;
 using System.Collections.Generic;
@@ -9,6 +10,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace StudentInfoSystem.UI.Models;
 
@@ -22,7 +24,7 @@ public class AppSettings : INotifyPropertyChanged
     {
         try
         {
-            return JsonSettings.Load<AppSettings>();
+            return JsonData.Load<AppSettings>();
         }
         catch
         {
@@ -59,7 +61,7 @@ public class AppSettings : INotifyPropertyChanged
         try
         {
             await Task.Delay(500, _saveToken.Token);
-            await JsonSettings.SaveAsync(this);
+            await JsonData.SaveAsync(this);
         }
         catch (TaskCanceledException) { /* 正常取消 */ }
     }
@@ -94,12 +96,39 @@ public class AppSettings : INotifyPropertyChanged
     }
 
     // 侧边栏菜单按钮光效是否启用
-    private bool _isSideMenuButtonEffectEnabled = true;
-    public bool IsSideMenuButtonEffectEnabled
+    private Visibility _buttonEffectVisibility = Visibility.Visible;
+    public Visibility ButtonEffectVisibility
     {
-        get => _isSideMenuButtonEffectEnabled;
-        set => SetField(ref _isSideMenuButtonEffectEnabled, value);
+        get => _buttonEffectVisibility;
+        set => SetField(ref _buttonEffectVisibility, value);
     }
 
     // ===================================== 配置信息 ======================================
+    private int _savedPageSize = 10;
+    public int SavedPageSize
+    {
+        get => _savedPageSize;
+        set => SetField(ref _savedPageSize, value);
+    }
+
+    private bool _savedIsSortOptionAscending = true;
+    public bool SavedIsSortOptionAscending
+    {
+        get => _savedIsSortOptionAscending;
+        set => SetField(ref _savedIsSortOptionAscending, value);
+    }
+
+    private SearchField? _savedSearchField;
+    public SearchField? SavedSearchField
+    {
+        get => _savedSearchField;
+        set => SetField(ref _savedSearchField, value);
+    }
+
+    private SortOption _savedSortOption;
+    public SortOption SavedSortOption
+    {
+        get => _savedSortOption;
+        set => SetField(ref _savedSortOption, value);
+    }
 }

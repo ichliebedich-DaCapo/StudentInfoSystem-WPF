@@ -1,12 +1,15 @@
-
+ï»¿
 using StudentInfoSystem.Core.Models.Enums;
 
 namespace StudentInfoSystem.Core.Models;
 
 
-// ÓÃÓÚËÑË÷Æ¥ÅäµÄ×Ö¶Î
+// ç”¨äºæœç´¢åŒ¹é…çš„å­—æ®µ
 public class SearchCriteria
 {
+    // æœç´¢å…³é”®å­—
     public string? Keyword { get; set; }
+
+    // æœç´¢å­—æ®µ
     public SearchField? Field { get; set; }
 }

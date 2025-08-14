@@ -1,7 +1,7 @@
-
+ï»¿
 namespace StudentInfoSystem.Core.Models.Enums;
 
-// ÅÅĞòÑ¡Ïî
+// æ’åºé€‰é¡¹
 public enum SortOption
 {
     ByStudentId,

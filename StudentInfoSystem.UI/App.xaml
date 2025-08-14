@@ -22,6 +22,7 @@
             
             <!-- ================== 全局资源 ==================-->
             <models:AppSettings x:Key="AppSettings" />
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
 
             <!-- ================== 属性 ==================-->
             <!-- 定义全局圆角半径 -->
