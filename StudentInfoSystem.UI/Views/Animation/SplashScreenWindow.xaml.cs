@@ -139,12 +139,16 @@ namespace StudentInfoSystem.UI.Views
                 ParticleAnimationCompleted?.Invoke();
             }
 
-            // 确保卡片可见性
-            Card.Opacity = 1; // 关键修改：强制卡片可见
+            // 修改卡片初始化状态（原代码会导致突变）
+            Card.Opacity = 1;
+            Card.RenderTransform = new ScaleTransform(0.1, 0.1); // 从10%大小开始动画
 
-            // 关键修复：设置卡片初始缩放状态
-            Card.RenderTransform = new ScaleTransform(0, 0); // 初始缩放为0
-
+            // 增强动画流畅性：添加粒子淡出效果
+            var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(300));
+            foreach (var particle in particles)
+            {
+                particle.BeginAnimation(OpacityProperty, fadeOut);
+            }
             // 卡片缩放动画
             var scaleX = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(CardDurationMs))
             {
@@ -191,8 +195,11 @@ namespace StudentInfoSystem.UI.Views
         public void UpdateProgress(double value)
         {
             // 更新进度条宽度（0-300范围）
-            var progressWidth = value * 300;
+            var progressWidth = value * 3;
             _progressAnimation.To = progressWidth;
+            ProgressText.Text = $"{value:0}%"; // 更新百分比
+            // 添加光效位置同步
+            Canvas.SetLeft(GlowEffect, value * 300 - 10);
             ProgressTrack.BeginAnimation(WidthProperty, _progressAnimation);
         }
 

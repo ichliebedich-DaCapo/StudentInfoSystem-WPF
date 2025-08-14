@@ -11,12 +11,12 @@ namespace StudentInfoSystem.UI.Services
         private readonly SplashScreenWindow _splashScreen;
         private readonly Action _mainWindowInitializer;
         private readonly Action _postLoadActions;
-        private readonly DateTime _startTime = DateTime.Now;
+        private  DateTime _startTime;
 
         public StartupTaskManager(
             SplashScreenWindow splashScreen,
             Action mainWindowInitializer,
-            Action postLoadActions = null)
+            Action postLoadActions)
         {
             _splashScreen = splashScreen;
             _mainWindowInitializer = mainWindowInitializer;
@@ -37,6 +37,7 @@ namespace StudentInfoSystem.UI.Services
             await Task.WhenAll(
                 ExecuteBackgroundTask(20, "初始化系统模块...", () =>
                 {
+                    _startTime = DateTime.Now;
                     var bootstrapper = new Bootstrapper();
                     bootstrapper.Start();
                 }),
@@ -66,6 +67,11 @@ namespace StudentInfoSystem.UI.Services
                     Thread.Sleep(minDisplayTime - elapsed);
                 }
 
+                
+            });
+
+            await ExecuteUiTask(100, "启动完成", () => {
+                Thread.Sleep(1000);
                 _postLoadActions?.Invoke();
             });
         }
@@ -75,7 +81,7 @@ namespace StudentInfoSystem.UI.Services
             // 通过UI线程更新进度
             _splashScreen.Dispatcher.Invoke(() =>
             {
-                _splashScreen.UpdateProgress(progress / 100.0);
+                _splashScreen.UpdateProgress(progress);
                 // 如果需要更新状态文本，在此处添加
             });
         }
