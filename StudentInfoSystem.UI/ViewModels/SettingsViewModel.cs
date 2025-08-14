@@ -1,4 +1,5 @@
-﻿using MaterialDesignThemes.Wpf;
+﻿using CommunityToolkit.Mvvm.Input;
+using MaterialDesignThemes.Wpf;
 using StudentInfoSystem.UI.Models;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;

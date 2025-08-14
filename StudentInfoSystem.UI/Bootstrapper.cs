@@ -44,10 +44,7 @@ public class Bootstrapper
         mockService.InitializeMockData();
 
         // 启动主窗口
-        var mainWindow = new MainWindow
-        {
-            //DataContext = AppHost.Services.GetRequiredService<MainWindowViewModel>()
-        };
+        var mainWindow = new MainWindow { };
         mainWindow.Show();
     }
 
