@@ -16,6 +16,15 @@ using System.Windows.Input;
 
 namespace StudentInfoSystem.UI.ViewModels;
 
+
+/// <summary>
+/// 统计视图模型
+/// 后续计划：
+/// ①添加一个可以接受学生信息里的过滤条件（即接受的信息可以在一级缓存和三级缓存切换）
+/// ②图表的统计信息应使用扇形图，而且不能把所有东西都列举出来
+/// ③年份功能，保存的信息除了学生列表以外，应再附加一个年份信息
+/// ④词云功能
+/// </summary>
 public partial class StatisticsViewModel : ObservableObject
 {
     private readonly IStatisticsService _statisticsService;
