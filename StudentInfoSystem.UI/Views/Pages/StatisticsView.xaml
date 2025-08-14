@@ -50,7 +50,7 @@
             </Border>
 
             <!-- 统计卡片网格 -->
-            <ItemsControl Grid.Row="2" ItemsSource="{Binding StatisticsCards}" Margin="0,50,0,0">
+            <ItemsControl Grid.Row="2" ItemsSource="{Binding StatisticsCards}" Margin="0,10,0,0">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Columns="2" Rows="2" Margin="0,0,0,20"/>
