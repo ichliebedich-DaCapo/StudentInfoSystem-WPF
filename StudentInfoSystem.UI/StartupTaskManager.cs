@@ -27,18 +27,15 @@ namespace StudentInfoSystem.UI.Services
         public async Task StartAsync()
         {
             // 创建动画完成信号
-            var particleAnimationTask = new TaskCompletionSource<bool>();
             var cardAnimationTask = new TaskCompletionSource<bool>();
 
             // 订阅动画完成事件
-            _splashScreen.ParticleAnimationCompleted += () => particleAnimationTask.TrySetResult(true);
             _splashScreen.CardAnimationCompleted += () => cardAnimationTask.TrySetResult(true);
 
             // 2. 启动粒子动画（UI线程）
             Application.Current.Dispatcher.Invoke(() => _splashScreen.StartParticleConvergence());
 
-            // 阶段1: 仅等待粒子动画完成（不启动后台任务）
-            await particleAnimationTask.Task;
+            await Task.Delay(800);
 
             // 立即启动卡片动画
             Application.Current.Dispatcher.Invoke(() => _splashScreen.StartCardFormation());

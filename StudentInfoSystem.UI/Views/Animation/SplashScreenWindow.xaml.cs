@@ -13,7 +13,6 @@ namespace StudentInfoSystem.UI.Views
     public partial class SplashScreenWindow : Window
     {
         // 添加公共事件
-        public event Action? ParticleAnimationCompleted;
         public event Action? CardAnimationCompleted;
 
         // 添加动画完成标志
@@ -21,8 +20,6 @@ namespace StudentInfoSystem.UI.Views
         private bool _cardAnimationCompleted;
 
         // 修改动画时间常量
-        private const int ParticleDurationMs = 1500; // 延长粒子动画
-        private const int CardFormationDelayMs = 1500; // 增加延迟
         private const int CardDurationMs = 1200; // 延长卡片动画
 
         private const int ParticleCount = 100; // 增加到100个粒子
@@ -95,12 +92,9 @@ namespace StudentInfoSystem.UI.Views
 
         public void StartParticleConvergence()
         {
-            const int spreadRadius = 150;
+            const int spreadRadius = 170;
             var centerX = Width / 2;
             var centerY = Height / 2;
-
-            // 动画完成计数器
-            int completedCount = 0;
 
             foreach (var particle in _particles)
             {
@@ -179,16 +173,6 @@ namespace StudentInfoSystem.UI.Views
 
                 // 随机延迟启动
                 storyboard.BeginTime = TimeSpan.FromMilliseconds(_random.Next(0, 400));
-
-                // 添加完成回调
-                storyboard.Completed += (s, e) =>
-                {
-                    if (Interlocked.Increment(ref completedCount) == _particles.Count-10)
-                    {
-                        Dispatcher.BeginInvoke(() => ParticleAnimationCompleted?.Invoke());
-                    }
-                };
-
                 storyboard.Begin();
             }
         }
@@ -202,10 +186,10 @@ namespace StudentInfoSystem.UI.Views
             Card.RenderTransformOrigin = new Point(0.5, 0.5);
 
             // 初始状态：卡片尺寸为0（从中心缩放）
-            Card.RenderTransform = new ScaleTransform(0.1, 0.1);
+            Card.RenderTransform = new ScaleTransform(0.08, 0.08);
 
             // 缩放动画（从0到1）
-            var scaleAnimation = new DoubleAnimation(0.1, 1, TimeSpan.FromMilliseconds(CardDurationMs))
+            var scaleAnimation = new DoubleAnimation(0.08, 1, TimeSpan.FromMilliseconds(CardDurationMs))
             {
                 EasingFunction = new ElasticEase { Oscillations = 2, Springiness = 6 }
             };
