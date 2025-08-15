@@ -25,8 +25,9 @@ namespace StudentInfoSystem.UI.Views
         private const int CardFormationDelayMs = 1500; // 增加延迟
         private const int CardDurationMs = 1200; // 延长卡片动画
 
-        private const int ParticleCount = 30;
+        private const int ParticleCount = 100; // 增加到100个粒子
         private readonly List<Ellipse> _particles = new();
+        private readonly Random _random = new();
 
         private readonly DoubleAnimation _progressAnimation = new()
         {
@@ -52,44 +53,63 @@ namespace StudentInfoSystem.UI.Views
         }
         private void InitializeParticles()
         {
-            var random = new Random();
+            // 预定义几种更饱和的颜色
+            Color[] colors = {
+        Color.FromArgb(230, 3, 218, 198),   // 饱和青色
+        Color.FromArgb(220, 187, 134, 252),  // 饱和紫色
+        Color.FromArgb(200, 79, 109, 245),   // 饱和蓝色
+        Color.FromArgb(240, 255, 107, 107)  // 添加暖色调粒子
+    };
+
             for (int i = 0; i < ParticleCount; i++)
             {
+                // 随机选择颜色
+                Color color = colors[_random.Next(colors.Length)];
+
+                // 增加粒子大小范围(3-12像素)
+                int size = _random.Next(3, 13);
+                bool isLargeParticle = _random.NextDouble() > 0.8; // 20%的大粒子
+
                 var ellipse = new Ellipse
                 {
-                    Width = random.Next(2, 8),
-                    Height = random.Next(2, 8),
+                    Width = size,
+                    Height = size,
                     Opacity = 0,
                     RenderTransform = new ScaleTransform(),
                     Fill = new RadialGradientBrush
                     {
                         GradientStops =
                 {
-                    new GradientStop(Color.FromArgb(180, 3, 218, 198), 0),
-                    new GradientStop(Color.FromArgb(100, 187, 134, 252), 0.5),
-                    new GradientStop(Colors.Transparent, 1)
+                    new GradientStop(Color.FromArgb(255, color.R, color.G, color.B), 0),
+                    new GradientStop(color, 0.5),
+                    new GradientStop(Color.FromArgb(100, color.R, color.G, color.B), 1)
                 }
-                    }
+                    },
+                    Effect = new BlurEffect { Radius = isLargeParticle ? 5 : 2 } // 大粒子添加更多模糊
                 };
 
                 ParticleContainer.Items.Add(ellipse);
                 _particles.Add(ellipse);
             }
         }
+
         public void StartParticleConvergence()
         {
             const int spreadRadius = 150;
             var centerX = Width / 2;
             var centerY = Height / 2;
-            var random = new Random();
 
             // 动画完成计数器
             int completedCount = 0;
 
             foreach (var particle in _particles)
             {
-                double startX = centerX + random.Next(-spreadRadius, spreadRadius);
-                double startY = centerY + random.Next(-spreadRadius, spreadRadius);
+                // 增加粒子分布密度（中心区域粒子更多）
+                double angle = _random.NextDouble() * Math.PI * 2;
+                double distance = _random.NextDouble() * spreadRadius;
+
+                double startX = centerX + Math.Cos(angle) * distance;
+                double startY = centerY + Math.Sin(angle) * distance;
 
                 Canvas.SetLeft(particle, startX);
                 Canvas.SetTop(particle, startY);
@@ -97,33 +117,43 @@ namespace StudentInfoSystem.UI.Views
 
                 var storyboard = new Storyboard();
 
-                // X轴移动
+                // X轴移动 - 增加速度变化
+                double duration = _random.Next(600, 1000);
                 var moveX = new DoubleAnimation(startX, centerX,
-                    TimeSpan.FromMilliseconds(random.Next(800, 1200)))
+                    TimeSpan.FromMilliseconds(duration))
                 {
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
                 };
 
-                // Y轴移动
+                // Y轴移动 - 与X轴不同时长创造更自然效果
                 var moveY = new DoubleAnimation(startY, centerY,
-                    TimeSpan.FromMilliseconds(random.Next(1000, 1400)))
+                    TimeSpan.FromMilliseconds(duration * _random.NextDouble() + 300))
                 {
                     EasingFunction = new CircleEase { EasingMode = EasingMode.EaseIn }
                 };
 
-                // 淡入淡出效果
+                // 淡入淡出效果 - 增加透明度变化幅度
                 var fade = new DoubleAnimationUsingKeyFrames();
                 fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-                fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(300))));
-                fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(700))));
-                fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1000))));
+                fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(200))));
+                fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(600))));
+                fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(800))));
 
-                // 关键修复：创建两个独立的缩放动画
-                var scaleX = new DoubleAnimation(1, 0.2,
-                    TimeSpan.FromMilliseconds(random.Next(800, 1200)));
+                // 缩放效果 - 粒子汇聚时缩小
+                double scaleEnd = _random.NextDouble() * 0.3 + 0.1;
+                var scaleX = new DoubleAnimation(1, scaleEnd,
+                    TimeSpan.FromMilliseconds(duration));
+                var scaleY = new DoubleAnimation(1, scaleEnd,
+                    TimeSpan.FromMilliseconds(duration));
 
-                var scaleY = new DoubleAnimation(1, 0.2,
-                    TimeSpan.FromMilliseconds(random.Next(800, 1200)));
+                // 添加颜色强化动画（汇聚过程中变亮）
+                var colorAnim = new ColorAnimation(
+                    ((RadialGradientBrush)particle.Fill).GradientStops[0].Color,
+                    Colors.White,
+                    TimeSpan.FromMilliseconds(duration / 2));
+
+                colorAnim.AutoReverse = true;
+                colorAnim.RepeatBehavior = new RepeatBehavior(2);
 
                 // 添加到故事板
                 storyboard.Children.Add(moveX);
@@ -131,28 +161,29 @@ namespace StudentInfoSystem.UI.Views
                 storyboard.Children.Add(fade);
                 storyboard.Children.Add(scaleX);
                 storyboard.Children.Add(scaleY);
+                storyboard.Children.Add(colorAnim);
 
                 Storyboard.SetTarget(moveX, particle);
                 Storyboard.SetTarget(moveY, particle);
                 Storyboard.SetTarget(fade, particle);
                 Storyboard.SetTarget(scaleX, particle.RenderTransform);
                 Storyboard.SetTarget(scaleY, particle.RenderTransform);
+                Storyboard.SetTarget(colorAnim, ((RadialGradientBrush)particle.Fill).GradientStops[0]);
 
                 Storyboard.SetTargetProperty(moveX, new PropertyPath(Canvas.LeftProperty));
                 Storyboard.SetTargetProperty(moveY, new PropertyPath(Canvas.TopProperty));
                 Storyboard.SetTargetProperty(fade, new PropertyPath(OpacityProperty));
-
-                // 关键修复：分别设置X和Y的缩放路径
                 Storyboard.SetTargetProperty(scaleX, new PropertyPath(ScaleTransform.ScaleXProperty));
                 Storyboard.SetTargetProperty(scaleY, new PropertyPath(ScaleTransform.ScaleYProperty));
+                Storyboard.SetTargetProperty(colorAnim, new PropertyPath(GradientStop.ColorProperty));
 
                 // 随机延迟启动
-                storyboard.BeginTime = TimeSpan.FromMilliseconds(random.Next(0, 300));
+                storyboard.BeginTime = TimeSpan.FromMilliseconds(_random.Next(0, 400));
 
                 // 添加完成回调
                 storyboard.Completed += (s, e) =>
                 {
-                    if (Interlocked.Increment(ref completedCount) == _particles.Count)
+                    if (Interlocked.Increment(ref completedCount) == _particles.Count-10)
                     {
                         Dispatcher.BeginInvoke(() => ParticleAnimationCompleted?.Invoke());
                     }
