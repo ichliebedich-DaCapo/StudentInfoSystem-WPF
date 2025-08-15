@@ -66,28 +66,25 @@ namespace StudentInfoSystem.UI.Services
             });
 
             // 阶段4: 确保最小显示时间（增加进度动画）
-
-            async Task UpdateProgressAsync(int i)
-            {
-                UpdateProgress(i, $"启动中...({i}%)");
-            }
-
             var elapsed = DateTime.Now - _startTime;
             var minDisplayTime = TimeSpan.FromSeconds(3);
             var remaining = minDisplayTime - elapsed;
             if (remaining > TimeSpan.Zero)
             {
-                for (int i = 81; i < 99; i += 2)
+                for (int i = 81; i <= 99; i += 1)
                 {
-                    await Task.WhenAll(UpdateProgressAsync(i),
-                        Task.Delay(100)
+                    await Task.WhenAll(UpdateProgressAsync(i, $"启动中...({i}%)"),
+                        Task.Delay(50)
                         );
                 }
             }
 
-            await ExecuteUiTask(100, "启动完成", async () => {
+
+            await Task.WhenAll(ExecuteUiTask(100, "启动完成", () => {
                 _postLoadActions?.Invoke();
-            });
+            }),
+                Task.Delay(200)
+             );
         }
 
         private void UpdateProgress(int progress, string message = "")
@@ -95,6 +92,14 @@ namespace StudentInfoSystem.UI.Services
             // 通过UI线程更新进度
 
             Application.Current.Dispatcher.Invoke(() =>
+            {
+                _splashScreen.UpdateProgress(progress);
+                // 如果需要更新状态文本，在此处添加
+            });
+        }
+        private async Task UpdateProgressAsync(int progress, string message = "")
+        {
+            await Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 _splashScreen.UpdateProgress(progress);
                 // 如果需要更新状态文本，在此处添加
