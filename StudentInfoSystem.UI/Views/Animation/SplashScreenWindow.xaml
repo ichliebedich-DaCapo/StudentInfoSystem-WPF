@@ -108,12 +108,15 @@
             </Border>
 
             <!-- 汇聚粒子（6个不同颜色的粒子） -->
-            <Ellipse x:Name="Particle1" Width="40" Height="40" Fill="#FF03DAC6" Opacity="0"/>
-            <Ellipse x:Name="Particle2" Width="40" Height="40" Fill="#FFBB86FC" Opacity="0"/>
-            <Ellipse x:Name="Particle3" Width="40" Height="40" Fill="#FF4F6DF5" Opacity="0"/>
-            <Ellipse x:Name="Particle4" Width="40" Height="40" Fill="#FF03DAC6" Opacity="0"/>
-            <Ellipse x:Name="Particle5" Width="40" Height="40" Fill="#FFBB86FC" Opacity="0"/>
-            <Ellipse x:Name="Particle6" Width="40" Height="40" Fill="#FF4F6DF5" Opacity="0"/>
+            <!-- 替换原有的6个Ellipse定义 -->
+            <ItemsControl x:Name="ParticleContainer">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas/>
+                        <!-- 粒子容器 -->
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
         </Canvas>
     </Grid>
 

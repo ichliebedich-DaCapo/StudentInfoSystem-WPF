@@ -25,6 +25,9 @@ namespace StudentInfoSystem.UI.Views
         private const int CardFormationDelayMs = 1500; // 增加延迟
         private const int CardDurationMs = 1200; // 延长卡片动画
 
+        private const int ParticleCount = 30;
+        private readonly List<Ellipse> _particles = new();
+
         private readonly DoubleAnimation _progressAnimation = new()
         {
             Duration = TimeSpan.FromMilliseconds(500),
@@ -44,83 +47,117 @@ namespace StudentInfoSystem.UI.Views
             // 初始隐藏卡片和进度条（重要！）
             Card.Opacity = 0;
             ProgressTrack.Opacity = 0;
+
+            InitializeParticles();
+        }
+        private void InitializeParticles()
+        {
+            var random = new Random();
+            for (int i = 0; i < ParticleCount; i++)
+            {
+                var ellipse = new Ellipse
+                {
+                    Width = random.Next(2, 8),
+                    Height = random.Next(2, 8),
+                    Opacity = 0,
+                    RenderTransform = new ScaleTransform(),
+                    Fill = new RadialGradientBrush
+                    {
+                        GradientStops =
+                {
+                    new GradientStop(Color.FromArgb(180, 3, 218, 198), 0),
+                    new GradientStop(Color.FromArgb(100, 187, 134, 252), 0.5),
+                    new GradientStop(Colors.Transparent, 1)
+                }
+                    }
+                };
+
+                ParticleContainer.Items.Add(ellipse);
+                _particles.Add(ellipse);
+            }
         }
         public void StartParticleConvergence()
         {
-            // 设置粒子初始位置（屏幕边缘）
-            SetParticlePosition(Particle1, 100, 100);
-            SetParticlePosition(Particle2, 700, 100);
-            SetParticlePosition(Particle3, 100, 500);
-            SetParticlePosition(Particle4, 700, 500);
-            SetParticlePosition(Particle5, 50, 300);
-            SetParticlePosition(Particle6, 750, 300);
-            var particles = new[] { Particle1, Particle2, Particle3, Particle4, Particle5, Particle6 };
+            const int spreadRadius = 150;
+            var centerX = Width / 2;
+            var centerY = Height / 2;
+            var random = new Random();
 
-            foreach (var particle in particles)
+            // 动画完成计数器
+            int completedCount = 0;
+
+            foreach (var particle in _particles)
             {
-                // 预先设置好所有变换属性
-                particle.RenderTransform = new ScaleTransform();
+                double startX = centerX + random.Next(-spreadRadius, spreadRadius);
+                double startY = centerY + random.Next(-spreadRadius, spreadRadius);
+
+                Canvas.SetLeft(particle, startX);
+                Canvas.SetTop(particle, startY);
                 particle.Opacity = 1;
-            }
 
-            // 添加动画完成回调
-            // 重置计数器
-            int _particlesCompletedCount = 0;
-
-            // 正确计算窗口中心
-            double centerX = this.Width / 2;
-            double centerY = this.Height / 2;
-
-            foreach (var particle in particles)
-            {
-                // 创建组合动画故事板
                 var storyboard = new Storyboard();
 
-                // 移动动画（X轴）
-                var moveX = new DoubleAnimation(Canvas.GetLeft(particle), centerX,
-                    TimeSpan.FromMilliseconds(ParticleDurationMs))
+                // X轴移动
+                var moveX = new DoubleAnimation(startX, centerX,
+                    TimeSpan.FromMilliseconds(random.Next(800, 1200)))
                 {
-                    EasingFunction = new ElasticEase { Oscillations = 1, Springiness = 4 }
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
                 };
-                Storyboard.SetTarget(moveX, particle);
-                Storyboard.SetTargetProperty(moveX, new PropertyPath(Canvas.LeftProperty));
 
-                // 移动动画（Y轴）
-                var moveY = moveX.Clone();
-                moveY.To = centerY;
-                Storyboard.SetTarget(moveY, particle);
-                Storyboard.SetTargetProperty(moveY, new PropertyPath(Canvas.TopProperty));
+                // Y轴移动
+                var moveY = new DoubleAnimation(startY, centerY,
+                    TimeSpan.FromMilliseconds(random.Next(1000, 1400)))
+                {
+                    EasingFunction = new CircleEase { EasingMode = EasingMode.EaseIn }
+                };
 
-                // 缩放动画
-                var scale = new DoubleAnimation(1, 0.1, TimeSpan.FromMilliseconds(ParticleDurationMs));
-                var transform = new ScaleTransform();
-                particle.RenderTransform = transform;
-                Storyboard.SetTarget(scale, transform);
-                Storyboard.SetTargetProperty(scale, new PropertyPath(ScaleTransform.ScaleXProperty));
+                // 淡入淡出效果
+                var fade = new DoubleAnimationUsingKeyFrames();
+                fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+                fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(300))));
+                fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(700))));
+                fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1000))));
+
+                // 关键修复：创建两个独立的缩放动画
+                var scaleX = new DoubleAnimation(1, 0.2,
+                    TimeSpan.FromMilliseconds(random.Next(800, 1200)));
+
+                var scaleY = new DoubleAnimation(1, 0.2,
+                    TimeSpan.FromMilliseconds(random.Next(800, 1200)));
 
                 // 添加到故事板
                 storyboard.Children.Add(moveX);
                 storyboard.Children.Add(moveY);
-                storyboard.Children.Add(scale);
+                storyboard.Children.Add(fade);
+                storyboard.Children.Add(scaleX);
+                storyboard.Children.Add(scaleY);
 
-                // 监听故事板完成事件
+                Storyboard.SetTarget(moveX, particle);
+                Storyboard.SetTarget(moveY, particle);
+                Storyboard.SetTarget(fade, particle);
+                Storyboard.SetTarget(scaleX, particle.RenderTransform);
+                Storyboard.SetTarget(scaleY, particle.RenderTransform);
+
+                Storyboard.SetTargetProperty(moveX, new PropertyPath(Canvas.LeftProperty));
+                Storyboard.SetTargetProperty(moveY, new PropertyPath(Canvas.TopProperty));
+                Storyboard.SetTargetProperty(fade, new PropertyPath(OpacityProperty));
+
+                // 关键修复：分别设置X和Y的缩放路径
+                Storyboard.SetTargetProperty(scaleX, new PropertyPath(ScaleTransform.ScaleXProperty));
+                Storyboard.SetTargetProperty(scaleY, new PropertyPath(ScaleTransform.ScaleYProperty));
+
+                // 随机延迟启动
+                storyboard.BeginTime = TimeSpan.FromMilliseconds(random.Next(0, 300));
+
+                // 添加完成回调
                 storyboard.Completed += (s, e) =>
                 {
-                    if (Interlocked.Increment(ref _particlesCompletedCount) == particles.Length)
+                    if (Interlocked.Increment(ref completedCount) == _particles.Count)
                     {
-                        Dispatcher.BeginInvoke(() =>
-                        {
-                            // 关闭所有粒子效果
-                            foreach (var particle in particles)
-                            {
-                                particle.Opacity = 0;
-                            }
-                            ParticleAnimationCompleted?.Invoke();
-                        });
+                        Dispatcher.BeginInvoke(() => ParticleAnimationCompleted?.Invoke());
                     }
                 };
 
-                // 启动故事板
                 storyboard.Begin();
             }
         }
