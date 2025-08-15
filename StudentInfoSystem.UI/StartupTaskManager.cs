@@ -120,10 +120,15 @@ namespace StudentInfoSystem.UI.Services
         // 辅助方法：UI线程执行
         private async Task ExecuteUiTask(int progress, string message, Action action)
         {
-            await Application.Current.Dispatcher.InvokeAsync(() =>
-                UpdateProgress(progress, message)
-            );
-            await Application.Current.Dispatcher.InvokeAsync(action);
+            async Task tempUITask()
+            {
+                await Application.Current.Dispatcher.InvokeAsync(action);
+            }
+            // 确保每一个进度都必须能看到
+            await Task.WhenAll( UpdateProgressAsync(progress, message),
+                tempUITask(),
+                Task.Delay(200)
+                );
         }
     }
 }
