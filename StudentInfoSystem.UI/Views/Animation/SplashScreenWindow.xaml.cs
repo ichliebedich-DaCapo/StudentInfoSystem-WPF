@@ -164,12 +164,13 @@ namespace StudentInfoSystem.UI.Views
             GlowEffect.BeginAnimation(Canvas.LeftProperty, glowMove);
         }
 
-        public void UpdateProgress(double value)
+        public void UpdateProgress(double value, string message = "")
         {
             // 更新进度条宽度（0-300范围）
             var progressWidth = value * 3;
             _progressAnimation.To = progressWidth;
             ProgressText.Text = $"{value:0}%"; // 更新百分比
+            StatusTextBlock.Text = message;
             // 添加光效位置同步
             Canvas.SetLeft(GlowEffect, value * 300 - 10);
             ProgressTrack.BeginAnimation(WidthProperty, _progressAnimation);

@@ -43,15 +43,15 @@ namespace StudentInfoSystem.UI.Services
             // 立即启动卡片动画
             Application.Current.Dispatcher.Invoke(() => _splashScreen.StartCardFormation());
 
+            await cardAnimationTask.Task;
+
             // 阶段2: 并行执行后台任务和等待卡片动画
-            await Task.WhenAll(ExecuteBackgroundTask(20, "启动模块...", () => {
+            await ExecuteBackgroundTask(20, "启动模块...", () => {
                 // 在后台线程执行耗时操作
                 _startTime = DateTime.Now;
                 var bootstrapper = new Bootstrapper();
                 bootstrapper.Start();
-            }),
-                cardAnimationTask.Task
-            );
+            });
 
 
             // 阶段3: 更新进度（主线程操作）
@@ -70,9 +70,9 @@ namespace StudentInfoSystem.UI.Services
             var remaining = minDisplayTime - elapsed;
             if (remaining > TimeSpan.Zero)
             {
-                for (int i = 80; i <= 99; i += 1)
+                for (int i = 90; i <= 99; i += 1)
                 {
-                    await UpdateProgressAsync(i, $"启动中...({i}%)");
+                    await UpdateProgressAsync(i, $"启动中...");
                     await Task.Delay(40); // 直接等待，无需Task.WhenAll
                 }
             }
@@ -88,7 +88,7 @@ namespace StudentInfoSystem.UI.Services
         {
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
-                _splashScreen.UpdateProgress(progress);
+                _splashScreen.UpdateProgress(progress,message);
                 // 如果需要更新状态文本，在此处添加
             });
         }
