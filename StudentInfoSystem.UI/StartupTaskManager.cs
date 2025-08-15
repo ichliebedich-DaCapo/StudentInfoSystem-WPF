@@ -33,16 +33,15 @@ namespace StudentInfoSystem.UI.Services
             _splashScreen.ParticleAnimationCompleted += () => particleAnimationTask.TrySetResult(true);
             _splashScreen.CardAnimationCompleted += () => cardAnimationTask.TrySetResult(true);
 
+            // 粒子汇聚为卡片后，开始正式加载资源
+            await particleAnimationTask.Task;
             // 阶段1: 后台初始化（等待粒子动画完成）
-            await Task.WhenAll(
-                ExecuteBackgroundTask(20, "初始化系统模块...", () =>
+            await ExecuteBackgroundTask(20, "初始化系统模块...", () =>
                 {
                     _startTime = DateTime.Now;
                     var bootstrapper = new Bootstrapper();
                     bootstrapper.Start();
-                }),
-                particleAnimationTask.Task
-            );
+                });
 
             // 阶段2: 资源加载（等待卡片动画完成）
             await Task.WhenAll(

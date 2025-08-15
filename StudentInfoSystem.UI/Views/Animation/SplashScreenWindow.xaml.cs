@@ -20,7 +20,7 @@ namespace StudentInfoSystem.UI.Views
 
         // 修改动画时间常量
         private const int ParticleDurationMs = 1500; // 延长粒子动画
-        private const int CardFormationDelayMs = 1600; // 增加延迟
+        private const int CardFormationDelayMs = 1500; // 增加延迟
         private const int CardDurationMs = 1000; // 延长卡片动画
 
         private readonly DoubleAnimation _progressAnimation = new()
@@ -43,24 +43,12 @@ namespace StudentInfoSystem.UI.Views
             _particleAnimationCompleted = false;
             _cardAnimationCompleted = false;
 
-            // 0. 初始隐藏卡片和进度条（重要！）
+            // 初始隐藏卡片和进度条（重要！）
             Card.Opacity = 0;
             ProgressTrack.Opacity = 0;
 
-            // 1. 粒子汇聚动画
+            // 粒子汇聚动画
             StartParticleConvergence();
-
-            // 2. 卡片形成动画（延迟启动）
-            var cardTimer = new DispatcherTimer
-            {
-                Interval = TimeSpan.FromMilliseconds(CardFormationDelayMs)
-            };
-            cardTimer.Tick += (s, e) =>
-            {
-                cardTimer.Stop();
-                StartCardFormation();
-            };
-            cardTimer.Start();
         }
 
         private void StartParticleConvergence()
@@ -82,11 +70,10 @@ namespace StudentInfoSystem.UI.Views
                 if (++completionCount == 6)
                 {
                     _particleAnimationCompleted = true;
-                    ParticleAnimationCompleted?.Invoke(); // 触发事件
+                    ParticleAnimationCompleted?.Invoke();
 
-                    // 粒子完成后显示进度条
-                    ProgressTrack.BeginAnimation(OpacityProperty,
-                        new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(300)));
+                    // 直接启动卡片动画（移除定时器）
+                    StartCardFormation();
                 }
             };
 
