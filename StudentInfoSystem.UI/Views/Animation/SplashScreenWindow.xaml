@@ -28,12 +28,12 @@
                     Effect="{StaticResource CardShadow}">
                 <StackPanel Margin="30" HorizontalAlignment="Center">
                     <!-- Logo -->
-                    <Grid x:Name="LogoContainer" Width="140" Height="140" 
+                    <Grid x:Name="LogoContainer" Width="140" Height="140" Margin="20"
       HorizontalAlignment="Center" VerticalAlignment="Center">
 
                         <!-- 三层光晕效果 -->
-                        <!-- 第一层：蓝色外光晕 -->
-                        <Border Width="140" Height="140" CornerRadius="20">
+                        <!-- 第一层：基础发光（蓝色光晕） -->
+                        <Border Width="150" Height="150" CornerRadius="70">
                             <Border.Effect>
                                 <BlurEffect Radius="20"/>
                             </Border.Effect>
@@ -45,8 +45,8 @@
                             </Border.Background>
                         </Border>
 
-                        <!-- 第二层：紫色中光晕 -->
-                        <Border Width="130" Height="130" CornerRadius="18">
+                        <!-- 第二层：紫色光晕增强 -->
+                        <Border Width="140" Height="140" CornerRadius="60">
                             <Border.Effect>
                                 <BlurEffect Radius="15"/>
                             </Border.Effect>
@@ -60,14 +60,21 @@
 
                         <!-- 第三层：Logo主体 -->
                         <Border x:Name="LogoBorder" Width="120" Height="120" 
-            CornerRadius="18" Background="#FF0A0A2A" 
-            Padding="5">
+                        CornerRadius="18" Background="#FF0A0A2A" Padding="5">
                             <!-- 圆角裁剪 -->
                             <Image x:Name="MainLogo" Source="/Resources/Images/logo.png" 
-               Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                            Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                                 <Image.Clip>
                                     <RectangleGeometry Rect="0,0,110,110" RadiusX="15" RadiusY="15"/>
                                 </Image.Clip>
+                                <Image.Effect>
+                                    <!-- 直接作用于Logo的发光效果 -->
+                                    <DropShadowEffect BlurRadius="25" 
+                                      Color="#FF8A2BE2" 
+                                      Opacity="0.9"
+                                      ShadowDepth="0"
+                                      Direction="0"/>
+                                </Image.Effect>
                             </Image>
                         </Border>
 
@@ -82,7 +89,7 @@
                     </Grid>
 
                     <!-- 进度条容器 -->
-                    <Grid Width="300" Height="12" Margin="0,50,0,20">
+                    <Grid Width="300" Height="12" Margin="0,10,0,20">
                         <!-- 新增状态文本 -->
                         <TextBlock x:Name="StatusTextBlock"
                            Text=""
