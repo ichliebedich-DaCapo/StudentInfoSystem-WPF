@@ -63,11 +63,12 @@ namespace StudentInfoSystem.UI.Views
             {
                 // 预先设置好所有变换属性
                 particle.RenderTransform = new ScaleTransform();
-                particle.Opacity = 0;
+                particle.Opacity = 1;
             }
 
             // 添加动画完成回调
-            int completedCount = 0;
+            // 重置计数器
+            int _particlesCompletedCount = 0;
             var completionSource = new TaskCompletionSource<bool>();
 
             // ==== 正确计算窗口中心 ====
@@ -76,48 +77,52 @@ namespace StudentInfoSystem.UI.Views
 
             foreach (var particle in particles)
             {
-                // 淡入
-                var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(300));
-                particle.BeginAnimation(Ellipse.OpacityProperty, fadeIn);
+                // 创建组合动画故事板
+                var storyboard = new Storyboard();
 
-                // 移动+缩放
-                var x = Canvas.GetLeft(particle);
-                var y = Canvas.GetTop(particle);
-
-                var moveX = new DoubleAnimation(x, centerX, TimeSpan.FromMilliseconds(ParticleDurationMs))
+                // 移动动画（X轴）
+                var moveX = new DoubleAnimation(Canvas.GetLeft(particle), centerX,
+                    TimeSpan.FromMilliseconds(ParticleDurationMs))
                 {
                     EasingFunction = new ElasticEase { Oscillations = 1, Springiness = 4 }
                 };
+                Storyboard.SetTarget(moveX, particle);
+                Storyboard.SetTargetProperty(moveX, new PropertyPath(Canvas.LeftProperty));
 
-                var moveY = new DoubleAnimation(y, centerY, TimeSpan.FromMilliseconds(ParticleDurationMs))
-                {
-                    EasingFunction = new ElasticEase { Oscillations = 1, Springiness = 4 }
-                };
+                // 移动动画（Y轴）
+                var moveY = moveX.Clone();
+                moveY.To = centerY;
+                Storyboard.SetTarget(moveY, particle);
+                Storyboard.SetTargetProperty(moveY, new PropertyPath(Canvas.TopProperty));
 
+                // 缩放动画
                 var scale = new DoubleAnimation(1, 0.1, TimeSpan.FromMilliseconds(ParticleDurationMs));
+                var transform = new ScaleTransform();
+                particle.RenderTransform = transform;
+                Storyboard.SetTarget(scale, transform);
+                Storyboard.SetTargetProperty(scale, new PropertyPath(ScaleTransform.ScaleXProperty));
 
-                particle.BeginAnimation(Canvas.LeftProperty, moveX);
-                particle.BeginAnimation(Canvas.TopProperty, moveY);
-                particle.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scale);
-                particle.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scale);
+                // 添加到故事板
+                storyboard.Children.Add(moveX);
+                storyboard.Children.Add(moveY);
+                storyboard.Children.Add(scale);
 
-                // 添加动画完成事件
-                scale.Completed += (s, e) =>
+                // 监听故事板完成事件
+                storyboard.Completed += (s, e) =>
                 {
-                    // 他妈根本就不执行这个动画完成事件，傻逼玩意
-                    IsParticleAnimationCompleted = true;
-                    if (Interlocked.Increment(ref completedCount) == particles.Length)
+                    if (Interlocked.Increment(ref _particlesCompletedCount) == particles.Length)
                     {
-                        // 确保在主线程触发事件
                         Dispatcher.BeginInvoke(() =>
                         {
-                            Debug.WriteLine("所有粒子动画完成");
+                            IsParticleAnimationCompleted = true;
                             ParticleAnimationCompleted?.Invoke();
-                            
                             completionSource.TrySetResult(true);
                         });
                     }
                 };
+
+                // 启动故事板
+                storyboard.Begin();
             }
         }
 

@@ -15,12 +15,11 @@ namespace StudentInfoSystem.UI.Services
         private  DateTime _startTime;
 
         public StartupTaskManager(
+            SplashScreenWindow splashScreen,
             Action mainWindowInitializer,
             Action postLoadActions)
         {
-            // 创建启动窗口
-            _splashScreen = new SplashScreenWindow();
-            _splashScreen.Show();
+            _splashScreen = splashScreen;
             _mainWindowInitializer = mainWindowInitializer;
             _postLoadActions = postLoadActions;
         }
@@ -97,7 +96,7 @@ namespace StudentInfoSystem.UI.Services
             await ExecuteUiTask(100, "启动完成", async () => {
                 await Task.Delay(200);
                 _postLoadActions?.Invoke();
-                _splashScreen.Close();
+                
             });
         }
 

@@ -22,22 +22,24 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-
+        // 创建启动窗口
+        var splashScreen = new SplashScreenWindow();
+        splashScreen.Show();
 
         // 创建任务管理器
         var taskManager = new StartupTaskManager(
+            splashScreen,
             InitializeMainWindow,
             () => {
                 // 启动后执行的操作
                 ThemeService.ApplyTheme(AppSettings.Instance.IsDarkTheme);
+                splashScreen.Close();
+                Application.Current.MainWindow?.Show();
             }
         );
 
         // 在后台线程启动加载
-        Task.Run(async () => {
-            await taskManager.StartAsync();
-            Application.Current.MainWindow?.Show();
-        });
+        Task.Run( () => taskManager.StartAsync());
     }
 
     protected override void OnExit(ExitEventArgs e)
