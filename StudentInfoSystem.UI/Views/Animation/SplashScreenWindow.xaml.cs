@@ -147,7 +147,7 @@ namespace StudentInfoSystem.UI.Views
             Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
             Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleX.Clone());
 
-            StartGlowAnimation();
+            //StartGlowAnimation();
         }
         private void StartGlowAnimation()
         {

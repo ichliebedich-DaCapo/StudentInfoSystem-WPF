@@ -29,8 +29,14 @@
                 <StackPanel Margin="20" HorizontalAlignment="Center">
                     <!-- Logo -->
                     <Viewbox Width="120" Height="120" Margin="0,10,0,30">
-                        <Path Data="M50,0 L75,50 L100,0 M0,100 L25,50 L50,100 M100,100 L75,50 L50,100" 
-                              Stroke="#FF03DAC6" StrokeThickness="8"/>
+                        <!-- 使用Image控件显示JPEG -->
+                        <Image Source="/Resources/Images/logo.png">
+                            <Image.Effect>
+                                <DropShadowEffect BlurRadius="15" 
+                              Color="#FF03DAC6" 
+                              Opacity="0.8"/>
+                            </Image.Effect>
+                        </Image>
                     </Viewbox>
 
                     <!-- 进度条容器 -->
