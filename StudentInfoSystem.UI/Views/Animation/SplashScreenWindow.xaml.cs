@@ -147,21 +147,32 @@ namespace StudentInfoSystem.UI.Views
             Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
             Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleX.Clone());
 
-            //StartGlowAnimation();
+            StartGlowAnimation();
         }
         private void StartGlowAnimation()
         {
-            // 确保光效可见
-            GlowEffect.Opacity = 1;
+            // 获取外层Grid
+            Grid? glowContainer = FindName("Grid_Logo") as Grid; // 给外层Grid添加x:Name="GlowContainer"
 
-            // 光效移动动画
-            var glowMove = new DoubleAnimation(-20, 320, TimeSpan.FromSeconds(1.5))
+            // 创建呼吸动画
+            var glowAnimation = new DoubleAnimation
             {
+                From = 0.7,
+                To = 1.0,
+                Duration = TimeSpan.FromSeconds(1.5),
+                AutoReverse = true,
                 RepeatBehavior = RepeatBehavior.Forever,
-                AutoReverse = true
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
             };
 
-            GlowEffect.BeginAnimation(Canvas.LeftProperty, glowMove);
+            // 应用动画到所有发光层
+            if (glowContainer != null)
+            {
+                foreach (var child in glowContainer.Children.OfType<Border>())
+                {
+                    child.BeginAnimation(OpacityProperty, glowAnimation);
+                }
+            }
         }
 
         public void UpdateProgress(double value, string message = "")
