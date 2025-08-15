@@ -33,27 +33,28 @@ namespace StudentInfoSystem.UI.Services
             _splashScreen.ParticleAnimationCompleted += () => particleAnimationTask.TrySetResult(true);
             _splashScreen.CardAnimationCompleted += () => cardAnimationTask.TrySetResult(true);
 
-            // 粒子汇聚为卡片后，开始正式加载资源
+            // 阶段1: 仅等待粒子动画完成（不启动后台任务）
             await particleAnimationTask.Task;
-            // 2. 启动卡片动画
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-                _splashScreen.StartCardFormation();
-            });
 
-            // 阶段1: 后台初始化（等待粒子动画完成）
-            await Task.WhenAll(ExecuteBackgroundTask(20, "初始化系统模块...", () =>
+            // 立即启动卡片动画
+            Application.Current.Dispatcher.Invoke(() => _splashScreen.StartCardFormation());
+
+            // 阶段2: 并行执行后台任务和等待卡片动画
+            await Task.WhenAll(
+                Task.Run(() => // 在后台线程执行耗时操作
                 {
                     _startTime = DateTime.Now;
                     var bootstrapper = new Bootstrapper();
                     bootstrapper.Start();
-                }), cardAnimationTask.Task);
+                }),
+                cardAnimationTask.Task
+            );
 
 
-            // 阶段2: 资源加载（等待卡片动画完成）
+            // 阶段3: 更新进度（主线程操作）
             await ExecuteUiTask(40, "加载资源...", () => ThemeService.PreloadResources());
 
-            // 阶段3: 主窗口初始化（增加中间进度）
+            // 阶段4: 主窗口初始化（增加中间进度）
             await ExecuteUiTask(60, "准备主界面...", () =>
             {
                 _mainWindowInitializer();

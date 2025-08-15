@@ -82,14 +82,8 @@ namespace StudentInfoSystem.UI.Views
             };
 
             // ==== 正确计算窗口中心 ====
-            double centerX = this.ActualWidth / 2;
-            double centerY = this.ActualHeight / 2;
-
-            // 处理可能的0值（窗口未渲染时）
-            if (centerX == 0) centerX = this.Width / 2;
-            if (centerY == 0) centerY = this.Height / 2;
-            if (centerX == 0) centerX = 400; // 默认值
-            if (centerY == 0) centerY = 300; // 默认值
+            double centerX = this.Width / 2;
+            double centerY = this.Height / 2;
 
             foreach (var particle in particles)
             {
