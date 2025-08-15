@@ -70,8 +70,9 @@ namespace StudentInfoSystem.UI.Services
                     // 平滑增加进度（每100ms增加1%）
                     for (int i = 81; i <= 99; i++)
                     {
-                        await Task.Delay(100);
+                        
                         UpdateProgress(i, $"启动中...({i}%)");
+                        await Task.Delay(100);
                     }
                 }
             });

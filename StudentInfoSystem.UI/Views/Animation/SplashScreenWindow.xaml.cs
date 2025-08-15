@@ -51,8 +51,10 @@ namespace StudentInfoSystem.UI.Views
             StartParticleConvergence();
 
             // 2. 卡片形成动画（延迟启动）
-            var cardTimer = new DispatcherTimer();
-            cardTimer.Interval = TimeSpan.FromMilliseconds(CardFormationDelayMs);
+            var cardTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(CardFormationDelayMs)
+            };
             cardTimer.Tick += (s, e) =>
             {
                 cardTimer.Stop();
@@ -88,9 +90,15 @@ namespace StudentInfoSystem.UI.Views
                 }
             };
 
-            // 动态计算窗口中心（替代硬编码350,300）
-            var centerX = SystemParameters.PrimaryScreenWidth / 2;
-            var centerY = SystemParameters.PrimaryScreenHeight / 2;
+            // ==== 正确计算窗口中心 ====
+            double centerX = this.ActualWidth / 2;
+            double centerY = this.ActualHeight / 2;
+
+            // 处理可能的0值（窗口未渲染时）
+            if (centerX == 0) centerX = this.Width / 2;
+            if (centerY == 0) centerY = this.Height / 2;
+            if (centerX == 0) centerX = 400; // 默认值
+            if (centerY == 0) centerY = 300; // 默认值
 
             foreach (var particle in particles)
             {
@@ -98,7 +106,7 @@ namespace StudentInfoSystem.UI.Views
                 var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(300));
                 particle.BeginAnimation(Ellipse.OpacityProperty, fadeIn);
 
-                // 移动+缩放 - 使用弹性缓动函数使动画更明显
+                // 移动+缩放
                 var x = Canvas.GetLeft(particle);
                 var y = Canvas.GetTop(particle);
 
@@ -127,19 +135,13 @@ namespace StudentInfoSystem.UI.Views
 
         private void StartCardFormation()
         {
+            // 保持粒子自然消失逻辑
             var particles = new[] { Particle1, Particle2, Particle3, Particle4, Particle5, Particle6 };
+            var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(500));
 
-            // 确保粒子动画已完成
-            if (!_particleAnimationCompleted)
+            foreach (var particle in particles)
             {
-                // 添加平滑过渡：粒子淡出动画
-                var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(300));
-                foreach (var particle in particles)
-                {
-                    particle.BeginAnimation(OpacityProperty, fadeOut);
-                }
-                _particleAnimationCompleted = true;
-                ParticleAnimationCompleted?.Invoke();
+                particle.BeginAnimation(OpacityProperty, fadeOut);
             }
 
             // ==== 保持以下代码不变 ====
