@@ -23,7 +23,7 @@ namespace StudentInfoSystem.UI.Views
         // 修改动画时间常量
         private const int ParticleDurationMs = 1500; // 延长粒子动画
         private const int CardFormationDelayMs = 1500; // 增加延迟
-        private const int CardDurationMs = 1000; // 延长卡片动画
+        private const int CardDurationMs = 1200; // 延长卡片动画
 
         private readonly DoubleAnimation _progressAnimation = new()
         {
@@ -134,10 +134,10 @@ namespace StudentInfoSystem.UI.Views
             Card.RenderTransformOrigin = new Point(0.5, 0.5);
 
             // 初始状态：卡片尺寸为0（从中心缩放）
-            Card.RenderTransform = new ScaleTransform(0, 0);
+            Card.RenderTransform = new ScaleTransform(0.1, 0.1);
 
             // 缩放动画（从0到1）
-            var scaleAnimation = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(CardDurationMs))
+            var scaleAnimation = new DoubleAnimation(0.1, 1, TimeSpan.FromMilliseconds(CardDurationMs))
             {
                 EasingFunction = new ElasticEase { Oscillations = 2, Springiness = 6 }
             };
