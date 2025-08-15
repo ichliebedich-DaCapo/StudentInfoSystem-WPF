@@ -62,7 +62,6 @@ namespace StudentInfoSystem.UI.Services
             {
                 _mainWindowInitializer();
                 // 增加中间进度点
-                UpdateProgress(70, "初始化界面组件...");
             });
 
             // 阶段4: 确保最小显示时间（增加进度动画）
@@ -71,32 +70,20 @@ namespace StudentInfoSystem.UI.Services
             var remaining = minDisplayTime - elapsed;
             if (remaining > TimeSpan.Zero)
             {
-                for (int i = 81; i <= 99; i += 1)
+                for (int i = 80; i <= 99; i += 1)
                 {
-                    await Task.WhenAll(UpdateProgressAsync(i, $"启动中...({i}%)"),
-                        Task.Delay(50)
-                        );
+                    await UpdateProgressAsync(i, $"启动中...({i}%)");
+                    await Task.Delay(40); // 直接等待，无需Task.WhenAll
                 }
             }
 
-
-            await Task.WhenAll(ExecuteUiTask(100, "启动完成", () => {
+            await UpdateProgressAsync(100, "启动完成");
+            await Task.Delay(200);
+            await Application.Current.Dispatcher.InvokeAsync(() => {
                 _postLoadActions?.Invoke();
-            }),
-                Task.Delay(200)
-             );
-        }
-
-        private void UpdateProgress(int progress, string message = "")
-        {
-            // 通过UI线程更新进度
-
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-                _splashScreen.UpdateProgress(progress);
-                // 如果需要更新状态文本，在此处添加
             });
         }
+
         private async Task UpdateProgressAsync(int progress, string message = "")
         {
             await Application.Current.Dispatcher.InvokeAsync(() =>
@@ -110,9 +97,7 @@ namespace StudentInfoSystem.UI.Services
         private async Task ExecuteBackgroundTask(int progress, string message, Action action)
         {
             // UI更新仍在主线程
-            await Application.Current.Dispatcher.InvokeAsync(() =>
-                UpdateProgress(progress, message)
-            );
+            await UpdateProgressAsync(progress, message);
             // 耗时操作移出UI线程
             await Task.Run(action);
         }
@@ -120,15 +105,14 @@ namespace StudentInfoSystem.UI.Services
         // 辅助方法：UI线程执行
         private async Task ExecuteUiTask(int progress, string message, Action action)
         {
-            async Task tempUITask()
-            {
-                await Application.Current.Dispatcher.InvokeAsync(action);
-            }
-            // 确保每一个进度都必须能看到
-            await Task.WhenAll( UpdateProgressAsync(progress, message),
-                tempUITask(),
-                Task.Delay(200)
-                );
+            // 确保进度更新可见
+            await UpdateProgressAsync(progress, message);
+
+            // 执行UI操作并确保完成
+            await Application.Current.Dispatcher.InvokeAsync(action);
+
+            // 增加视觉停留时间
+            await Task.Delay(150);
         }
     }
 }
