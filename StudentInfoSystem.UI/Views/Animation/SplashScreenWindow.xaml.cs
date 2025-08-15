@@ -39,10 +39,7 @@ namespace StudentInfoSystem.UI.Views
             // 设置启动画面居中
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             IsParticleAnimationCompleted = false;
-        }
 
-        public void StartAnimations()
-        {
             // 重置状态
             _particleAnimationCompleted = false;
             _cardAnimationCompleted = false;
@@ -50,12 +47,8 @@ namespace StudentInfoSystem.UI.Views
             // 初始隐藏卡片和进度条（重要！）
             Card.Opacity = 0;
             ProgressTrack.Opacity = 0;
-
-            // 粒子汇聚动画
-            StartParticleConvergence();
         }
-
-        private void StartParticleConvergence()
+        public void StartParticleConvergence()
         {
             // 设置粒子初始位置（屏幕边缘）
             SetParticlePosition(Particle1, 100, 100);
@@ -65,6 +58,13 @@ namespace StudentInfoSystem.UI.Views
             SetParticlePosition(Particle5, 50, 300);
             SetParticlePosition(Particle6, 750, 300);
             var particles = new[] { Particle1, Particle2, Particle3, Particle4, Particle5, Particle6 };
+
+            foreach (var particle in particles)
+            {
+                // 预先设置好所有变换属性
+                particle.RenderTransform = new ScaleTransform();
+                particle.Opacity = 0;
+            }
 
             // 添加动画完成回调
             int completedCount = 0;
@@ -98,13 +98,14 @@ namespace StudentInfoSystem.UI.Views
 
                 particle.BeginAnimation(Canvas.LeftProperty, moveX);
                 particle.BeginAnimation(Canvas.TopProperty, moveY);
-                particle.RenderTransform = new ScaleTransform();
                 particle.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scale);
                 particle.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scale);
 
                 // 添加动画完成事件
                 scale.Completed += (s, e) =>
                 {
+                    // 他妈根本就不执行这个动画完成事件，傻逼玩意
+                    IsParticleAnimationCompleted = true;
                     if (Interlocked.Increment(ref completedCount) == particles.Length)
                     {
                         // 确保在主线程触发事件
@@ -112,14 +113,12 @@ namespace StudentInfoSystem.UI.Views
                         {
                             Debug.WriteLine("所有粒子动画完成");
                             ParticleAnimationCompleted?.Invoke();
-                            IsParticleAnimationCompleted = true;
+                            
                             completionSource.TrySetResult(true);
                         });
                     }
                 };
             }
-
-
         }
 
         public void StartCardFormation()

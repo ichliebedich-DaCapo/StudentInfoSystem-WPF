@@ -36,7 +36,7 @@ namespace StudentInfoSystem.UI.Services
             _splashScreen.CardAnimationCompleted += () => cardAnimationTask.TrySetResult(true);
 
             // 2. 启动粒子动画（UI线程）
-            Application.Current.Dispatcher.Invoke(() => _splashScreen.StartAnimations());
+            Application.Current.Dispatcher.Invoke(() => _splashScreen.StartParticleConvergence());
 
             // 轮询状态 + 事件双重保障
             while (!_splashScreen.IsParticleAnimationCompleted)
