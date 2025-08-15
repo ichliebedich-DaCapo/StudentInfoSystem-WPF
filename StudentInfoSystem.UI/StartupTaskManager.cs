@@ -37,22 +37,19 @@ namespace StudentInfoSystem.UI.Services
             // 2. 启动粒子动画（UI线程）
             Application.Current.Dispatcher.Invoke(() => _splashScreen.StartParticleConvergence());
 
-
             // 阶段1: 仅等待粒子动画完成（不启动后台任务）
             await particleAnimationTask.Task;
-            Debug.WriteLine("StartupManager收到粒子动画完成");
 
             // 立即启动卡片动画
             Application.Current.Dispatcher.Invoke(() => _splashScreen.StartCardFormation());
 
             // 阶段2: 并行执行后台任务和等待卡片动画
-            await Task.WhenAll(
-                Task.Run(() => // 在后台线程执行耗时操作
-                {
-                    _startTime = DateTime.Now;
-                    var bootstrapper = new Bootstrapper();
-                    bootstrapper.Start();
-                }),
+            await Task.WhenAll(ExecuteBackgroundTask(20, "启动模块...", () => {
+                // 在后台线程执行耗时操作
+                _startTime = DateTime.Now;
+                var bootstrapper = new Bootstrapper();
+                bootstrapper.Start();
+            }),
                 cardAnimationTask.Task
             );
 
@@ -90,7 +87,6 @@ namespace StudentInfoSystem.UI.Services
             await ExecuteUiTask(100, "启动完成", async () => {
                 await Task.Delay(200);
                 _postLoadActions?.Invoke();
-                
             });
         }
 
@@ -107,19 +103,20 @@ namespace StudentInfoSystem.UI.Services
         // 辅助方法：后台线程执行
         private async Task ExecuteBackgroundTask(int progress, string message, Action action)
         {
-            // 耗时操作移出UI线程
-            await Task.Run(action);
-
             // UI更新仍在主线程
             await Application.Current.Dispatcher.InvokeAsync(() =>
                 UpdateProgress(progress, message)
             );
+            // 耗时操作移出UI线程
+            await Task.Run(action);
         }
 
         // 辅助方法：UI线程执行
         private async Task ExecuteUiTask(int progress, string message, Action action)
         {
-            UpdateProgress(progress, message);
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+                UpdateProgress(progress, message)
+            );
             await Application.Current.Dispatcher.InvokeAsync(action);
         }
     }
