@@ -28,16 +28,47 @@
                     Effect="{StaticResource CardShadow}">
                 <StackPanel Margin="20" HorizontalAlignment="Center">
                     <!-- Logo -->
-                    <Viewbox Width="120" Height="120" Margin="0,10,0,30">
-                        <!-- 使用Image控件显示JPEG -->
-                        <Image Source="/Resources/Images/logo.png">
+                    <!-- 在原有Image外层添加Grid容器 -->
+                    <Grid>
+                        <!-- 第一层：基础发光（蓝色光晕） -->
+                        <Border Width="140" Height="140" CornerRadius="70">
+                            <Border.Effect>
+                                <BlurEffect Radius="20"/>
+                            </Border.Effect>
+                            <Border.Background>
+                                <RadialGradientBrush>
+                                    <GradientStop Color="#3300BFFF" Offset="0.5"/>
+                                    <GradientStop Color="Transparent" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Border.Background>
+                        </Border>
+
+                        <!-- 第二层：紫色光晕增强 -->
+                        <Border Width="130" Height="130" CornerRadius="60">
+                            <Border.Effect>
+                                <BlurEffect Radius="15"/>
+                            </Border.Effect>
+                            <Border.Background>
+                                <RadialGradientBrush>
+                                    <GradientStop Color="#228A2BE2" Offset="0.5"/>
+                                    <GradientStop Color="Transparent" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Border.Background>
+                        </Border>
+
+                        <!-- 第三层：核心Logo -->
+                        <Image x:Name="LogoImage" Source="/Resources/Images/logo.png" 
+           Width="120" Height="120" RenderOptions.BitmapScalingMode="HighQuality">
                             <Image.Effect>
-                                <DropShadowEffect BlurRadius="15" 
-                              Color="#FF03DAC6" 
-                              Opacity="0.8"/>
+                                <!-- 直接作用于Logo的发光效果 -->
+                                <DropShadowEffect BlurRadius="25" 
+                              Color="#FF8A2BE2" 
+                              Opacity="0.9"
+                              ShadowDepth="0"
+                              Direction="0"/>
                             </Image.Effect>
                         </Image>
-                    </Viewbox>
+                    </Grid>
 
                     <!-- 进度条容器 -->
                     <Grid Width="300" Height="12" Margin="0,20,0,20">
