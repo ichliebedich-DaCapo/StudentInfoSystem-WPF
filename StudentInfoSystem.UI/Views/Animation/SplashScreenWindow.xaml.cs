@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -13,6 +14,9 @@ namespace StudentInfoSystem.UI.Views
         // 添加公共事件
         public event Action ParticleAnimationCompleted;
         public event Action CardAnimationCompleted;
+
+        // 添加动画状态标志
+        public bool IsParticleAnimationCompleted { get; private set; }
 
         // 添加动画完成标志
         private bool _particleAnimationCompleted;
@@ -34,10 +38,10 @@ namespace StudentInfoSystem.UI.Views
             InitializeComponent();
             // 设置启动画面居中
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            StartAnimations();
+            IsParticleAnimationCompleted = false;
         }
 
-        private void StartAnimations()
+        public void StartAnimations()
         {
             // 重置状态
             _particleAnimationCompleted = false;
@@ -63,23 +67,8 @@ namespace StudentInfoSystem.UI.Views
             var particles = new[] { Particle1, Particle2, Particle3, Particle4, Particle5, Particle6 };
 
             // 添加动画完成回调
-            var completionCount = 0;
-            EventHandler completionHandler = null;
-            completionHandler = (s, e) =>
-            {
-                if (++completionCount == 6)
-                {
-                    var particles = new[] { Particle1, Particle2, Particle3, Particle4, Particle5, Particle6 };
-                    var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(500));
-                    foreach (var particle in particles)
-                    {
-                        particle.BeginAnimation(OpacityProperty, fadeOut);
-                    }
-
-                    _particleAnimationCompleted = true;
-                    ParticleAnimationCompleted?.Invoke();
-                }
-            };
+            int completedCount = 0;
+            var completionSource = new TaskCompletionSource<bool>();
 
             // ==== 正确计算窗口中心 ====
             double centerX = this.Width / 2;
@@ -114,7 +103,20 @@ namespace StudentInfoSystem.UI.Views
                 particle.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scale);
 
                 // 添加动画完成事件
-                scale.Completed += completionHandler;
+                scale.Completed += (s, e) =>
+                {
+                    if (Interlocked.Increment(ref completedCount) == particles.Length)
+                    {
+                        // 确保在主线程触发事件
+                        Dispatcher.BeginInvoke(() =>
+                        {
+                            Debug.WriteLine("所有粒子动画完成");
+                            ParticleAnimationCompleted?.Invoke();
+                            IsParticleAnimationCompleted = true;
+                            completionSource.TrySetResult(true);
+                        });
+                    }
+                };
             }
 
 

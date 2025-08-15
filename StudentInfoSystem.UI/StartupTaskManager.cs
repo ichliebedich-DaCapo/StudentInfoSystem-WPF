@@ -1,5 +1,6 @@
 ﻿using StudentInfoSystem.UI.Views;
 using System;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -14,11 +15,12 @@ namespace StudentInfoSystem.UI.Services
         private  DateTime _startTime;
 
         public StartupTaskManager(
-            SplashScreenWindow splashScreen,
             Action mainWindowInitializer,
             Action postLoadActions)
         {
-            _splashScreen = splashScreen;
+            // 创建启动窗口
+            _splashScreen = new SplashScreenWindow();
+            _splashScreen.Show();
             _mainWindowInitializer = mainWindowInitializer;
             _postLoadActions = postLoadActions;
         }
@@ -33,8 +35,19 @@ namespace StudentInfoSystem.UI.Services
             _splashScreen.ParticleAnimationCompleted += () => particleAnimationTask.TrySetResult(true);
             _splashScreen.CardAnimationCompleted += () => cardAnimationTask.TrySetResult(true);
 
+            // 2. 启动粒子动画（UI线程）
+            Application.Current.Dispatcher.Invoke(() => _splashScreen.StartAnimations());
+
+            // 轮询状态 + 事件双重保障
+            while (!_splashScreen.IsParticleAnimationCompleted)
+            {
+                await Task.Delay(100);
+                if (particleAnimationTask.Task.IsCompleted) break;
+            }
+
             // 阶段1: 仅等待粒子动画完成（不启动后台任务）
             await particleAnimationTask.Task;
+            Debug.WriteLine("StartupManager收到粒子动画完成");
 
             // 立即启动卡片动画
             Application.Current.Dispatcher.Invoke(() => _splashScreen.StartCardFormation());
@@ -84,6 +97,7 @@ namespace StudentInfoSystem.UI.Services
             await ExecuteUiTask(100, "启动完成", async () => {
                 await Task.Delay(200);
                 _postLoadActions?.Invoke();
+                _splashScreen.Close();
             });
         }
 
@@ -100,11 +114,13 @@ namespace StudentInfoSystem.UI.Services
         // 辅助方法：后台线程执行
         private async Task ExecuteBackgroundTask(int progress, string message, Action action)
         {
-            // 先执行任务
-            await Application.Current.Dispatcher.InvokeAsync(action);
+            // 耗时操作移出UI线程
+            await Task.Run(action);
 
-            // 后更新进度
-            UpdateProgress(progress, message);
+            // UI更新仍在主线程
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+                UpdateProgress(progress, message)
+            );
         }
 
         // 辅助方法：UI线程执行
