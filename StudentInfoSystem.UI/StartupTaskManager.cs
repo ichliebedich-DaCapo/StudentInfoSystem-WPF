@@ -76,8 +76,8 @@ namespace StudentInfoSystem.UI.Services
                 }
             });
 
-            await ExecuteUiTask(100, "启动完成", () => {
-                Thread.Sleep(1000);
+            await ExecuteUiTask(100, "启动完成", async () => {
+                await Task.Delay(200);
                 _postLoadActions?.Invoke();
             });
         }
@@ -95,10 +95,11 @@ namespace StudentInfoSystem.UI.Services
         // 辅助方法：后台线程执行
         private async Task ExecuteBackgroundTask(int progress, string message, Action action)
         {
-            await Task.Run(() => {
-                UpdateProgress(progress, message);
-                action();
-            });
+            // 先执行任务
+            await Application.Current.Dispatcher.InvokeAsync(action);
+
+            // 后更新进度
+            UpdateProgress(progress, message);
         }
 
         // 辅助方法：UI线程执行
