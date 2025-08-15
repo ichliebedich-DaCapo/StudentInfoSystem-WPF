@@ -37,12 +37,6 @@ namespace StudentInfoSystem.UI.Services
             // 2. 启动粒子动画（UI线程）
             Application.Current.Dispatcher.Invoke(() => _splashScreen.StartParticleConvergence());
 
-            // 轮询状态 + 事件双重保障
-            while (!_splashScreen.IsParticleAnimationCompleted)
-            {
-                await Task.Delay(100);
-                if (particleAnimationTask.Task.IsCompleted) break;
-            }
 
             // 阶段1: 仅等待粒子动画完成（不启动后台任务）
             await particleAnimationTask.Task;

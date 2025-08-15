@@ -12,11 +12,8 @@ namespace StudentInfoSystem.UI.Views
     public partial class SplashScreenWindow : Window
     {
         // 添加公共事件
-        public event Action ParticleAnimationCompleted;
-        public event Action CardAnimationCompleted;
-
-        // 添加动画状态标志
-        public bool IsParticleAnimationCompleted { get; private set; }
+        public event Action? ParticleAnimationCompleted;
+        public event Action? CardAnimationCompleted;
 
         // 添加动画完成标志
         private bool _particleAnimationCompleted;
@@ -38,7 +35,6 @@ namespace StudentInfoSystem.UI.Views
             InitializeComponent();
             // 设置启动画面居中
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            IsParticleAnimationCompleted = false;
 
             // 重置状态
             _particleAnimationCompleted = false;
@@ -69,9 +65,8 @@ namespace StudentInfoSystem.UI.Views
             // 添加动画完成回调
             // 重置计数器
             int _particlesCompletedCount = 0;
-            var completionSource = new TaskCompletionSource<bool>();
 
-            // ==== 正确计算窗口中心 ====
+            // 正确计算窗口中心
             double centerX = this.Width / 2;
             double centerY = this.Height / 2;
 
@@ -114,9 +109,12 @@ namespace StudentInfoSystem.UI.Views
                     {
                         Dispatcher.BeginInvoke(() =>
                         {
-                            IsParticleAnimationCompleted = true;
+                            // 关闭所有粒子效果
+                            foreach (var particle in particles)
+                            {
+                                particle.Opacity = 0;
+                            }
                             ParticleAnimationCompleted?.Invoke();
-                            completionSource.TrySetResult(true);
                         });
                     }
                 };
