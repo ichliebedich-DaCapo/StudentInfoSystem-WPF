@@ -69,11 +69,15 @@ namespace StudentInfoSystem.UI.Views
             {
                 if (++completionCount == 6)
                 {
+                    var particles = new[] { Particle1, Particle2, Particle3, Particle4, Particle5, Particle6 };
+                    var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(500));
+                    foreach (var particle in particles)
+                    {
+                        particle.BeginAnimation(OpacityProperty, fadeOut);
+                    }
+
                     _particleAnimationCompleted = true;
                     ParticleAnimationCompleted?.Invoke();
-
-                    // 直接启动卡片动画（移除定时器）
-                    StartCardFormation();
                 }
             };
 
@@ -118,20 +122,12 @@ namespace StudentInfoSystem.UI.Views
                 // 添加动画完成事件
                 scale.Completed += completionHandler;
             }
+
+
         }
 
-        private void StartCardFormation()
+        public void StartCardFormation()
         {
-            // 保持粒子自然消失逻辑
-            var particles = new[] { Particle1, Particle2, Particle3, Particle4, Particle5, Particle6 };
-            var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(500));
-
-            foreach (var particle in particles)
-            {
-                particle.BeginAnimation(OpacityProperty, fadeOut);
-            }
-
-            // ==== 保持以下代码不变 ====
             Card.Opacity = 1;
             Card.RenderTransform = new ScaleTransform(0.1, 0.1);
 
