@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
@@ -126,58 +127,84 @@ namespace StudentInfoSystem.UI.Views
 
         public void StartCardFormation()
         {
+            // 确保卡片在动画前可见
             Card.Opacity = 1;
-            Card.RenderTransform = new ScaleTransform(0.1, 0.1);
 
-            // 卡片缩放动画
-            var scaleX = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(CardDurationMs))
+            // 关键修复：设置变换中心为卡片中心
+            Card.RenderTransformOrigin = new Point(0.5, 0.5);
+
+            // 初始状态：卡片尺寸为0（从中心缩放）
+            Card.RenderTransform = new ScaleTransform(0, 0);
+
+            // 缩放动画（从0到1）
+            var scaleAnimation = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(CardDurationMs))
             {
-                EasingFunction = new BackEase { Amplitude = 0.3, EasingMode = EasingMode.EaseOut }
+                EasingFunction = new ElasticEase { Oscillations = 2, Springiness = 6 }
             };
 
-            scaleX.Completed += (s, e) =>
-            {
+            scaleAnimation.Completed += (s, e) => {
                 ProgressTrack.Opacity = 1;
                 _cardAnimationCompleted = true;
                 CardAnimationCompleted?.Invoke();
             };
-            StartGlowAnimation();
 
+            // 同时执行淡入和缩放
             var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(CardDurationMs));
             Card.BeginAnimation(OpacityProperty, fadeIn);
-            Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
-            Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleX.Clone());
- 
-        }
-        private void StartGlowAnimation()
-        {
-            // 修复：使用正确的名称"LogoContainer"
-            Grid? glowContainer = FindName("LogoContainer") as Grid;
+            Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnimation);
+            Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnimation);
 
-            // 创建呼吸动画
-            var glowAnimation = new DoubleAnimation
+            // 启动Logo光晕动画
+            StartLogoGlowAnimation();
+        }
+
+        // Logo光晕动画
+        private void StartLogoGlowAnimation()
+        {
+            // 获取光晕层
+            var glowLayer = FindName("GlowLayer") as Border;
+            var glowBlur = FindName("GlowBlur") as BlurEffect;
+            if (glowLayer == null || glowBlur == null) return;
+
+            // 创建光晕背景动画（蓝紫渐变）
+            var colorAnimation = new ColorAnimation
             {
-                From = 0.7,
-                To = 1.0,
-                Duration = TimeSpan.FromSeconds(1.5),
+                From = Colors.Transparent,
+                To = Color.FromArgb(150, 138, 43, 226), // 半透明紫色
+                Duration = TimeSpan.FromSeconds(1),
                 AutoReverse = true,
                 RepeatBehavior = RepeatBehavior.Forever,
-                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+                EasingFunction = new SineEase()
             };
 
-            // 应用动画到所有发光层
-            if (glowContainer != null)
+            // 创建模糊半径动画（脉动效果）
+            var blurAnimation = new DoubleAnimation
             {
-                // 遍历容器内的Border元素（光晕层）
-                foreach (var child in glowContainer.Children.OfType<Border>())
-                {
-                    // 排除Logo主体层（第三层）
-                    if (child.Name != "LogoBorder")
-                    {
-                        child.BeginAnimation(OpacityProperty, glowAnimation);
-                    }
-                }
-            }
+                From = 0,
+                To = 25,
+                Duration = TimeSpan.FromSeconds(1.2),
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+
+            // 创建不透明度动画（增强效果）
+            var opacityAnimation = new DoubleAnimation
+            {
+                From = 0.3,
+                To = 0.8,
+                Duration = TimeSpan.FromSeconds(1.5),
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+
+            // 设置光晕背景
+            var brush = new SolidColorBrush();
+            glowLayer.Background = brush;
+
+            // 启动动画
+            glowLayer.BeginAnimation(OpacityProperty, opacityAnimation);
+            brush.BeginAnimation(SolidColorBrush.ColorProperty, colorAnimation);
+            glowBlur.BeginAnimation(BlurEffect.RadiusProperty, blurAnimation);
         }
 
         public void UpdateProgress(double value, string message = "")

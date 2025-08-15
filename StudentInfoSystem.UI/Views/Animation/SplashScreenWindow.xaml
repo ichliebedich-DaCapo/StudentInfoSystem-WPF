@@ -28,35 +28,30 @@
                     Effect="{StaticResource CardShadow}">
                 <StackPanel Margin="30" HorizontalAlignment="Center">
                     <!-- Logo -->
-                    <Grid x:Name="LogoContainer" Width="150" Height="150" Margin="20"
-      HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Grid x:Name="LogoContainer" Width="140" Height="140" Margin="20"
+                      HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                      <!-- 光晕层（与Logo同尺寸） -->
+                      <Border x:Name="GlowLayer" 
+                            Width="120" Height="120" 
+                            CornerRadius="18"
+                            Background="Transparent"
+                            Opacity="0">
+                            <Border.Effect>
+                                <BlurEffect x:Name="GlowBlur" Radius="0"/>
+                            </Border.Effect>
+                        </Border>
+
+                        <!-- Logo主体层 -->
                         <Border x:Name="LogoBorder" Width="120" Height="120" 
                         CornerRadius="18" Background="#FF0A0A2A" Padding="5">
-                            <!-- 圆角裁剪 -->
                             <Image x:Name="MainLogo" Source="/Resources/Images/logo.png" 
                             Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                                 <Image.Clip>
                                     <RectangleGeometry Rect="0,0,110,110" RadiusX="15" RadiusY="15"/>
                                 </Image.Clip>
-                                <Image.Effect>
-                                    <!-- 直接作用于Logo的发光效果 -->
-                                    <DropShadowEffect BlurRadius="25" 
-                                      Color="#FF8A2BE2" 
-                                      Opacity="0.9"
-                                      ShadowDepth="0"
-                                      Direction="0"/>
-                                </Image.Effect>
                             </Image>
                         </Border>
-
-                        <!-- 狼眼高光特效 -->
-                        <Ellipse Width="10" Height="10"  Fill="#00FFFF" 
-                     Opacity="0.9" HorizontalAlignment="Center"
-                     VerticalAlignment="Center" Margin="0,-35,0,0">
-                            <Ellipse.Effect>
-                                <BlurEffect Radius="15"/>
-                            </Ellipse.Effect>
-                        </Ellipse>
                     </Grid>
 
                     <!-- 进度条容器 -->
