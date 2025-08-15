@@ -141,18 +141,18 @@ namespace StudentInfoSystem.UI.Views
                 _cardAnimationCompleted = true;
                 CardAnimationCompleted?.Invoke();
             };
+            StartGlowAnimation();
 
             var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(CardDurationMs));
             Card.BeginAnimation(OpacityProperty, fadeIn);
             Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
             Card.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleX.Clone());
-
-            StartGlowAnimation();
+ 
         }
         private void StartGlowAnimation()
         {
-            // 获取外层Grid
-            Grid? glowContainer = FindName("Grid_Logo") as Grid; // 给外层Grid添加x:Name="GlowContainer"
+            // 修复：使用正确的名称"LogoContainer"
+            Grid? glowContainer = FindName("LogoContainer") as Grid;
 
             // 创建呼吸动画
             var glowAnimation = new DoubleAnimation
@@ -168,9 +168,14 @@ namespace StudentInfoSystem.UI.Views
             // 应用动画到所有发光层
             if (glowContainer != null)
             {
+                // 遍历容器内的Border元素（光晕层）
                 foreach (var child in glowContainer.Children.OfType<Border>())
                 {
-                    child.BeginAnimation(OpacityProperty, glowAnimation);
+                    // 排除Logo主体层（第三层）
+                    if (child.Name != "LogoBorder")
+                    {
+                        child.BeginAnimation(OpacityProperty, glowAnimation);
+                    }
                 }
             }
         }

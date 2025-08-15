@@ -32,27 +32,31 @@
       HorizontalAlignment="Center" VerticalAlignment="Center">
 
                         <!-- 三层光晕效果 -->
-                        <!-- 第一层：基础发光（蓝色光晕） -->
-                        <Border Width="150" Height="150" CornerRadius="70">
+                        <!-- 第一层：基础发光 -->
+                        <Border Width="150" Height="150" CornerRadius="75">
                             <Border.Effect>
-                                <BlurEffect Radius="20"/>
+                                <!-- 增强模糊效果 -->
+                                <BlurEffect Radius="25"/>
                             </Border.Effect>
                             <Border.Background>
                                 <RadialGradientBrush>
-                                    <GradientStop Color="#3300BFFF" Offset="0.5"/>
+                                    <!-- 调整颜色和透明度 -->
+                                    <GradientStop Color="#5500BFFF" Offset="0.3"/>
                                     <GradientStop Color="Transparent" Offset="1"/>
                                 </RadialGradientBrush>
                             </Border.Background>
                         </Border>
 
-                        <!-- 第二层：紫色光晕增强 -->
-                        <Border Width="140" Height="140" CornerRadius="60">
+                        <!-- 第二层：紫色光晕 -->
+                        <Border Width="140" Height="140" CornerRadius="70">
                             <Border.Effect>
-                                <BlurEffect Radius="15"/>
+                                <!-- 减少模糊半径 -->
+                                <BlurEffect Radius="20"/>
                             </Border.Effect>
                             <Border.Background>
                                 <RadialGradientBrush>
-                                    <GradientStop Color="#228A2BE2" Offset="0.5"/>
+                                    <!-- 增强紫色效果 -->
+                                    <GradientStop Color="#668A2BE2" Offset="0.4"/>
                                     <GradientStop Color="Transparent" Offset="1"/>
                                 </RadialGradientBrush>
                             </Border.Background>
