@@ -33,7 +33,7 @@
 
                       <!-- 光晕层（与Logo同尺寸） -->
                       <Border x:Name="GlowLayer" 
-                            Width="120" Height="120" 
+                            Width="130" Height="130" 
                             CornerRadius="18"
                             Background="Transparent"
                             Opacity="0">
