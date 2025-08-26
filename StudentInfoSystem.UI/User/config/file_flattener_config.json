@@ -1,0 +1,10 @@
+{
+  "current_dir": "D:\\Projects\\Python\\Tools\\File\\FileFlattener",
+  "excluded_dirs": [],
+  "clear_directory": true,
+  "show_notification": false,
+  "extensions": [
+    "xaml",
+    "cs"
+  ]
+}

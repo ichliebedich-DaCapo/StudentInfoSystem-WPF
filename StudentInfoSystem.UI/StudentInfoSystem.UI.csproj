@@ -18,6 +18,7 @@
     <Folder Include="Docs\" />
     <Folder Include="Resources\Styles\" />
     <Folder Include="User\Scripts\" />
+    <Folder Include="User\bin\" />
     <Folder Include="Utils\" />
   </ItemGroup>
 
