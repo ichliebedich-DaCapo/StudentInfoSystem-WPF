@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Hosting;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.MockImplementations;
+using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
 using StudentInfoSystem.UI.Views;
 using System.Windows.Navigation;
@@ -27,6 +28,10 @@ public class Bootstrapper
 
                 services.AddSingleton<MockRepository>();
                 services.AddSingleton<IRepository, MockRepository>();
+
+                // 添加自动保存服务
+                services.AddSingleton<AutoSaveService>();
+                services.AddHostedService(provider => provider.GetRequiredService<AutoSaveService>());
 
                 // 注册视图模型
                 //services.AddSingleton<MainWindowViewModel>();

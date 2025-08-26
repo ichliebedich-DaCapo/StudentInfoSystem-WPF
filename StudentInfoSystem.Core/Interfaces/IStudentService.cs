@@ -15,10 +15,13 @@ namespace StudentInfoSystem.Core.Interfaces;
 /// </summary>
 public interface IStudentService
 {
+    
     /// <summary>
-    /// 加载数据，调用IRepository加载接口时，更新一级缓存
+    /// 加载数据，底层实现调用IRepository加载接口时，更新一级缓存
     /// </summary>
     void LoadData(string filePath);
+
+    // ============================ 一级缓存操作 ==============================
 
     /// <summary>
     /// 获取所有学生信息（作为一级缓存），
@@ -45,6 +48,7 @@ public interface IStudentService
     /// <param name="studentId"></param>
     void Delete(string studentId);
 
+    // ============================ 二级缓存操作 ==============================
 
     /// <summary>
     /// 查询（二级缓存，是从一级缓存数据中查询）
