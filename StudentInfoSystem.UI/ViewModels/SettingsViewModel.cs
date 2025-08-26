@@ -102,10 +102,10 @@ public class SettingsViewModel : INotifyPropertyChanged
     public int SaveInterval
     {
         get => _settings.SaveInterval;
-        //set => _settings.SaveInterval = value;
-        set {
-            Debug.WriteLine($"保存间隔已修改为{value}秒");
+        set
+        {
             _settings.SaveInterval = value;
+            OnPropertyChanged();
         }
     }
 
