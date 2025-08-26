@@ -25,20 +25,6 @@ namespace StudentInfoSystem.UI.ViewModels
 
 
 
-        private bool _autoSaveEnabled = true;
-        public bool AutoSaveEnabled
-        {
-            get => _autoSaveEnabled;
-            set => SetField(ref _autoSaveEnabled, value);
-        }
-
-        private int _saveInterval = 15;
-        public int SaveInterval
-        {
-            get => _saveInterval;
-            set => SetField(ref _saveInterval, value);
-        }
-
         // 命令
         public ICommand ResetSettingsCommand { get; }
         public ICommand ExportDataCommand { get; }
@@ -102,6 +88,23 @@ namespace StudentInfoSystem.UI.ViewModels
                 _settings.ButtonEffectVisibility = value? Visibility.Visible:Visibility.Collapsed;
             }
         }
+
+        // 自动保存
+        private bool _autoSaveEnabled = true;
+        public bool AutoSaveEnabled
+        {
+            get => _autoSaveEnabled;
+            set => SetField(ref _autoSaveEnabled, value);
+        }
+        // 保存间隔
+        private int _saveInterval = 15;
+        public int SaveInterval
+        {
+            get => _saveInterval;
+            set => SetField(ref _saveInterval, value);
+        }
+
+
 
     }
 }

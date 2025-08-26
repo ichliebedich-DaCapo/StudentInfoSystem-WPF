@@ -103,6 +103,20 @@ public class AppSettings : INotifyPropertyChanged
         set => SetField(ref _buttonEffectVisibility, value);
     }
 
+    private bool _autoSaveEnabled = true;
+    public bool AutoSaveEnabled
+    {
+        get => _autoSaveEnabled;
+        set => SetField(ref _autoSaveEnabled, value);
+    }
+
+    private int _saveInterval = 15; // 默认15分钟
+    public int SaveInterval
+    {
+        get => _saveInterval;
+        set => SetField(ref _saveInterval, value);
+    }
+
     // ===================================== 配置信息 ======================================
     private int _savedPageSize = 10;
     public int SavedPageSize
