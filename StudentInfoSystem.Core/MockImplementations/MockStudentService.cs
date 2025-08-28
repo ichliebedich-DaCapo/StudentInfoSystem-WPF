@@ -9,8 +9,6 @@ using System.Windows;
 
 namespace StudentInfoSystem.Core.MockImplementations;
 
-
-
 /// <summary>
 /// 学生服务接口的Mock实现，使用内存列表模拟数据存储
 /// 数据链路是：加载（原始数据） → 增删改（一级缓存，可修改） → 查询（二级缓存） → 排序（二级缓存）→ View和ViewModel获取数据
@@ -20,16 +18,17 @@ namespace StudentInfoSystem.Core.MockImplementations;
 /// </summary>
 public class MockStudentService : IStudentService
 {
-    private string DataFileName = "students.json";// 后面要恢复为const
-    private const int MinStudentCount = 100;
+    private const int MinStudentCount = 100;// 用于测试的
+    private readonly IRepository _repository;
 
+    private string _dataFileName = "students.db";// 这是默认数据库文件名，后续做扩展时再把它数据持久化
     private List<Student> _students = [];// 作为一级缓存
     private List<Student> _secondaryCache = [];// 作为二级缓存
 
     // 仅仅是为了测试用
     public void SetFilePath(string filePath)
     {
-        DataFileName = filePath;
+        _dataFileName = filePath;
     }
 
 
@@ -99,35 +98,51 @@ public class MockStudentService : IStudentService
         };
     }
 
-    private readonly IRepository _repository;
+    
 
     public MockStudentService(IRepository repository)
     {
         _repository = repository;
-        _students = new List<Student>();
-        _secondaryCache = new List<Student>();
+        _students = [];
+        _secondaryCache = [];
 
         // 现在使用数据库路径
-        LoadData("students.db"); 
+        LoadStudents(_dataFileName); 
+    }
 
+    // 保存所有学生信息，需要知道文件路径，因为保存的只可能是当前打开的文件数据
+    public void SaveStudents() {
+        _repository.Save(_students, _dataFileName);
+    }
+
+    /// <summary>
+    /// 加载所有学生信息
+    /// 自动更新一、二级缓存，并且应自动去除搜索条件等
+    /// </summary>
+    /// <param name="filePath"></param>
+    public void LoadStudents(string filePath) {
+        // 正常情况下
+        _students = _repository.Load<List<Student>>(filePath) ?? [];
+        _secondaryCache = new List<Student>(_students);
+        _lastSearchCriteria = null; // 重置搜索条件
+        _lastSortOption = null;     // 重置排序条件
+
+        // 测试情况下
         if (!_students.Any() || _students.Count < MinStudentCount)
         {
             // 生成100个随机学生数据
             _students = StudentDataGenerator.GenerateRandomStudents(MinStudentCount);
-            _repository.Save(_students, "students.db");
+            SaveStudents();
         }
     }
 
-    /// <summary>
-    /// 加载数据，调用IRepository加载接口时，更新一级缓存
-    /// </summary>
-    private void LoadData(string filePath)
+    // 删除所有学生信息，也需要知道文件路径
+    public void DeleteStudents(string filePath)
     {
-        _students = _repository.Load<List<Student>>(filePath) ?? new List<Student>();
-        _secondaryCache = new List<Student>(_students);
+        _repository.Delete<List<Student>>(filePath);
     }
 
-
+    // ============================ 一级缓存操作 ==============================
     /// <summary>
     /// 获取所有学生信息（作为一级缓存），
     /// </summary>
@@ -192,7 +207,7 @@ public class MockStudentService : IStudentService
         RefreshSecondaryCache();
     }
 
-
+    // ============================ 二级缓存操作 ==============================
     /// <summary>
     /// 查询（二级缓存，是从一级缓存数据中查询）
     /// </summary>

@@ -11,10 +11,20 @@ namespace StudentInfoSystem.Core.Interfaces;
 
 /// <summary>
 /// 学生信息业务接口
-/// 底层调用的是IRepository接口，来实现数据的增删改查，并持有两级缓存
+/// 把IRepository服务作为自己的一部分，来实现数据的增删改查，并持有两级缓存
+/// ①一级缓存：会增删改学生信息
+/// ②二级缓存：不会对学生信息进行更改
 /// </summary>
 public interface IStudentService
 {
+    // 保存所有学生信息，需要知道文件路径，因为保存的只可能是当前打开的文件数据
+    void SaveStudents();
+
+    // 加载所有学生信息，需要知道文件路径
+    void LoadStudents(string filePath);
+
+    // 删除所有学生信息，也需要知道文件路径
+    void DeleteStudents(string filePath);
     
     // ============================ 一级缓存操作 ==============================
 

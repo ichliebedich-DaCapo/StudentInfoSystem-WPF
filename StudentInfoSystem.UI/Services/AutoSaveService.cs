@@ -15,15 +15,13 @@ namespace StudentInfoSystem.UI.Services;
 public class AutoSaveService : IHostedService, IDisposable
 {
     private readonly AppSettings _settings;
-    private readonly IRepository _repository;
     private readonly IStudentService _studentService;
     private Timer? _timer;
     private bool _disposed;
 
-    public AutoSaveService(AppSettings settings, IRepository repository, IStudentService studentService)
+    public AutoSaveService(AppSettings settings, IStudentService studentService)
     {
         _settings = settings;
-        _repository = repository;
         _studentService = studentService;
 
         // 订阅设置更改事件
@@ -86,7 +84,7 @@ public class AutoSaveService : IHostedService, IDisposable
             Log.Debug("获取到 {Count} 条学生数据", data.Count());
 
             // 保存数据
-            _repository.Save(data, "students.json");
+            _studentService.SaveStudents();
             Log.Information("学生数据保存成功");
         }
         catch (Exception ex)
