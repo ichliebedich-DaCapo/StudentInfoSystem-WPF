@@ -18,7 +18,7 @@ namespace StudentInfoSystem.Core.MockImplementations;
 /// ②之所以把查询和排序放在同一级缓存里，是因为查询只是筛选数据，而排序只是对数据进行整理，并没有很大的改动。况且每次查询必然触发排序，那么没必要再添加一级缓存。
 /// ③分成两级缓存还有一个优势，再进行大量增删改操作后，依旧持有原始数据，那么意味着可以随时还原数据。所以每次增删改之后，都没必要保存数据，保存数据的事就给其他Service处理即可。
 /// </summary>
-public class MockStudentService : IStudentService, IMockable
+public class MockStudentService : IStudentService
 {
     private string DataFileName = "students.json";// 后面要恢复为const
     private const int MinStudentCount = 100;
@@ -99,38 +99,32 @@ public class MockStudentService : IStudentService, IMockable
         };
     }
 
-    /// <summary>
-    /// 初始化模拟数据
-    /// </summary>
-    public void InitializeMockData()
-    {
-        // 尝试从文件加载数据
-        LoadData(DataFileName);
+    private readonly IRepository _repository;
 
-        // 如果数据为空或少于100个，生成随机数据
-        if (_students == null || _students.Count < MinStudentCount)
+    public MockStudentService(IRepository repository)
+    {
+        _repository = repository;
+        _students = new List<Student>();
+        _secondaryCache = new List<Student>();
+
+        // 现在使用数据库路径
+        LoadData("students.db"); 
+
+        if (!_students.Any() || _students.Count < MinStudentCount)
         {
             // 生成100个随机学生数据
             _students = StudentDataGenerator.GenerateRandomStudents(MinStudentCount);
-
-            // 保存生成的数据
-            JsonData.Save(_students, DataFileName);
+            _repository.Save(_students, "students.db");
         }
     }
 
     /// <summary>
     /// 加载数据，调用IRepository加载接口时，更新一级缓存
     /// </summary>
-    public void LoadData(string filePath)
+    private void LoadData(string filePath)
     {
-        // 使用JsonData工具类加载数据
-        _students = JsonData.Load<List<Student>>(filePath);
-
-        // 如果加载失败，初始化空列表
-        _students ??= [];
-
-        // 初始化缓存
-        _secondaryCache = [.. _students];
+        _students = _repository.Load<List<Student>>(filePath) ?? new List<Student>();
+        _secondaryCache = new List<Student>(_students);
     }
 
 

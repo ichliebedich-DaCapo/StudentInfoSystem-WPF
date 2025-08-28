@@ -16,11 +16,6 @@ namespace StudentInfoSystem.Core.Interfaces;
 public interface IStudentService
 {
     
-    /// <summary>
-    /// 加载数据，底层实现调用IRepository加载接口时，更新一级缓存
-    /// </summary>
-    void LoadData(string filePath);
-
     // ============================ 一级缓存操作 ==============================
 
     /// <summary>

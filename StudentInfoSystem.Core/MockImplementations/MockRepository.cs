@@ -1,37 +1,56 @@
-﻿using StudentInfoSystem.Core.Interfaces;
+﻿using Microsoft.EntityFrameworkCore;
+using StudentInfoSystem.Core.Data.DbContexts;
+using StudentInfoSystem.Core.Interfaces;
+using StudentInfoSystem.Core.Models;
+using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using System.Linq;
 
 namespace StudentInfoSystem.Core.MockImplementations
 {
-    /// <summary>
-    /// 文件存储库的Mock实现（模拟文件操作）
-    /// 把学生的一级缓存存储在文件中
-    /// </summary>
     public class MockRepository : IRepository
     {
-        private readonly Dictionary<string, object> _inMemoryFiles = new();
+        private readonly AppDbContext _context;
 
-        // 把学生接口的一级缓存存储到json文件中
+        public MockRepository()
+        {
+            _context = new AppDbContext();
+            _context.Database.EnsureCreated(); // 确保数据库创建
+        }
+
         public void Save<T>(T data, string filePath)
         {
+            if (typeof(T) == typeof(List<Student>))
+            {
+                var students = data as List<Student>;
+                if (students == null) return;
+
+                // 清空现有数据
+                _context.Students.RemoveRange(_context.Students);
+                _context.SaveChanges();
+
+                // 添加新数据
+                _context.Students.AddRange(students);
+                _context.SaveChanges();
+            }
         }
 
         public T Load<T>(string filePath)
         {
-            // 模拟文件加载
-            if (_inMemoryFiles.TryGetValue(filePath, out var data))
+            if (typeof(T) == typeof(List<Student>))
             {
-                return (T)data;
+                return (T)(object)_context.Students.ToList();
             }
-
-            // 文件不存在时返回默认值
             return default;
         }
 
-        public void Delete<T>(string filePath) { }
+        public void Delete<T>(string filePath)
+        {
+            if (typeof(T) == typeof(List<Student>))
+            {
+                _context.Students.RemoveRange(_context.Students);
+                _context.SaveChanges();
+            }
+        }
     }
 }

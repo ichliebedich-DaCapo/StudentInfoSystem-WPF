@@ -20,14 +20,15 @@ public class Bootstrapper
         AppHost = Host.CreateDefaultBuilder().UseSerilog()
             .ConfigureServices((context, services) =>
             {
-                // 注册Mock服务
+                // 注册学生服务
                 services.AddSingleton<MockStudentService>();
-                services.AddSingleton<IMockable>(provider => provider.GetRequiredService<MockStudentService>());
                 services.AddSingleton<IStudentService>(provider => provider.GetRequiredService<MockStudentService>());
 
+                // 注册统计服务
                 services.AddSingleton<MockStatisticsService>();
                 services.AddSingleton<IStatisticsService, MockStatisticsService>();
 
+                // 注册数据库和存储服务
                 services.AddSingleton<MockRepository>();
                 services.AddSingleton<IRepository, MockRepository>();
 
@@ -50,10 +51,6 @@ public class Bootstrapper
     public void Start()
     {
         AppHost.StartAsync().GetAwaiter().GetResult(); // 启动主机
-
-        // 初始化模拟数据
-        var mockService = AppHost.Services.GetRequiredService<IMockable>();
-        mockService.InitializeMockData();
     }
 
     public void Stop()
