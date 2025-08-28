@@ -32,7 +32,7 @@ public class Bootstrapper
                 services.AddSingleton<IRepository, MockRepository>();
 
                 // 注册设置
-                services.AddSingleton<AppSettings>();
+                services.AddSingleton<AppSettings>(_ => AppSettings.Instance); // 强制使用单例
 
                 // 添加自动保存服务
                 services.AddSingleton<AutoSaveService>();

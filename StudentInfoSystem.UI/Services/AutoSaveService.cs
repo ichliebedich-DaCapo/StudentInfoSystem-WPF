@@ -24,9 +24,6 @@ namespace StudentInfoSystem.UI.Services
 
             // 订阅设置更改事件
             _settings.PropertyChanged += OnSettingsChanged;
-
-            // 记录服务实例化
-            Log.Information("自动保存服务已创建");
         }
 
         public Task StartAsync(CancellationToken cancellationToken)
