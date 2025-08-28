@@ -10,6 +10,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="User\bin\**" />
+    <EmbeddedResource Remove="User\bin\**" />
+    <None Remove="User\bin\**" />
+    <Page Remove="User\bin\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="Resources\Images\background.jpg" />
     <None Remove="Resources\Images\logo.png" />
   </ItemGroup>
@@ -18,7 +25,7 @@
     <Folder Include="Docs\" />
     <Folder Include="Resources\Styles\" />
     <Folder Include="User\Scripts\" />
-    <Folder Include="User\bin\" />
+    <Folder Include="User\tools\" />
     <Folder Include="Utils\" />
   </ItemGroup>
 

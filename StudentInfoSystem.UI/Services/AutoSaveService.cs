@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.UI.Models;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -13,18 +14,22 @@ namespace StudentInfoSystem.UI.Services
     {
         private readonly AppSettings _settings;
         private readonly IRepository _repository;
+        private readonly IStudentService _studentService;
         private Timer? _timer;
         private bool _disposed;
 
-        public AutoSaveService(AppSettings settings, IRepository repository)
+        public AutoSaveService(AppSettings settings, IRepository repository,IStudentService studentService)
         {
             _settings = settings;
             _repository = repository;
+            _studentService = studentService; // 保存引用
+            // 订阅设置更改事件
             _settings.PropertyChanged += OnSettingsChanged;
         }
 
         public Task StartAsync(CancellationToken cancellationToken)
         {
+            Debug.WriteLine("启动自动保存服务");
             SetupTimer();
             return Task.CompletedTask;
         }
@@ -46,6 +51,7 @@ namespace StudentInfoSystem.UI.Services
 
         private void SetupTimer()
         {
+            Debug.WriteLine("启动定时器...");
             _timer?.Dispose();
 
             if (_settings.AutoSaveEnabled)
@@ -58,8 +64,9 @@ namespace StudentInfoSystem.UI.Services
 
         private void SaveCallback(object? state)
         {
+            Debug.WriteLine("开始保存数据...");
             // 实际保存逻辑
-            var data = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>().GetAll();
+            var data = _studentService.GetAll();
             _repository.Save(data, "students.json");
         }
 

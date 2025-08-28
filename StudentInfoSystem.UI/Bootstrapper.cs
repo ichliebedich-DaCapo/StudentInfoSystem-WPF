@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Hosting;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.MockImplementations;
+using StudentInfoSystem.UI.Models;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
 using StudentInfoSystem.UI.Views;
@@ -29,9 +30,12 @@ public class Bootstrapper
                 services.AddSingleton<MockRepository>();
                 services.AddSingleton<IRepository, MockRepository>();
 
+                // 注册设置
+                services.AddSingleton<AppSettings>();
+
                 // 添加自动保存服务
                 services.AddSingleton<AutoSaveService>();
-                services.AddHostedService(provider => provider.GetRequiredService<AutoSaveService>());
+                services.AddSingleton<IHostedService>(provider => provider.GetRequiredService<AutoSaveService>());
 
                 // 注册视图模型
                 //services.AddSingleton<MainWindowViewModel>();
@@ -44,6 +48,8 @@ public class Bootstrapper
 
     public void Start()
     {
+        AppHost.StartAsync().GetAwaiter().GetResult(); // 启动主机
+
         // 初始化模拟数据
         var mockService = AppHost.Services.GetRequiredService<IMockable>();
         mockService.InitializeMockData();
