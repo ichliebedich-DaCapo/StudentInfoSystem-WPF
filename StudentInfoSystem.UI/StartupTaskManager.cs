@@ -115,7 +115,7 @@ namespace StudentInfoSystem.UI.Services
             await Application.Current.Dispatcher.InvokeAsync(action);
 
             // 增加视觉停留时间
-            await Task.Delay(150);
+            await Task.Delay(100);
         }
     }
 }

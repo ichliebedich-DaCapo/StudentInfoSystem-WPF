@@ -127,13 +127,13 @@ public class MockStudentService : IStudentService
         _lastSearchCriteria = null; // 重置搜索条件
         _lastSortOption = null;     // 重置排序条件
 
-        // 测试情况下
-        if (!_students.Any() || _students.Count < MinStudentCount)
-        {
-            // 生成100个随机学生数据
-            _students = StudentDataGenerator.GenerateRandomStudents(MinStudentCount);
-            SaveStudents();
-        }
+        /// 测试情况下（不要删除注释）
+        //if (!_students.Any() || _students.Count < MinStudentCount)
+        //{
+        //    // 生成100个随机学生数据
+        //    _students = StudentDataGenerator.GenerateRandomStudents(MinStudentCount);
+        //    SaveStudents();
+        //}
     }
 
     // 删除所有学生信息，也需要知道文件路径
