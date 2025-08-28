@@ -12,6 +12,7 @@ namespace StudentInfoSystem.UI.Services
         private readonly SplashScreenWindow _splashScreen;
         private readonly Action _mainWindowInitializer;
         private readonly Action _postLoadActions;
+        private Bootstrapper? _bootstrapper;
         private  DateTime _startTime;
 
         public StartupTaskManager(
@@ -46,8 +47,8 @@ namespace StudentInfoSystem.UI.Services
             await ExecuteBackgroundTask(20, "启动模块...", () => {
                 // 在后台线程执行耗时操作
                 _startTime = DateTime.Now;
-                var bootstrapper = new Bootstrapper();
-                bootstrapper.Start();
+                _bootstrapper = new Bootstrapper();
+                _bootstrapper.Start();
             });
 
 
@@ -79,6 +80,11 @@ namespace StudentInfoSystem.UI.Services
             await Application.Current.Dispatcher.InvokeAsync(() => {
                 _postLoadActions?.Invoke();
             });
+        }
+
+        public void Stop()
+        {
+            _bootstrapper?.Stop();
         }
 
         private async Task UpdateProgressAsync(int progress, string message = "")

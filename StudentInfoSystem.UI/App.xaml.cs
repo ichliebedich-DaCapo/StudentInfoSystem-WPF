@@ -24,7 +24,7 @@ namespace StudentInfoSystem.UI;
 /// </summary>
 public partial class App : Application
 {
-    private Bootstrapper? _bootstrapper;
+    private StartupTaskManager? _taskManager;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -54,7 +54,7 @@ public partial class App : Application
         Log.Logger = loggerConfig.CreateLogger();
 
         // 创建任务管理器
-        var taskManager = new StartupTaskManager(
+        _taskManager = new StartupTaskManager(
             splashScreen,
             InitializeMainWindow,
             () => {
@@ -66,12 +66,12 @@ public partial class App : Application
         );
 
         // 在后台线程启动加载
-        Task.Run( () => taskManager.StartAsync());
+        Task.Run( () => _taskManager.StartAsync());
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _bootstrapper?.Stop();
+        _taskManager?.Stop();
         Log.CloseAndFlush(); // 确保所有日志都被写入
         base.OnExit(e);
     }

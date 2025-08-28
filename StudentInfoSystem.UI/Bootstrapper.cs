@@ -55,6 +55,7 @@ public class Bootstrapper
 
     public void Stop()
     {
-        AppHost.StopAsync();
+        Log.Information("正在停止应用程序...");
+        AppHost.StopAsync().GetAwaiter().GetResult();
     }
 }
