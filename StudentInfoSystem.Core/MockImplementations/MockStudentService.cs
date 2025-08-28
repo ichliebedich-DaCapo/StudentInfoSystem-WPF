@@ -40,6 +40,10 @@ public class MockStudentService : IStudentService
     /// </summary>
     private void RefreshSecondaryCache()
     {
+        // 清空旧缓存引用
+        _secondaryCache?.Clear();
+        _secondaryCache = null;
+
         // 步骤1：应用搜索过滤
         IEnumerable<Student> result = _students;
         if (_lastSearchCriteria?.Field != null && !string.IsNullOrEmpty(_lastSearchCriteria.Keyword))
@@ -122,6 +126,8 @@ public class MockStudentService : IStudentService
     /// <param name="filePath"></param>
     public void LoadStudents(string filePath) {
         // 正常情况下
+        _students?.Clear();
+        _secondaryCache?.Clear();
         _students = _repository.Load<List<Student>>(filePath) ?? [];
         _secondaryCache = new List<Student>(_students);
         _lastSearchCriteria = null; // 重置搜索条件
