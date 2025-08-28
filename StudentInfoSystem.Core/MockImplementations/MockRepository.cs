@@ -18,7 +18,6 @@ namespace StudentInfoSystem.Core.MockImplementations
         // 把学生接口的一级缓存存储到json文件中
         public void Save<T>(T data, string filePath)
         {
-            Debug.WriteLine($"保存文件：{filePath}");
         }
 
         public T Load<T>(string filePath)

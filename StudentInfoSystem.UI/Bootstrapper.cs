@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Serilog;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.MockImplementations;
 using StudentInfoSystem.UI.Models;
@@ -16,7 +17,7 @@ public class Bootstrapper
 
     public Bootstrapper()
     {
-        AppHost = Host.CreateDefaultBuilder()
+        AppHost = Host.CreateDefaultBuilder().UseSerilog()
             .ConfigureServices((context, services) =>
             {
                 // 注册Mock服务

@@ -9,6 +9,13 @@ using StudentInfoSystem.UI.Views;
 using System.Configuration;
 using System.Data;
 using System.Windows;
+using Microsoft.Extensions.Hosting;
+using Serilog;
+using Serilog.Events;
+using Serilog.Sinks.File;
+using Serilog.Sinks.Debug;
+
+using System.IO;
 
 namespace StudentInfoSystem.UI;
 
@@ -25,6 +32,26 @@ public partial class App : Application
         // 创建启动窗口
         var splashScreen = new SplashScreenWindow();
         splashScreen.Show();
+
+        // 配置 Serilog
+        var loggerConfig = new LoggerConfiguration()
+            .MinimumLevel.Debug()
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+            .Enrich.FromLogContext();
+
+        // 只在调试模式下添加Debug和Console输出
+#if DEBUG
+        loggerConfig.WriteTo.Debug();
+#endif
+
+        // 始终添加文件输出（适用于所有配置）
+        loggerConfig.WriteTo.File(
+                path: Path.Combine("Logs", "log-.txt"),
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: 30,
+                outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}");
+
+        Log.Logger = loggerConfig.CreateLogger();
 
         // 创建任务管理器
         var taskManager = new StartupTaskManager(
@@ -45,6 +72,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _bootstrapper?.Stop();
+        Log.CloseAndFlush(); // 确保所有日志都被写入
         base.OnExit(e);
     }
 
