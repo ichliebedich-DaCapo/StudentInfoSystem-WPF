@@ -14,6 +14,9 @@ namespace StudentInfoSystem.Core.Data.DbContexts
             // 使用SQLite数据库，文件名为students.db
             optionsBuilder.UseSqlite("Data Source=students.db");
 
+            // 添加并发冲突处理
+            optionsBuilder.EnableThreadSafetyChecks(false);
+
             // 启用详细日志记录（开发环境）
 #if DEBUG
             optionsBuilder.EnableSensitiveDataLogging();

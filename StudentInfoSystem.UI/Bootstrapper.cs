@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
+using StudentInfoSystem.Core.Data.DbContexts;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.MockImplementations;
 using StudentInfoSystem.UI.Models;
@@ -20,17 +21,16 @@ public class Bootstrapper
         AppHost = Host.CreateDefaultBuilder().UseSerilog()
             .ConfigureServices((context, services) =>
             {
+                // 注册数据库
+                services.AddDbContext<AppDbContext>();
+
                 // 注册学生服务
-                services.AddSingleton<MockStudentService>();
-                services.AddSingleton<IStudentService>(provider => provider.GetRequiredService<MockStudentService>());
+                services.AddScoped<MockStudentService>(); // 改为 Scoped 生命周期
+                services.AddScoped<IStudentService>(provider => provider.GetRequiredService<MockStudentService>());
 
                 // 注册统计服务
                 services.AddSingleton<MockStatisticsService>();
                 services.AddSingleton<IStatisticsService, MockStatisticsService>();
-
-                // 注册数据库和存储服务
-                services.AddSingleton<MockRepository>();
-                services.AddSingleton<IRepository, MockRepository>();
 
                 // 注册设置
                 services.AddSingleton<AppSettings>(_ => AppSettings.Instance); // 强制使用单例
