@@ -76,15 +76,9 @@ public class AutoSaveService : IHostedService, IDisposable
     private void SaveCallback(object? state)
     {
         Log.Debug("开始自动保存数据...");
-
         try
         {
-            // 获取学生数据
-            var data = _studentService.GetAll();
-            Log.Debug("获取到 {Count} 条学生数据", data.Count());
-
-            // 保存数据
-            _studentService.SaveStudents();
+            _studentService.SaveStudents(); // 直接保存，无需先查询
             Log.Information("学生数据保存成功");
         }
         catch (Exception ex)
