@@ -1,7 +1,11 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Serilog;
+using StudentInfoSystem.Core.Data.DbContexts;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.MockImplementations;
+using StudentInfoSystem.UI.Models;
+using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
 using StudentInfoSystem.UI.Views;
 using System.Windows.Navigation;
@@ -14,19 +18,26 @@ public class Bootstrapper
 
     public Bootstrapper()
     {
-        AppHost = Host.CreateDefaultBuilder()
+        AppHost = Host.CreateDefaultBuilder().UseSerilog()
             .ConfigureServices((context, services) =>
             {
-                // 注册Mock服务
-                services.AddSingleton<MockStudentService>();
-                services.AddSingleton<IMockable>(provider => provider.GetRequiredService<MockStudentService>());
-                services.AddSingleton<IStudentService>(provider => provider.GetRequiredService<MockStudentService>());
+                // 注册数据库
+                services.AddDbContext<AppDbContext>();
 
+                // 注册学生服务
+                services.AddScoped<MockStudentService>(); // 改为 Scoped 生命周期
+                services.AddScoped<IStudentService>(provider => provider.GetRequiredService<MockStudentService>());
+
+                // 注册统计服务
                 services.AddSingleton<MockStatisticsService>();
                 services.AddSingleton<IStatisticsService, MockStatisticsService>();
 
-                services.AddSingleton<MockRepository>();
-                services.AddSingleton<IRepository, MockRepository>();
+                // 注册设置
+                services.AddSingleton<AppSettings>(_ => AppSettings.Instance); // 强制使用单例
+
+                // 添加自动保存服务
+                services.AddSingleton<AutoSaveService>();
+                services.AddSingleton<IHostedService>(provider => provider.GetRequiredService<AutoSaveService>());
 
                 // 注册视图模型
                 //services.AddSingleton<MainWindowViewModel>();
@@ -39,17 +50,12 @@ public class Bootstrapper
 
     public void Start()
     {
-        // 初始化模拟数据
-        var mockService = AppHost.Services.GetRequiredService<IMockable>();
-        mockService.InitializeMockData();
-
-        // 启动主窗口
-        var mainWindow = new MainWindow { };
-        mainWindow.Show();
+        AppHost.StartAsync().GetAwaiter().GetResult(); // 启动主机
     }
 
     public void Stop()
     {
-        AppHost.StopAsync();
+        Log.Information("正在停止应用程序...");
+        AppHost.StopAsync().GetAwaiter().GetResult();
     }
 }

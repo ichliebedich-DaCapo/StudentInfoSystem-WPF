@@ -17,6 +17,7 @@
                 
                 <!-- 加载静态样式 -->
                 <!--<ResourceDictionary Source="/Resources/Styles/WindowControlButton.xaml" />-->
+                <ResourceDictionary Source="/Resources/Shared/GlobalStyles.xaml"/>
 
             </ResourceDictionary.MergedDictionaries>
             
