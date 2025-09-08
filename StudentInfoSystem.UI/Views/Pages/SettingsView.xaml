@@ -154,10 +154,8 @@
                             <!-- 自动保存设置项 - 使用统一文本样式 -->
                             <Border Style="{StaticResource SettingItemContainer}">
                                 <StackPanel>
-                                    <TextBlock Text="自动保存" Style="{StaticResource SettingItemTextStyle}" Margin="{StaticResource SettingItemMargin}"/>
-
                                     <StackPanel Orientation="Horizontal" Margin="{StaticResource SettingItemMargin}">
-                                        <TextBlock Text="启用自动保存" 
+                                        <TextBlock Text="自动保存" 
                                                    Style="{StaticResource SettingItemTextStyle}"
                                                    Margin="0,0,10,0"/>
                                         <ToggleButton Style="{DynamicResource ModernToggleSwitch}"
