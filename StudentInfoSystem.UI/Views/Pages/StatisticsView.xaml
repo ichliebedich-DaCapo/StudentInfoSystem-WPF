@@ -14,13 +14,11 @@
             <Setter Property="Foreground" Value="{DynamicResource TitleForeground}"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
         </Style>
-
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="15">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
@@ -29,28 +27,9 @@
             <!-- 标题 -->
             <TextBlock Grid.Row="0" Text="数据统计分析" FontSize="24" FontWeight="Bold" 
                    Foreground="{DynamicResource TitleForeground}" Margin="0,0,0,15"/>
-            <!-- 过滤条件（独立区域） -->
-            <Border Grid.Row="1" Padding="10" Margin="0,0,0,10" 
-                Background="{DynamicResource CardBackgroundBrush}" 
-                CornerRadius="8">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <ComboBox Width="150" Margin="0,0,10,0"
-                          ItemsSource="{Binding Colleges}" 
-                          SelectedItem="{Binding SelectedCollege}"
-                          DisplayMemberPath="."/>
 
-                    <ComboBox Width="100" Margin="0,0,10,0"
-                          ItemsSource="{Binding AcademicYears}" 
-                          SelectedItem="{Binding SelectedYear}"
-                          DisplayMemberPath="."/>
-
-                    <Button Content="刷新数据" Command="{Binding RefreshCommand}" 
-                        Style="{DynamicResource StandardButtonStyle}"/>
-                </StackPanel>
-            </Border>
-
-            <!-- 统计卡片网格 -->
-            <ItemsControl Grid.Row="2" ItemsSource="{Binding StatisticsCards}" Margin="0,10,0,0">
+            <!-- 统计卡片网格 - 调整为每行两个 -->
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding StatisticsCards}" Margin="0,10,0,0">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Columns="2" Rows="2" Margin="0,0,0,20"/>
@@ -72,7 +51,7 @@
                                 <TextBlock Grid.Row="0" Text="{Binding Title}" 
                                Style="{StaticResource SectionTitle}"/>
 
-                                <!-- 饼图容器 - 增加高度并添加纵向滚动 -->
+                                <!-- 饼图容器 -->
                                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                   MaxHeight="300" Margin="0,10,0,10">
                                     <lvc:PieChart Series="{Binding PieSeries}" 
@@ -91,8 +70,8 @@
             </ItemsControl>
 
             <!-- 学院对比图表 -->
-            <Border Grid.Row="3" Style="{DynamicResource SettingsCardStyle}" 
-                    Margin="0,350,0,0" Padding="15">
+            <Border Grid.Row="2" Style="{DynamicResource SettingsCardStyle}" 
+                    Margin="0,20,0,0" Padding="15">
                 <StackPanel>
                     <TextBlock Text="学院对比分析" 
                                Style="{StaticResource SectionTitle}"/>
