@@ -17,6 +17,7 @@ public class MockStudentService : IStudentService
     private SearchCriteria? _currentSearchCriteria;
     private SortOption? _currentSortOption;
     private bool _isSortAscending = true;
+    private bool _disposed = false;
 
     public MockStudentService(AppDbContext context)
     {

@@ -2,7 +2,6 @@
 using LiveChartsCore.SkiaSharpView;
 using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
-using StudentInfoSystem.UI.Models;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
 using StudentInfoSystem.UI.Views;
@@ -14,6 +13,7 @@ using Serilog;
 using Serilog.Events;
 using Serilog.Sinks.File;
 using Serilog.Sinks.Debug;
+using StudentInfoSystem.Core.Models;
 
 using System.IO;
 
