@@ -1,5 +1,5 @@
 ﻿using ControlzEx.Theming;
-using StudentInfoSystem.UI.Models;
+using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
 using System.ComponentModel;
