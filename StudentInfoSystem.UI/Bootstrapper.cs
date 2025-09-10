@@ -22,19 +22,17 @@ public class Bootstrapper
         AppHost = Host.CreateDefaultBuilder().UseSerilog()
             .ConfigureServices((context, services) =>
             {
-                // 注册数据库
-                services.AddDbContext<AppDbContext>();
 
                 // 注册学生服务
-                services.AddScoped<MockStudentService>(); // 改为 Scoped 生命周期
-                services.AddScoped<IStudentService>(provider => provider.GetRequiredService<MockStudentService>());
+                services.AddScoped<StudentService>(); // 改为 Scoped 生命周期
+                services.AddScoped<IStudentService>(provider => provider.GetRequiredService<StudentService>());
 
                 // 注册统计服务
                 services.AddSingleton<MockStatisticsService>();
                 services.AddSingleton<IStatisticsService, MockStatisticsService>();
 
                 // 注册设置
-                services.AddSingleton<AppSettings>(_ => AppSettings.Instance); // 强制使用单例
+                services.AddSingleton<AppSettings>(_ => AppSettings.Instance);
 
                 // 添加自动保存服务
                 services.AddSingleton<AutoSaveService>();

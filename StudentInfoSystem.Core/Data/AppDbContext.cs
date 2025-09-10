@@ -5,15 +5,35 @@ namespace StudentInfoSystem.Core.Data.DbContexts
 {
     public class AppDbContext : DbContext
     {
+        private readonly string _connectionString;
+
+        // 添加支持连接字符串的构造函数
+        public AppDbContext(string connectionString)
+        {
+            _connectionString = connectionString;
+        }
+
+
+
+
         // 数据库表映射
         public DbSet<Student> Students { get; set; }
 
         // 配置数据库连接
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            // 使用SQLite数据库，文件名为students.db
-            //   $"Data Source={filepath}"
-            optionsBuilder.UseSqlite("Data Source=students.db");
+            // 只有在没有提供连接字符串时才使用默认配置
+            if (string.IsNullOrEmpty(_connectionString))
+            {
+                // 首次运行时不应创建数据库文件
+                // 使用内存数据库作为临时解决方案
+                optionsBuilder.UseSqlite("Data Source=:memory:");
+            }
+            else
+            {
+                // 使用传入的连接字符串
+                optionsBuilder.UseSqlite($"Data Source={_connectionString}");
+            }
 
             // 添加并发冲突处理
             optionsBuilder.EnableThreadSafetyChecks(false);
