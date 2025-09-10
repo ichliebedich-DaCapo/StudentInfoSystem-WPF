@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
              mc:Ignorable="d" 
-             d:DesignHeight="700" d:DesignWidth="1000">
+             d:DesignHeight="700" d:DesignWidth="1200">
 
     <UserControl.Resources>
         <Style TargetType="TextBlock" x:Key="SectionTitle">
@@ -69,19 +69,20 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <!-- 学院对比图表 -->
+            <!-- 学院对比图表 - 已调整宽度并添加水平滚动 -->
             <Border Grid.Row="2" Style="{DynamicResource SettingsCardStyle}" 
-                    Margin="0,20,0,0" Padding="15">
+                    Margin="0,20,0,0" Padding="15" HorizontalAlignment="Stretch">
                 <StackPanel>
-                    <TextBlock Text="学院对比分析" 
-                               Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="学院对比分析" Style="{StaticResource SectionTitle}"/>
 
-                    <!-- 使用固定宽度的容器确保图表正确渲染 -->
-                    <Border Width="800" HorizontalAlignment="Left">
+                    <!-- 水平滚动容器 -->
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                  Padding="5" Margin="0,10,0,0">
                         <lvc:CartesianChart Series="{Binding CollegeComparisonSeries}" 
                                             XAxes="{Binding CollegeComparisonXAxis}"
-                                            Height="300"/>
-                    </Border>
+                                            Height="300" MinWidth="1000" 
+                                            Margin="0,0,10,0" Loaded="CartesianChart_Loaded"/>
+                    </ScrollViewer>
                 </StackPanel>
             </Border>
         </Grid>
