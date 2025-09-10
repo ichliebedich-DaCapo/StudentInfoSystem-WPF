@@ -1,10 +1,11 @@
 ﻿using Microsoft.Extensions.Hosting;
-using Serilog; // 添加 Serilog 引用
+using Serilog;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace StudentInfoSystem.UI.Services;
 
@@ -15,14 +16,14 @@ namespace StudentInfoSystem.UI.Services;
 public class AutoSaveService : IHostedService, IDisposable
 {
     private readonly AppSettings _settings;
-    private readonly IStudentService _studentService;
+    private readonly IServiceProvider _serviceProvider;
     private Timer? _timer;
     private bool _disposed;
 
-    public AutoSaveService(AppSettings settings, IStudentService studentService)
+    public AutoSaveService(AppSettings settings, IServiceProvider serviceProvider)
     {
         _settings = settings;
-        _studentService = studentService;
+        _serviceProvider = serviceProvider;
 
         // 订阅设置更改事件
         _settings.PropertyChanged += OnSettingsChanged;
@@ -78,7 +79,11 @@ public class AutoSaveService : IHostedService, IDisposable
         Log.Debug("开始自动保存数据...");
         try
         {
-            _studentService.SaveStudents(); // 直接保存，无需先查询
+            using (var scope = _serviceProvider.CreateScope())
+            {
+                var studentService = scope.ServiceProvider.GetRequiredService<IStudentService>();
+                studentService.SaveStudents(); // 直接保存，无需先查询
+            }
             Log.Information("学生数据保存成功");
         }
         catch (Exception ex)

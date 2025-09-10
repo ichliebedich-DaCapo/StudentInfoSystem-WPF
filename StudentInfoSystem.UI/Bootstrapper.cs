@@ -22,6 +22,12 @@ public class Bootstrapper
         AppHost = Host.CreateDefaultBuilder().UseSerilog()
             .ConfigureServices((context, services) =>
             {
+                // 注册 AppDbContext 为 Scoped（每次请求一个实例）
+                services.AddScoped<AppDbContext>(provider =>
+                {
+                    var settings = provider.GetRequiredService<AppSettings>();
+                    return new AppDbContext($"Data Source={settings.SavedDataBasePath}");
+                });
 
                 // 注册学生服务
                 services.AddScoped<StudentService>(); // 改为 Scoped 生命周期

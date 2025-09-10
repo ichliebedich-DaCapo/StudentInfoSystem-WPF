@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using StudentInfoSystem.Core.Models;
 
 namespace StudentInfoSystem.Core.Data.DbContexts
@@ -22,26 +23,24 @@ namespace StudentInfoSystem.Core.Data.DbContexts
         // 配置数据库连接
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            // 只有在没有提供连接字符串时才使用默认配置
-            if (string.IsNullOrEmpty(_connectionString))
+            if (!string.IsNullOrEmpty(_connectionString))
             {
-                // 首次运行时不应创建数据库文件
-                // 使用内存数据库作为临时解决方案
-                optionsBuilder.UseSqlite("Data Source=:memory:");
+                // 使用传入的连接字符串
+                optionsBuilder.UseSqlite(_connectionString);
             }
             else
             {
-                // 使用传入的连接字符串
-                optionsBuilder.UseSqlite($"Data Source={_connectionString}");
+                // 使用内存数据库作为临时解决方案
+                optionsBuilder.UseSqlite("Data Source=:memory:");
             }
 
-            // 添加并发冲突处理
-            optionsBuilder.EnableThreadSafetyChecks(false);
+            // 添加详细的错误信息
+            optionsBuilder.EnableDetailedErrors();
 
-            // 启用详细日志记录（开发环境）
+            // 只在开发环境启用敏感数据记录
 #if DEBUG
             optionsBuilder.EnableSensitiveDataLogging();
-            optionsBuilder.LogTo(Console.WriteLine);
+            optionsBuilder.LogTo(message => Debug.WriteLine(message));
 #endif
         }
 

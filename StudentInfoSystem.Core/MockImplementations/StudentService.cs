@@ -7,62 +7,114 @@ using StudentInfoSystem.Core.Utils;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
-using System.Runtime;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace StudentInfoSystem.Core.MockImplementations;
 
-public class StudentService : IStudentService,IDisposable
+public class StudentService : IStudentService, IDisposable
 {
-    private AppDbContext _context;
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly AppSettings _settings;
     private SearchCriteria? _currentSearchCriteria;
     private SortOption? _currentSortOption;
     private bool _isSortAscending = true;
     private bool _disposed = false;
-    private readonly AppSettings _settings;
 
-    public StudentService(AppSettings settings)
+    public StudentService(IServiceScopeFactory scopeFactory, AppSettings settings)
     {
+        _scopeFactory = scopeFactory;
         _settings = settings;
-        // 首次运行时不应创建数据库文件
-        // 使用内存数据库作为临时解决方案
-        _context = new AppDbContext($"Data Source={_settings.SavedDataBasePath}");
-        _context.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
-        _context.ChangeTracker.AutoDetectChangesEnabled = false;
-        // 创建内存数据库结构
-        _context.Database.EnsureCreated();
-    }
-    
-    public List<Student> GetAll()
-    {
-        // 如果使用的是内存数据库，返回空列表
-        if (_context.Database.IsSqlite() && _context.Database.GetDbConnection().DataSource == ":memory:")
+
+        // 确保目录存在
+        var directory = Path.GetDirectoryName(_settings.SavedDataBasePath);
+        if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
         {
-            return new List<Student>();
+            Directory.CreateDirectory(directory);
         }
 
+        // 初始化数据库
+        InitializeDatabase();
+    }
+
+    private void InitializeDatabase()
+    {
+        using var scope = _scopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        try
+        {
+            // 创建数据库结构
+            context.Database.EnsureCreated();
+            Debug.WriteLine("数据库创建成功");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"数据库创建失败: {ex.Message}");
+            // 可以考虑使用内存数据库作为后备方案
+            // 这里我们让异常向上传播，因为数据库初始化失败是严重错误
+            throw;
+        }
+    }
+
+    public List<Student> GetAll()
+    {
         return ExecuteWithPerformanceMonitoring(() =>
-            _context.Students.AsNoTracking().ToList());
+        {
+            using var scope = _scopeFactory.CreateScope();
+            using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            try
+            {
+                // 确保数据库连接正常
+                if (!context.Database.CanConnect())
+                {
+                    Debug.WriteLine("无法连接到数据库");
+                    return new List<Student>();
+                }
+
+                // 直接使用原始SQL查询作为调试
+                var count = context.Database.ExecuteSqlRaw("SELECT COUNT(*) FROM Students");
+                Debug.WriteLine($"数据库中学生记录数: {count}");
+
+                // 返回所有学生记录
+                return context.Students.AsNoTracking().ToList();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"获取学生数据时出错: {ex.Message}");
+                return new List<Student>();
+            }
+        });
     }
 
     public Student? GetById(string studentId)
     {
         return ExecuteWithPerformanceMonitoring(() =>
-            _context.Students
+        {
+            using var scope = _scopeFactory.CreateScope();
+            using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            return context.Students
                 .AsNoTracking()
-                .FirstOrDefault(s => s.Id == studentId));
+                .FirstOrDefault(s => s.Id == studentId);
+        });
     }
 
     public void Add(Student student)
     {
         ExecuteWithConcurrencyControl(() =>
         {
-            if (_context.Students.Any(s => s.Id == student.Id))
+            using var scope = _scopeFactory.CreateScope();
+            using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            if (context.Students.Any(s => s.Id == student.Id))
                 throw new InvalidOperationException("学号已存在");
 
-            _context.Students.Add(student);
-            SaveStudents();
+            context.Students.Add(student);
+            context.SaveChanges();
         });
     }
 
@@ -70,15 +122,18 @@ public class StudentService : IStudentService,IDisposable
     {
         ExecuteWithConcurrencyControl(() =>
         {
-            var existing = _context.Students
+            using var scope = _scopeFactory.CreateScope();
+            using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            var existing = context.Students
                 .AsTracking()
                 .FirstOrDefault(s => s.Id == student.Id);
 
             if (existing == null)
                 throw new KeyNotFoundException("学生不存在");
 
-            _context.Entry(existing).CurrentValues.SetValues(student);
-            SaveStudents();
+            context.Entry(existing).CurrentValues.SetValues(student);
+            context.SaveChanges();
         });
     }
 
@@ -86,14 +141,17 @@ public class StudentService : IStudentService,IDisposable
     {
         ExecuteWithConcurrencyControl(() =>
         {
-            var student = _context.Students
+            using var scope = _scopeFactory.CreateScope();
+            using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            var student = context.Students
                 .AsTracking()
                 .FirstOrDefault(s => s.Id == studentId);
 
             if (student != null)
             {
-                _context.Students.Remove(student);
-                SaveStudents();
+                context.Students.Remove(student);
+                context.SaveChanges();
             }
         });
     }
@@ -113,7 +171,10 @@ public class StudentService : IStudentService,IDisposable
     {
         return ExecuteWithPerformanceMonitoring(() =>
         {
-            var query = _context.Students.AsNoTracking().AsQueryable();
+            using var scope = _scopeFactory.CreateScope();
+            using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            var query = context.Students.AsNoTracking().AsQueryable();
 
             // 应用搜索条件
             if (_currentSearchCriteria?.Field != null &&
@@ -157,11 +218,9 @@ public class StudentService : IStudentService,IDisposable
 
     public void SaveStudents()
     {
-        ExecuteWithConcurrencyControl(() =>
-        {
-            _context.ChangeTracker.DetectChanges();
-            _context.SaveChanges();
-        });
+        // 由于每个操作都立即保存，此方法现在不需要做任何事情
+        // 保留它只是为了接口兼容性
+        Debug.WriteLine("SaveStudents called, but each operation already saves immediately");
     }
 
     public void LoadStudents(string filePath)
@@ -173,24 +232,16 @@ public class StudentService : IStudentService,IDisposable
                 // 1. 更新应用程序设置中的数据库路径
                 _settings.SavedDataBasePath = filePath;
 
-
-                var newContext = new AppDbContext($"Data Source={filePath}");
-                newContext.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
-                newContext.ChangeTracker.AutoDetectChangesEnabled = false;
-
-                // 3. 确保数据库存在
-                newContext.Database.EnsureCreated();
-
-                // 4. 替换当前上下文
-                _context.Dispose(); // 释放旧上下文
-                _context = newContext;
-
-                // 5. 重置搜索和排序条件
+                // 2. 重置搜索和排序条件
                 _currentSearchCriteria = null;
                 _currentSortOption = null;
                 _isSortAscending = true;
 
+                // 3. 创建新数据库连接并验证
+                using var scope = _scopeFactory.CreateScope();
+                using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
+                context.Database.EnsureCreated();
             }
             catch (Exception ex)
             {
@@ -198,12 +249,16 @@ public class StudentService : IStudentService,IDisposable
             }
         });
     }
+
     public void DeleteStudents(string filePath)
     {
         ExecuteWithConcurrencyControl(() =>
         {
-            _context.Students.ExecuteDelete();
-            _context.SaveChanges();
+            using var scope = _scopeFactory.CreateScope();
+            using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            context.Students.ExecuteDelete();
+            context.SaveChanges();
         });
     }
 
@@ -225,7 +280,8 @@ public class StudentService : IStudentService,IDisposable
 
     private void ExecuteWithConcurrencyControl(Action operation)
     {
-        lock (_context)
+        // 使用简单的锁机制确保线程安全
+        lock (this)
         {
             operation();
         }
@@ -239,7 +295,7 @@ public class StudentService : IStudentService,IDisposable
         {
             if (disposing)
             {
-                _context?.Dispose();
+                // 不再需要手动处理DbContext，因为每个操作都创建新的实例
             }
             _disposed = true;
         }
@@ -251,5 +307,4 @@ public class StudentService : IStudentService,IDisposable
         GC.SuppressFinalize(this);
     }
     #endregion
-
 }
