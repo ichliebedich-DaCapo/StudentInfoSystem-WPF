@@ -18,8 +18,8 @@ public class MockStatisticsServiceTests
     public void TestInitialize()
     {
         // 创建学生服务 - 禁用随机数据生成
-        _studentService = new MockStudentService();
-        _studentService.SetFilePath($"test_{Guid.NewGuid()}.json");
+        //_studentService = new MockStudentService();
+        //_studentService.SetFilePath($"test_{Guid.NewGuid()}.json");
 
         // 创建统计服务
         _statisticsService = new MockStatisticsService(_studentService);

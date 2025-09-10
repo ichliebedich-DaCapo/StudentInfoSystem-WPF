@@ -5,7 +5,6 @@ using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
 using StudentInfoSystem.Core.Utils;
-using StudentInfoSystem.UI.Models;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -48,7 +47,7 @@ public class StatisticsItem
 
 public partial class StudentListViewModel : ObservableObject
 {
-    private readonly IStudentService _studentService;
+    private readonly IStudentService _studentService;// 保存对象引用
     private AppSettings _settings;
 
     // 操作计数器：追踪当前运行的操作数量
@@ -124,7 +123,7 @@ public partial class StudentListViewModel : ObservableObject
     [ObservableProperty]
     private ObservableCollection<StatisticsItem> _statisticsItems = new();
 
-    // 添加下拉框选项列表（带中文描述）
+    // 添加下拉框选项列表（带中文描述） 属性  变量 box = SearchFieldOptions；
     public List<SearchFieldOption> SearchFieldOptions { get; } =
     [
         new SearchFieldOption(null, "全部字段"),
@@ -340,7 +339,7 @@ public partial class StudentListViewModel : ObservableObject
         TotalDormitoriesCount = primaryCache.Select(s => s.Dormitory).Distinct().Count();
         TotalClassesCount = primaryCache.Select(s => s.Class).Distinct().Count();
         TotalDepartmentsCount = primaryCache.Select(s => s.Department).Distinct().Count();
-
+       
         await Application.Current.Dispatcher.InvokeAsync(() =>
         {
             UpdatePagination();

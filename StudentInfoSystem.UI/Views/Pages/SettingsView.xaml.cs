@@ -1,4 +1,4 @@
-﻿using StudentInfoSystem.UI.Models;
+﻿using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.ViewModels;
 using System;
 using System.Windows.Controls;
