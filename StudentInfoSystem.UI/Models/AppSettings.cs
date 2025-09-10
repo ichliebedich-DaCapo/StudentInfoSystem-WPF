@@ -1,15 +1,9 @@
 ﻿using StudentInfoSystem.Core.Models.Enums;
 using StudentInfoSystem.Core.Utils;
-using System;
-using System.Collections.Generic;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 using System.Windows;
 
 namespace StudentInfoSystem.UI.Models;
@@ -144,5 +138,12 @@ public class AppSettings : INotifyPropertyChanged
     {
         get => _savedSortOption;
         set => SetField(ref _savedSortOption, value);
+    }
+
+    // 数据库文件路径
+    private string? _savedDataBasePath;
+    public string? SavedDataBasePath {
+        get => _savedDataBasePath;
+        set => SetField(ref _savedDataBasePath, value);
     }
 }

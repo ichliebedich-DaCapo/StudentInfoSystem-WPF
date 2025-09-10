@@ -12,6 +12,7 @@ namespace StudentInfoSystem.Core.Data.DbContexts
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             // 使用SQLite数据库，文件名为students.db
+            //   $"Data Source={filepath}"
             optionsBuilder.UseSqlite("Data Source=students.db");
 
             // 添加并发冲突处理
