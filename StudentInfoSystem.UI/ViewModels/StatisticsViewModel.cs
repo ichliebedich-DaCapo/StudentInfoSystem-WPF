@@ -41,6 +41,7 @@ public partial class StatisticsViewModel : ObservableObject
     [ObservableProperty]
     private string? _selectedYear;
 
+    // 注解
     [ObservableProperty]
     private ObservableCollection<StatisticsCard> _statisticsCards = new();
 

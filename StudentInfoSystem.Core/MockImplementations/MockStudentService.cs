@@ -3,6 +3,7 @@ using StudentInfoSystem.Core.Data.DbContexts;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
+using StudentInfoSystem.Core.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,16 +24,24 @@ public class MockStudentService : IStudentService
         _context.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
         _context.ChangeTracker.AutoDetectChangesEnabled = false;
 
-        // 测试情况下（不要删除注释）
-        //if (!_context.Students.Any())
-        //{
-        //    // 生成100个随机学生数据
-        //    var students = StudentDataGenerator.GenerateRandomStudents(100);
-        //    _context.Students.AddRange(students);
-        //    SaveStudents();
-        //}
+        // 异步确保数据库创建并初始化数据
+        InitializeDatabaseAsync().Wait(); // 注意：在构造函数中等待异步方法
     }
 
+    private async Task InitializeDatabaseAsync()
+    {
+        // 确保数据库创建
+        await _context.Database.EnsureCreatedAsync();
+
+        // 检查是否存在数据
+        if (!_context.Students.Any())
+        {
+            // 生成100个随机学生数据
+            var students = StudentDataGenerator.GenerateRandomStudents(100);
+            await _context.Students.AddRangeAsync(students);
+            await _context.SaveChangesAsync();
+        }
+    }
     public List<Student> GetAll()
     {
         return ExecuteWithPerformanceMonitoring(() =>

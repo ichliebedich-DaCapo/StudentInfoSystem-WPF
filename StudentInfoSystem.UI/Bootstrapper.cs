@@ -18,6 +18,7 @@ public class Bootstrapper
 
     public Bootstrapper()
     {
+        // 依赖注入  单例模式
         AppHost = Host.CreateDefaultBuilder().UseSerilog()
             .ConfigureServices((context, services) =>
             {
@@ -47,12 +48,12 @@ public class Bootstrapper
             .Build();
     }
 
-
+    // 启动后台服务
     public void Start()
     {
         AppHost.StartAsync().GetAwaiter().GetResult(); // 启动主机
     }
-
+    // 停止后台服务
     public void Stop()
     {
         Log.Information("正在停止应用程序...");
