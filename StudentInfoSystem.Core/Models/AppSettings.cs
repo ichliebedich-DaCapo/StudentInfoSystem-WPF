@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Windows;
 
-namespace StudentInfoSystem.UI.Models;
+namespace StudentInfoSystem.Core.Models;
 
 
 /// <summary>

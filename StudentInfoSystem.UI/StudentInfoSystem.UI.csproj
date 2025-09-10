@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <Folder Include="Docs\" />
+    <Folder Include="Models\" />
     <Folder Include="Resources\Styles\" />
     <Folder Include="User\Scripts\" />
     <Folder Include="User\tools\" />

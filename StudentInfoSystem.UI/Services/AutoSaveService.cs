@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Hosting;
 using Serilog; // 添加 Serilog 引用
 using StudentInfoSystem.Core.Interfaces;
-using StudentInfoSystem.UI.Models;
+using StudentInfoSystem.Core.Models;
 using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;

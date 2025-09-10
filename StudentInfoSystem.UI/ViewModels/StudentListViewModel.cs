@@ -5,7 +5,6 @@ using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
 using StudentInfoSystem.Core.Utils;
-using StudentInfoSystem.UI.Models;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;

@@ -1,5 +1,5 @@
 ﻿using MaterialDesignThemes.Wpf;
-using StudentInfoSystem.UI.Models;
+using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
 using System.Windows;
 using System.Windows.Controls;

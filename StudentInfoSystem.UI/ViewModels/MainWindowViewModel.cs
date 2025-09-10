@@ -1,4 +1,4 @@
-﻿using StudentInfoSystem.UI.Models;
+﻿using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.Views.Component;
 using StudentInfoSystem.UI.Views.Pages;

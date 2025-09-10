@@ -4,10 +4,10 @@ using Serilog;
 using StudentInfoSystem.Core.Data.DbContexts;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.MockImplementations;
-using StudentInfoSystem.UI.Models;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
 using StudentInfoSystem.UI.Views;
+using StudentInfoSystem.Core.Models;
 using System.Windows.Navigation;
 
 namespace StudentInfoSystem.UI;
