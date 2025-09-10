@@ -15,8 +15,6 @@ namespace StudentInfoSystem.Core.Data.DbContexts
         }
 
 
-
-
         // 数据库表映射
         public DbSet<Student> Students { get; set; }
 

@@ -39,23 +39,21 @@ public class StudentService : IStudentService, IDisposable
         InitializeDatabase();
     }
 
+    private static readonly object lockObject = new();
+
+    private static bool _isDatabaseInitialized = false; // 静态标志位
     private void InitializeDatabase()
     {
-        using var scope = _scopeFactory.CreateScope();
-        using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        if (_isDatabaseInitialized) return;
 
-        try
+        lock (lockObject)
         {
-            // 创建数据库结构
+            if (_isDatabaseInitialized) return;
+
+            using var scope = _scopeFactory.CreateScope();
+            using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             context.Database.EnsureCreated();
-            Debug.WriteLine("数据库创建成功");
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"数据库创建失败: {ex.Message}");
-            // 可以考虑使用内存数据库作为后备方案
-            // 这里我们让异常向上传播，因为数据库初始化失败是严重错误
-            throw;
+            _isDatabaseInitialized = true;
         }
     }
 
