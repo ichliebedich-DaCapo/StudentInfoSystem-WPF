@@ -22,8 +22,10 @@ namespace StudentInfoSystem.UI.Views.Component
                 UsernameTextBox.Text = AppSettings.Instance.RememberedAccount.Username;
                 RememberMeCheckBox.IsChecked = true;
 
-                // 注意：实际密码不会自动填充，这里只是显示提示
-                PasswordBox.Password = "********";
+                // 自动填充密码（实际密码已加密存储）
+                var rememberedUser = AppSettings.Instance.RememberedAccount;
+                string decryptedPassword = SecurityHelper.SimpleDecrypt(rememberedUser.PasswordHash);
+                PasswordBox.Password = decryptedPassword;
             }
 
             // 如果是首次运行，显示注册表单
@@ -62,7 +64,7 @@ namespace StudentInfoSystem.UI.Views.Component
                 return;
             }
 
-            // 记住密码
+            // 记住密码设置
             if (RememberMeCheckBox.IsChecked == true)
             {
                 AppSettings.Instance.RememberedAccount = user;

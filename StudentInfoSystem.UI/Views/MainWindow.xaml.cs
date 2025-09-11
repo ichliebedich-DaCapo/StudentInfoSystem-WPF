@@ -48,8 +48,6 @@ public partial class MainWindow : Window
         {
             AppTitleBar.UpdateUserInfo(AppSettings.Instance.RememberedAccount);
         }
-        // 订阅登录请求事件
-        //AppTitleBar.LoginRequested += AppTitleBar_LoginRequested;
     }
     // 窗体加载处理，变成真正的圆角矩形
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -128,17 +126,14 @@ public partial class MainWindow : Window
     }
 
     // 添加登录请求处理函数
-    private void AppTitleBar_LoginRequested(object sender, RoutedEventArgs e)
-    {
-        ShowLoginWindow();
-    }
-
-    // 提取登录窗口显示逻辑为独立方法
     private void ShowLoginWindow()
     {
-        var loginWindow = new LoginWindow();
-        loginWindow.Owner = this;
-        loginWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        var loginWindow = new LoginWindow
+        {
+            IsDuringStartup = false,
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
         loginWindow.LoginSuccess += (user) =>
         {
             // 登录成功后更新用户信息
@@ -148,17 +143,17 @@ public partial class MainWindow : Window
         loginWindow.ShowDialog();
     }
 
+
     // 修改原有的UserAvatar_Click方法
     private void UserAvatar_Click(object sender, RoutedEventArgs e)
     {
-        // 点击头像时显示登录界面或用户信息
         if (AppSettings.Instance.RememberedAccount == null)
         {
             ShowLoginWindow();
         }
         else
         {
-            // 已登录，显示用户信息
+            // 显示用户信息对话框
             MessageBox.Show($"当前用户: {AppSettings.Instance.RememberedAccount.Username}\n" +
                            $"邮箱: {AppSettings.Instance.RememberedAccount.Email}",
                            "用户信息", MessageBoxButton.OK, MessageBoxImage.Information);
