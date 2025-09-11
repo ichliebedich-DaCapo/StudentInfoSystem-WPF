@@ -207,13 +207,12 @@
 
                         <!-- 登录表单 -->
                         <StackPanel x:Name="LoginForm" Grid.Row="1" Visibility="Visible">
-                            <TextBox x:Name="UsernameTextBox" 
-         Style="{StaticResource WatermarkTextBox}"
-         Margin="0,0,0,15"/>
+                            <TextBlock Text="用户名" Margin="0,0,0,5" Foreground="#666666"/>
+                            <TextBox x:Name="UsernameTextBox"  Style="{StaticResource ModernTextBox}" Margin="0,0,0,15"/>
 
-                            <PasswordBox x:Name="PasswordBox" 
-             Style="{StaticResource WatermarkPasswordBox}"
-             Margin="0,0,0,20"/>
+                            <TextBlock Text="密码" Margin="0,0,0,5" Foreground="#666666"/>
+                            <PasswordBox x:Name="PasswordBox"  Style="{StaticResource ModernPasswordBox}" Margin="0,0,0,20"/>
+
 
                             <CheckBox x:Name="RememberMeCheckBox" Content="记住密码"
                                       Margin="0,0,0,20" 
@@ -230,33 +229,33 @@
 
                         <!-- 注册表单 -->
                         <StackPanel x:Name="RegisterForm" Grid.Row="1" Visibility="Collapsed">
+                            <TextBlock Text="用户名" Margin="0,0,0,5" Foreground="#666666"/>
                             <TextBox x:Name="RegUsernameTextBox" 
-                             Style="{StaticResource WatermarkTextBox}"
-                             materialDesign:HintAssist.Hint="请输入用户名"
-                             Margin="0,0,0,15"/>
-
-                                                <TextBox x:Name="EmailTextBox" 
                              Style="{StaticResource ModernTextBox}"
-                             materialDesign:HintAssist.Hint="请输入邮箱"
                              Margin="0,0,0,15"/>
 
-                                                <PasswordBox x:Name="RegPasswordBox" 
-                                 Style="{StaticResource WatermarkPasswordBox}"
-                                 materialDesign:HintAssist.Hint="请输入密码"
+                                            <TextBlock Text="邮箱" Margin="0,0,0,5" Foreground="#666666"/>
+                                            <TextBox x:Name="EmailTextBox" 
+                             Style="{StaticResource ModernTextBox}"
+                             Margin="0,0,0,15"/>
+
+                                            <TextBlock Text="密码" Margin="0,0,0,5" Foreground="#666666"/>
+                                            <PasswordBox x:Name="RegPasswordBox" 
+                                 Style="{StaticResource ModernPasswordBox}"
                                  Margin="0,0,0,15"/>
 
-                                                <PasswordBox x:Name="ConfirmPasswordBox" 
-                                 Style="{StaticResource WatermarkPasswordBox}"
-                                 materialDesign:HintAssist.Hint="请确认密码"
+                                            <TextBlock Text="确认密码" Margin="0,0,0,5" Foreground="#666666"/>
+                                            <PasswordBox x:Name="ConfirmPasswordBox" 
+                                 Style="{StaticResource ModernPasswordBox}"
                                  Margin="0,0,0,20"/>
 
                             <Button x:Name="RegisterButton" Content="注册"  
-                                   Click="RegisterButton_Click"
-                                   Style="{StaticResource PrimaryButtonStyle}"/>
+            Click="RegisterButton_Click"
+            Style="{StaticResource PrimaryButtonStyle}"/>
 
                             <Button x:Name="SwitchToLoginButton" Content="已有账号？立即登录"  
-                                   Click="SwitchToLoginButton_Click"
-                                   Style="{StaticResource TextButtonStyle}"/>
+            Click="SwitchToLoginButton_Click"
+            Style="{StaticResource TextButtonStyle}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
