@@ -7,7 +7,9 @@ using StudentInfoSystem.UI.Views.Pages;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Threading;
 
 namespace StudentInfoSystem.UI.Views.Component;
@@ -81,14 +83,11 @@ public partial class TitleBar : UserControl
     // 头像点击事件处理
     private void AvatarButton_Click(object sender, RoutedEventArgs e)
     {
-        // 触发用户头像点击事件
-        UserAvatarClicked?.Invoke(this, e);
-
         // 检查是否已登录
         if (AppSettings.Instance.RememberedAccount != null)
         {
-            // 已登录，显示用户信息
-            ShowUserInfoDialog();
+            // 已登录，显示用户信息卡片
+            ShowUserInfoCard();
         }
         else
         {
@@ -96,6 +95,22 @@ public partial class TitleBar : UserControl
             ShowLoginDialog();
         }
     }
+    // 显示用户信息卡片
+    private void ShowUserInfoCard() { 
+
+    }
+    private Popup _userInfoPopup;
+
+    // 关闭用户信息卡片
+    private void CloseUserInfoCard()
+    {
+        if (_userInfoPopup != null)
+        {
+            _userInfoPopup.IsOpen = false;
+            _userInfoPopup = null;
+        }
+    }
+
     // 显示用户信息对话框
     private void ShowUserInfoDialog()
     {
