@@ -1,6 +1,8 @@
 ﻿using MaterialDesignThemes.Wpf;
+using Microsoft.Win32;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -79,4 +81,75 @@ public partial class TitleBar : UserControl
     {
         UserAvatarClicked?.Invoke(this, e);
     }
+
+    // 添加菜单事件处理
+    private void MenuItem_Exit_Click(object sender, RoutedEventArgs e)
+    {
+        Application.Current.Shutdown();
+    }
+
+    private void MenuItem_GenerateData_Click(object sender, RoutedEventArgs e)
+    {
+        var generateWindow = new GenerateDataWindow
+        {
+            Owner = Application.Current.MainWindow
+        };
+
+        if (generateWindow.ShowDialog() == true && !string.IsNullOrEmpty(generateWindow.DatabasePath))
+        {
+            // 更新数据库路径设置
+            AppSettings.Instance.SavedDataBasePath = generateWindow.DatabasePath;
+
+            // 触发数据库重新加载事件
+            DatabasePathChanged?.Invoke(this, generateWindow.DatabasePath);
+        }
+    }
+
+    private void MenuItem_NewDatabase_Click(object sender, RoutedEventArgs e)
+    {
+        // 实现新建数据库功能
+        SaveFileDialog saveFileDialog = new SaveFileDialog
+        {
+            Filter = "SQLite 数据库文件 (*.db)|*.db",
+            FileName = "NewDatabase.db"
+        };
+
+        if (saveFileDialog.ShowDialog() == true)
+        {
+            // 创建新数据库文件
+            File.Create(saveFileDialog.FileName).Close();
+
+            // 更新设置
+            AppSettings.Instance.SavedDataBasePath = saveFileDialog.FileName;
+
+            // 触发数据库重新加载事件
+            DatabasePathChanged?.Invoke(this, saveFileDialog.FileName);
+        }
+    }
+
+    private void MenuItem_OpenDatabase_Click(object sender, RoutedEventArgs e)
+    {
+        // 实现打开数据库功能
+        OpenFileDialog openFileDialog = new OpenFileDialog
+        {
+            Filter = "SQLite 数据库文件 (*.db)|*.db",
+            CheckFileExists = true
+        };
+
+        if (openFileDialog.ShowDialog() == true)
+        {
+            // 更新设置
+            AppSettings.Instance.SavedDataBasePath = openFileDialog.FileName;
+
+            // 触发数据库重新加载事件
+            DatabasePathChanged?.Invoke(this, openFileDialog.FileName);
+        }
+    }
+
+    // 添加数据库路径更改事件
+    public event RoutedEventHandler<string> DatabasePathChanged;
+
+
+    // 用于传递字符串参数的事件处理器
+    public delegate void RoutedEventHandler<T>(object sender, T e);
 }
