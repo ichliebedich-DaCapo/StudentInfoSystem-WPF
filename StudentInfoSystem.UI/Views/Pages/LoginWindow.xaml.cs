@@ -4,6 +4,8 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
 
 namespace StudentInfoSystem.UI.Views.Pages;
 
@@ -80,12 +82,21 @@ public partial class LoginWindow : Window
         }
     }
 
-    // 添加返回按钮事件处理
+    // 返回按钮事件处理
     private void ReturnButton_Click(object sender, RoutedEventArgs e)
     {
-        // 显示用户信息面板，隐藏登录表单
-        UserInfoPanel.Visibility = Visibility.Visible;
-        LoginCard.Visibility = Visibility.Collapsed;
+        // 如果是从标题栏调用的，关闭窗口
+        if (!IsDuringStartup)
+        {
+            this.DialogResult = true;
+            this.Close();
+        }
+        else
+        {
+            // 在启动过程中，切换回登录表单
+            UserInfoPanel.Visibility = Visibility.Collapsed;
+            LoginCard.Visibility = Visibility.Visible;
+        }
     }
 
 
@@ -198,48 +209,86 @@ public partial class LoginWindow : Window
     // 添加账户选择功能
     public void ShowAccountSelection()
     {
-        // 创建账户选择对话框
         var accountDialog = new Window
         {
             Title = "选择账户",
-            Width = 300,
-            Height = 400,
-            WindowStartupLocation = WindowStartupLocation.CenterScreen, // 先设置为屏幕居中
-            SizeToContent = SizeToContent.Manual
+            Width = 400,
+            Height = 500,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            SizeToContent = SizeToContent.Manual,
+            ResizeMode = ResizeMode.NoResize,
+            WindowStyle = WindowStyle.None,
+            AllowsTransparency = true,
+            Background = Brushes.Transparent,
+            Owner = this
         };
 
-        // 只有在当前窗口已经显示的情况下才设置Owner
-        if (this.IsVisible)
+        // 创建主容器
+        var mainGrid = new Grid();
+        mainGrid.RowDefinitions.Add(new RowDefinition() { Height = new GridLength(1, GridUnitType.Star) });
+        mainGrid.RowDefinitions.Add(new RowDefinition() { Height = GridLength.Auto });
+
+        // 添加阴影效果
+        var shadowBorder = new Border()
         {
-            accountDialog.Owner = this;
-            accountDialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        }
+            Margin = new Thickness(10),
+            Background = Brushes.Transparent,
+            Effect = new DropShadowEffect()
+            {
+                BlurRadius = 20,
+                ShadowDepth = 0,
+                Color = Colors.Black,
+                Opacity = 0.3
+            }
+        };
+
+        // 内容卡片
+        var contentCard = new Border()
+        {
+            Background = Brushes.White,
+            CornerRadius = new CornerRadius(12),
+            Padding = new Thickness(20)
+        };
 
         var stackPanel = new StackPanel();
 
-        // 添加账户列表
+        // 标题
+        var titleText = new TextBlock()
+        {
+            Text = "选择账户",
+            FontSize = 20,
+            FontWeight = FontWeights.Bold,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 15)
+        };
+        stackPanel.Children.Add(titleText);
+
+        // 账户列表
         var listBox = new ListBox
         {
-            Margin = new Thickness(10),
-            ItemsSource = AppSettings.Instance.UserAccounts
+            Margin = new Thickness(0, 0, 0, 15),
+            ItemsSource = AppSettings.Instance.UserAccounts,
+            DisplayMemberPath = "Username",
+            Height = 300,
+            BorderThickness = new Thickness(1),
+            BorderBrush = Brushes.LightGray
         };
-
-        listBox.DisplayMemberPath = "Username";
         stackPanel.Children.Add(listBox);
 
-        // 添加按钮
+        // 按钮面板
         var buttonPanel = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(10)
+            Margin = new Thickness(0, 10, 0, 0)
         };
 
         var selectButton = new Button
         {
             Content = "选择",
             Margin = new Thickness(5),
-            Width = 80
+            Width = 80,
+            Style = (Style)FindResource("PrimaryButtonStyle")
         };
 
         selectButton.Click += (s, e) =>
@@ -249,6 +298,9 @@ public partial class LoginWindow : Window
                 // 自动填充登录信息
                 UsernameTextBox.Text = selectedAccount.Username;
                 PasswordBox.Password = SecurityHelper.SimpleDecrypt(selectedAccount.PasswordHash);
+
+                // 自动登录
+                LoginButton_Click(null, null);
                 accountDialog.DialogResult = true;
             }
         };
@@ -257,24 +309,48 @@ public partial class LoginWindow : Window
         {
             Content = "移除",
             Margin = new Thickness(5),
-            Width = 80
+            Width = 80,
+            Style = (Style)FindResource("SecondaryButtonStyle")
         };
 
         removeButton.Click += (s, e) =>
         {
             if (listBox.SelectedItem is UserAccount selectedAccount)
             {
-                AppSettings.Instance.UserAccounts.Remove(selectedAccount);
-                listBox.ItemsSource = null;
-                listBox.ItemsSource = AppSettings.Instance.UserAccounts;
+                var result = MessageBox.Show($"确定要移除账户 {selectedAccount.Username} 吗？",
+                    "确认移除", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+                if (result == MessageBoxResult.Yes)
+                {
+                    AppSettings.Instance.UserAccounts.Remove(selectedAccount);
+                    // 刷新列表
+                    listBox.ItemsSource = null;
+                    listBox.ItemsSource = AppSettings.Instance.UserAccounts;
+                }
             }
+        };
+
+        var loginButton = new Button
+        {
+            Content = "其他账户登录",
+            Margin = new Thickness(5),
+            Width = 120,
+            Style = (Style)FindResource("SecondaryButtonStyle")
+        };
+
+        loginButton.Click += (s, e) =>
+        {
+            accountDialog.DialogResult = false;
+            accountDialog.Close();
+            SwitchToLoginForm();
         };
 
         var cancelButton = new Button
         {
             Content = "取消",
             Margin = new Thickness(5),
-            Width = 80
+            Width = 80,
+            Style = (Style)FindResource("SecondaryButtonStyle")
         };
 
         cancelButton.Click += (s, e) =>
@@ -284,32 +360,43 @@ public partial class LoginWindow : Window
 
         buttonPanel.Children.Add(selectButton);
         buttonPanel.Children.Add(removeButton);
+        buttonPanel.Children.Add(loginButton);
         buttonPanel.Children.Add(cancelButton);
         stackPanel.Children.Add(buttonPanel);
 
-        accountDialog.Content = stackPanel;
+        contentCard.Child = stackPanel;
+        shadowBorder.Child = contentCard;
+        mainGrid.Children.Add(shadowBorder);
 
-        if (accountDialog.ShowDialog() == true)
-        {
-            // 用户选择了一个账户
-            SwitchToLoginForm();
-        }
+        accountDialog.Content = mainGrid;
+        accountDialog.ShowDialog();
     }
     private void SwitchToRegisterButton_Click(object sender, RoutedEventArgs e)
     {
         SwitchToRegisterForm();
     }
+    // 添加注销按钮事件处理
+    private void LogoutButton_Click(object sender, RoutedEventArgs e)
+    {
+        // 清除记住的账户
+        AppSettings.Instance.RememberedAccount = null;
 
+        // 切换到登录表单
+        UserInfoPanel.Visibility = Visibility.Collapsed;
+        LoginCard.Visibility = Visibility.Visible;
+
+        // 清空登录信息
+        UsernameTextBox.Text = "";
+        PasswordBox.Password = "";
+
+        // 触发注销事件
+        LoginSuccess?.Invoke(null);
+    }
+    // 切换账户按钮事件处理
     private void SwitchToLoginButton_Click(object sender, RoutedEventArgs e)
     {
-        SwitchToLoginForm();
-
-        // 如果是从用户信息面板切换回来，显示用户信息面板
-        if (_currentUser != null)
-        {
-            UserInfoPanel.Visibility = Visibility.Visible;
-            LoginCard.Visibility = Visibility.Collapsed;
-        }
+        // 显示账户选择
+        ShowAccountSelection();
     }
 
 
