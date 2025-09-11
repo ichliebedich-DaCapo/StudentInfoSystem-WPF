@@ -4,92 +4,257 @@
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" WindowStartupLocation="CenterScreen"
-        Height="500" Width="400" Closing="Window_Closing">
-    <Grid>
-        <!-- 1. 最底层：完全不透明的底色层 -->
-        <Border Background="{DynamicResource MaterialDesignPaper}" 
-                CornerRadius="10" Opacity="1.0"/>
+        Height="550" Width="450" Closing="Window_Closing"
+        ResizeMode="NoResize">
 
-        <!-- 2. 中层：半透明模糊效果层 -->
-        <Border Background="#80000000" CornerRadius="10" Opacity="0.6">
-            <Border.Effect>
-                <BlurEffect Radius="10"/>
-            </Border.Effect>
-        </Border>
+    <!-- 定义本地样式 -->
+    <Window.Resources>
+        <!-- 按钮样式 -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource PrimaryHueMidBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="Margin" Value="0,0,0,15"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <!-- 3. 顶层：登录/注册卡片 -->
-        <Border CornerRadius="10" Margin="20" Background="#CCFFFFFF">
-            <Grid>
-                <StackPanel>
-                    <!-- 标题 -->
-                    <TextBlock x:Name="TitleText" Text="登录" 
-                              Foreground="{DynamicResource TitleForeground}"
-                              FontSize="28" FontWeight="Bold"
-                              Margin="0,0,0,20" HorizontalAlignment="Center"/>
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryHueMidBrush}"/>
+        </Style>
 
-                    <!-- 登录表单 -->
-                    <StackPanel x:Name="LoginForm" Visibility="Visible">
-                        <TextBox x:Name="UsernameTextBox" 
-                                 materialDesign:HintAssist.Hint="用户名"
-                                 Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <Style x:Key="TextButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,0,0"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
 
-                        <PasswordBox x:Name="PasswordBox" 
-                                     materialDesign:HintAssist.Hint="密码"/>
+        <Style x:Key="CloseButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#99000000"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="15">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-                        <CheckBox x:Name="RememberMeCheckBox" Content="记住密码"
-                                  Margin="0,15,0,0" Foreground="{DynamicResource BodyForeground}"/>
+        <!-- 文本框样式 -->
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#f5f5f5"/>
+            <Setter Property="BorderBrush" Value="#e0e0e0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,12"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Margin" Value="0,0,0,15"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                CornerRadius="4">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#eeeeee"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-                        <Button x:Name="LoginButton" Content="登录"  
-                                Click="LoginButton_Click"/>
+        <Style x:Key="ModernPasswordBox" TargetType="PasswordBox">
+            <Setter Property="Background" Value="#f5f5f5"/>
+            <Setter Property="BorderBrush" Value="#e0e0e0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,12"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Margin" Value="0,0,0,15"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                CornerRadius="4">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#eeeeee"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-                        <Button x:Name="SwitchToRegisterButton" Content="没有账号？立即注册"  
-                                Click="SwitchToRegisterButton_Click"/>
-                    </StackPanel>
+        <!-- 复选框样式 -->
+        <Style x:Key="ModernCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+    </Window.Resources>
 
-                    <!-- 注册表单 -->
-                    <StackPanel x:Name="RegisterForm" Visibility="Collapsed">
-                        <TextBox x:Name="RegUsernameTextBox" 
-                                materialDesign:HintAssist.Hint="用户名" 
-                                Style="{DynamicResource MaterialDesignFloatingHintTextBox}"
-                                Margin="0,10,0,0" FontSize="16"/>
+    <!-- 窗口阴影效果 -->
+    <Border Margin="10" Background="Transparent">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="20" ShadowDepth="0" Color="#40000000"/>
+        </Border.Effect>
 
-                        <TextBox x:Name="EmailTextBox" 
-                                materialDesign:HintAssist.Hint="邮箱" 
-                                Style="{DynamicResource MaterialDesignFloatingHintTextBox}"
-                                Margin="0,15,0,0" FontSize="16"/>
+        <!-- 主容器 - 不透明背景 -->
+        <Grid>
+            <!-- 背景层 -->
+            <Border Background="{DynamicResource MaterialDesignPaper}" CornerRadius="12"/>
 
-                        <PasswordBox x:Name="RegPasswordBox" 
-                                materialDesign:HintAssist.Hint="密码" 
-                                Style="{DynamicResource MaterialDesignFloatingHintPasswordBox}"
-                                Margin="0,15,0,0" FontSize="16"/>
+            <!-- 内容层 -->
+            <Grid Margin="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                        <PasswordBox x:Name="ConfirmPasswordBox" 
-                                materialDesign:HintAssist.Hint="确认密码" 
-                                Style="{DynamicResource MaterialDesignFloatingHintPasswordBox}"
-                                Margin="0,15,0,0" FontSize="16"/>
-
-                        <Button x:Name="RegisterButton" Content="注册"  
-                               Click="RegisterButton_Click"/>
-
-                        <Button x:Name="SwitchToLoginButton" Content="已有账号？立即登录"  
-                               Click="SwitchToLoginButton_Click"/>
-                    </StackPanel>
-
-                    <!-- 错误消息 -->
-                    <TextBlock x:Name="ErrorText" Foreground="Red" Margin="0,15,0,0"
-                              TextWrapping="Wrap" HorizontalAlignment="Center" Visibility="Collapsed"/>
+                <!-- 标题栏 -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
+                    <Button x:Name="CloseButton" 
+                            Style="{StaticResource CloseButtonStyle}"
+                            Click="CloseButton_Click"
+                            ToolTip="关闭">
+                        <materialDesign:PackIcon Kind="Close" Width="16" Height="16"/>
+                    </Button>
                 </StackPanel>
-            </Grid>
-        </Border>
 
-        <!-- 右上角关闭按钮 -->
-        <Button x:Name="CloseButton" 
-                Style="{StaticResource WindowCloseButtonStyle}"
-                HorizontalAlignment="Right" VerticalAlignment="Top"
-                Margin="0,10,10,0" Width="30" Height="30"
-                Click="CloseButton_Click"
-                ToolTip="关闭">
-            <materialDesign:PackIcon Kind="Close" Width="16" Height="16"/>
-        </Button>
-    </Grid>
+                <!-- 用户信息显示区域（登录后可见） -->
+                <Border x:Name="UserInfoPanel" Grid.Row="1" Visibility="Collapsed" 
+                        Background="#FAFAFA"
+                        CornerRadius="8" Padding="15" Margin="0,0,0,20">
+                    <StackPanel>
+                        <materialDesign:PackIcon Kind="AccountCircle" 
+                                                 Width="64" Height="64" 
+                                                 HorizontalAlignment="Center"
+                                                 Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                        <TextBlock x:Name="UserNameText" Text="" 
+                                  HorizontalAlignment="Center" Margin="0,10,0,5"
+                                  FontSize="18" FontWeight="Bold"/>
+                        <TextBlock x:Name="UserEmailText" Text="" 
+                                  HorizontalAlignment="Center"
+                                  Foreground="#666666"/>
+                        <Button Content="切换账户" Click="SwitchToLoginButton_Click"
+                                Margin="0,20,0,0" HorizontalAlignment="Center"
+                                Style="{StaticResource SecondaryButtonStyle}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 登录/注册表单 -->
+                <Border x:Name="LoginCard" Grid.Row="1" 
+                        Background="#FAFAFA"
+                        CornerRadius="8" Padding="25">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- 标题 -->
+                        <TextBlock x:Name="TitleText" Text="登录" 
+                                  Grid.Row="0"
+                                  Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                  FontSize="24" FontWeight="Bold"
+                                  HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+                        <!-- 错误消息 -->
+                        <TextBlock x:Name="ErrorText" Foreground="#D32F2F" 
+                                  Grid.Row="1" Margin="0,0,0,15"
+                                  TextWrapping="Wrap" HorizontalAlignment="Center" 
+                                  Visibility="Collapsed" TextAlignment="Center"/>
+
+                        <!-- 登录表单 -->
+                        <StackPanel x:Name="LoginForm" Grid.Row="1" Visibility="Visible">
+                            <TextBox x:Name="UsernameTextBox" 
+                                     Style="{StaticResource ModernTextBox}"
+                                     Margin="0,0,0,15"/>
+
+                            <PasswordBox x:Name="PasswordBox" 
+                                         Style="{StaticResource ModernPasswordBox}"
+                                         Margin="0,0,0,20"/>
+
+                            <CheckBox x:Name="RememberMeCheckBox" Content="记住密码"
+                                      Margin="0,0,0,20" 
+                                      Style="{StaticResource ModernCheckBox}"/>
+
+                            <Button x:Name="LoginButton" Content="登录"  
+                                    Click="LoginButton_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}"/>
+
+                            <Button x:Name="SwitchToRegisterButton" Content="没有账号？立即注册"  
+                                    Click="SwitchToRegisterButton_Click"
+                                    Style="{StaticResource TextButtonStyle}"/>
+                        </StackPanel>
+
+                        <!-- 注册表单 -->
+                        <StackPanel x:Name="RegisterForm" Grid.Row="1" Visibility="Collapsed">
+                            <TextBox x:Name="RegUsernameTextBox" 
+                                    Style="{StaticResource ModernTextBox}"
+                                    Margin="0,0,0,15"/>
+
+                            <TextBox x:Name="EmailTextBox" 
+                                    Style="{StaticResource ModernTextBox}"
+                                    Margin="0,0,0,15"/>
+
+                            <PasswordBox x:Name="RegPasswordBox" 
+                                    Style="{StaticResource ModernPasswordBox}"
+                                    Margin="0,0,0,15"/>
+
+                            <PasswordBox x:Name="ConfirmPasswordBox" 
+                                    Style="{StaticResource ModernPasswordBox}"
+                                    Margin="0,0,0,20"/>
+
+                            <Button x:Name="RegisterButton" Content="注册"  
+                                   Click="RegisterButton_Click"
+                                   Style="{StaticResource PrimaryButtonStyle}"/>
+
+                            <Button x:Name="SwitchToLoginButton" Content="已有账号？立即登录"  
+                                   Click="SwitchToLoginButton_Click"
+                                   Style="{StaticResource TextButtonStyle}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 底部信息 -->
+                <TextBlock Grid.Row="2" Text="学生信息管理系统 © 2023"
+                          HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                          Foreground="#666666"
+                          Margin="0,10,0,0" FontSize="12"/>
+            </Grid>
+        </Grid>
+    </Border>
 </Window>

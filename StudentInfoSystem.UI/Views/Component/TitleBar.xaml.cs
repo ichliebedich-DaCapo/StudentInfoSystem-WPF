@@ -79,13 +79,12 @@ public partial class TitleBar : UserControl
     public event RoutedEventHandler? UserAvatarClicked;
 
     // 头像点击事件处理
-    // 修改AvatarButton_Click方法
     private void AvatarButton_Click(object sender, RoutedEventArgs e)
     {
         // 触发用户头像点击事件
         UserAvatarClicked?.Invoke(this, e);
 
-        // 直接在主线程上显示登录窗口（不使用Dispatcher.Invoke）
+        // 直接在主线程上显示登录窗口
         var loginWindow = new LoginWindow
         {
             IsDuringStartup = false,
@@ -97,8 +96,16 @@ public partial class TitleBar : UserControl
         {
             // 登录成功后更新用户信息
             UpdateUserInfo(user);
-            loginWindow.Close();
+
+            // 在登录窗口中显示用户信息
+            loginWindow.ShowUserInfo(user);
         };
+
+        // 如果当前已登录用户，显示用户信息
+        if (AppSettings.Instance.RememberedAccount != null)
+        {
+            loginWindow.ShowUserInfo(AppSettings.Instance.RememberedAccount);
+        }
 
         loginWindow.ShowDialog();
     }

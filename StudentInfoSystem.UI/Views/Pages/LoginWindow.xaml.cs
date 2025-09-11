@@ -51,6 +51,25 @@ public partial class LoginWindow : Window
             UsernameTextBox?.Focus();
         }), System.Windows.Threading.DispatcherPriority.Background);
     }
+    public void ShowUserInfo(UserAccount user)
+    {
+        if (user != null)
+        {
+            // 隐藏登录表单，显示用户信息
+            LoginCard.Visibility = Visibility.Collapsed;
+            UserInfoPanel.Visibility = Visibility.Visible;
+
+            // 设置用户信息
+            UserNameText.Text = user.Username;
+            UserEmailText.Text = user.Email;
+        }
+        else
+        {
+            // 显示登录表单，隐藏用户信息
+            UserInfoPanel.Visibility = Visibility.Collapsed;
+            LoginCard.Visibility = Visibility.Visible;
+        }
+    }
 
     private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
@@ -97,8 +116,8 @@ public partial class LoginWindow : Window
             AppSettings.Instance.RememberedAccount = null;
         }
 
-        // 登录成功，触发事件
-        LoginSuccess?.Invoke(user);
+        // 登录成功后显示用户信息
+        ShowUserInfo(user);
     }
 
     private void RegisterButton_Click(object sender, RoutedEventArgs e)
@@ -145,6 +164,8 @@ public partial class LoginWindow : Window
 
         // 自动登录
         LoginSuccess?.Invoke(newUser);
+        // 登录成功后显示用户信息
+        ShowUserInfo(newUser);
     }
 
     private void SwitchToRegisterButton_Click(object sender, RoutedEventArgs e)
@@ -167,10 +188,12 @@ public partial class LoginWindow : Window
 
     private void SwitchToLoginForm()
     {
-        RegisterForm.Visibility = Visibility.Collapsed;
-        LoginForm.Visibility = Visibility.Visible;
-        TitleText.Text = "登录";
-        ClearForm();
+        // 切换到登录表单
+        SwitchToLoginForm();
+
+        // 隐藏用户信息面板
+        UserInfoPanel.Visibility = Visibility.Collapsed;
+        LoginCard.Visibility = Visibility.Visible;
     }
 
     private void ClearForm()
