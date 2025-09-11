@@ -51,6 +51,9 @@ public partial class StatisticsViewModel : ObservableObject
     [ObservableProperty]
     private Axis[] _collegeComparisonXAxis = Array.Empty<Axis>();
 
+    [ObservableProperty]
+    private bool _isCollegeComparisonVisible = true;
+
     public ICommand RefreshCommand { get; }
 
     // 预定义饼图颜色序列（解决白色问题）
@@ -107,25 +110,31 @@ public partial class StatisticsViewModel : ObservableObject
     /// </summary>
     private void RefreshData()
     {
+        // 更新学院对比图表可见性
+        IsCollegeComparisonVisible = SelectedCollege == "所有学院";
+
         // 使用简洁的初始化方式（减少临时变量）
         StatisticsCards = new ObservableCollection<StatisticsCard>
-        {
-            CreateStatisticsCard(GetTop5Distribution("学院分布",
-                (col, yr) => _statisticsService.GetCollegeDistribution(col, yr))),
-            CreateStatisticsCard(GetTop5Distribution("院系分布",
-                (col, yr) => _statisticsService.GetDepartmentDistribution(col, yr))),
-            CreateStatisticsCard(GetTop5Distribution("班级分布",
-                (col, yr) => _statisticsService.GetClassDistribution(col, yr))),
-            CreateStatisticsCard(GetTop5Distribution("生源地分布",
-                (col, yr) => _statisticsService.GetHometownDistribution(col, yr)))
-        };
+    {
+        CreateStatisticsCard(GetTop5Distribution("学院分布",
+            (col, yr) => _statisticsService.GetCollegeDistribution(col, yr))),
+        CreateStatisticsCard(GetTop5Distribution("专业分布",
+            (col, yr) => _statisticsService.GetDepartmentDistribution(col, yr))),
+        CreateStatisticsCard(GetTop5Distribution("班级分布",
+            (col, yr) => _statisticsService.GetClassDistribution(col, yr))),
+        CreateStatisticsCard(GetTop5Distribution("生源地分布",
+            (col, yr) => _statisticsService.GetHometownDistribution(col, yr)))
+    };
 
         // 更新学院对比图表
-        UpdateCollegeComparisonChart(
-            _statisticsService.GetCollegeDistribution(
-                SelectedCollege == "所有学院" ? null : SelectedCollege,
-                SelectedYear)
-        );
+        if (IsCollegeComparisonVisible)
+        {
+            UpdateCollegeComparisonChart(
+                _statisticsService.GetCollegeDistribution(
+                    SelectedCollege == "所有学院" ? null : SelectedCollege,
+                    SelectedYear)
+            );
+        }
     }
 
 

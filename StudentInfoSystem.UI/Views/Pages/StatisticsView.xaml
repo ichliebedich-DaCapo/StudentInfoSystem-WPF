@@ -14,11 +14,13 @@
             <Setter Property="Foreground" Value="{DynamicResource TitleForeground}"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
         </Style>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="15">
         <Grid>
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
@@ -27,9 +29,22 @@
             <!-- 标题 -->
             <TextBlock Grid.Row="0" Text="数据统计分析" FontSize="24" FontWeight="Bold" 
                    Foreground="{DynamicResource TitleForeground}" Margin="0,0,0,15"/>
+            
+            <!-- 过滤控制栏 -->
+            <Border Grid.Row="1" Style="{DynamicResource SettingsCardStyle}" 
+        Margin="0,0,0,15" Padding="15">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="学院筛选:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="Gray"/>
+                    <ComboBox ItemsSource="{Binding Colleges}" 
+                  SelectedItem="{Binding SelectedCollege}"
+                  Width="200" Margin="0,0,15,0"/>
+                    <Button Content="刷新数据" Command="{Binding RefreshCommand}"
+                Style="{StaticResource StandardButtonStyle}"/>
+                </StackPanel>
+            </Border>
 
             <!-- 统计卡片网格 -->
-            <ItemsControl Grid.Row="1" ItemsSource="{Binding StatisticsCards}">
+            <ItemsControl Grid.Row="2" ItemsSource="{Binding StatisticsCards}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Columns="2" Margin="0,0,0,20"/>
@@ -70,8 +85,9 @@
             </ItemsControl>
 
             <!-- 学院对比图表 - 已调整宽度并添加水平滚动 -->
-            <Border Grid.Row="2" Style="{DynamicResource SettingsCardStyle}" 
-                    Margin="0,20,0,0" Padding="15" HorizontalAlignment="Stretch">
+            <Border Grid.Row="3" Style="{DynamicResource SettingsCardStyle}" 
+                    Margin="0,20,0,0" Padding="15" HorizontalAlignment="Stretch"
+                    Visibility="{Binding IsCollegeComparisonVisible, Converter={StaticResource BoolToVisibilityConverter}}">
                 <StackPanel>
                     <TextBlock Text="学院对比分析" Style="{StaticResource SectionTitle}"/>
 
