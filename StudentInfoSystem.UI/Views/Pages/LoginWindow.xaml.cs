@@ -204,9 +204,16 @@ public partial class LoginWindow : Window
             Title = "选择账户",
             Width = 300,
             Height = 400,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Owner = this
+            WindowStartupLocation = WindowStartupLocation.CenterScreen, // 先设置为屏幕居中
+            SizeToContent = SizeToContent.Manual
         };
+
+        // 只有在当前窗口已经显示的情况下才设置Owner
+        if (this.IsVisible)
+        {
+            accountDialog.Owner = this;
+            accountDialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        }
 
         var stackPanel = new StackPanel();
 
