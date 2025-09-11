@@ -206,27 +206,38 @@ public partial class LoginWindow : Window
     {
         LoginForm.Visibility = Visibility.Collapsed;
         RegisterForm.Visibility = Visibility.Visible;
+        RegisterScrollViewer.Visibility = Visibility.Visible;
         TitleText.Text = "注册";
         ClearForm();
+        // 重置滚动位置
+        RegisterScrollViewer.ScrollToVerticalOffset(0);
     }
 
     private void SwitchToLoginForm()
     {
         LoginForm.Visibility = Visibility.Visible;
         RegisterForm.Visibility = Visibility.Collapsed;
+        RegisterScrollViewer.Visibility = Visibility.Collapsed;
         TitleText.Text = "登录";
         ClearForm();
+
+        // 如果是从用户信息面板切换回来，隐藏用户信息面板
+        if (UserInfoPanel.Visibility == Visibility.Visible)
+        {
+            UserInfoPanel.Visibility = Visibility.Collapsed;
+            LoginCard.Visibility = Visibility.Visible;
+        }
     }
 
     private void ClearForm()
     {
-        ErrorText.Visibility = Visibility.Collapsed;
+        ErrorContainer.Visibility = Visibility.Collapsed;
     }
 
     private void ShowError(string message)
     {
         ErrorText.Text = message;
-        ErrorText.Visibility = Visibility.Visible;
+        ErrorContainer.Visibility = Visibility.Visible;
     }
 
     // 添加窗口拖动功能
