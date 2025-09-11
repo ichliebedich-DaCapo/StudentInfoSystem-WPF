@@ -25,6 +25,7 @@ public class AppSettings : INotifyPropertyChanged
                 try
                 {
                     _instance = JsonData.Load<AppSettings>();
+                    _instance.ValidateEncryption(); // 验证加密数据
                 }
                 catch
                 {
@@ -119,6 +120,39 @@ public class AppSettings : INotifyPropertyChanged
         set => SetField(ref _saveInterval, value);
     }
 
+    // ===================================== 公开方法 ======================================
+    public void ValidateEncryption()
+    {
+        try
+        {
+            // 测试加密解密是否正常工作
+            var testText = "test";
+            var encrypted = SecurityHelper.SimpleEncrypt(testText);
+            var decrypted = SecurityHelper.SimpleDecrypt(encrypted);
+
+            if (testText != decrypted)
+            {
+                // 加密解密不匹配，重置所有加密数据
+                _lastUsername = "";
+                _lastPassword = "";
+                _rememberedAccount = null;
+
+                // 重新加密所有用户账户
+                foreach (var account in UserAccounts)
+                {
+                    var tempPassword = SecurityHelper.SimpleDecrypt(account.PasswordHash);
+                    account.PasswordHash = SecurityHelper.SimpleEncrypt(tempPassword);
+                }
+            }
+        }
+        catch
+        {
+            // 加密系统有问题，重置所有加密数据
+            _lastUsername = "";
+            _lastPassword = "";
+            _rememberedAccount = null;
+        }
+    }
     // ===================================== 配置信息 ======================================
     private int _savedPageSize = 10;
     public int SavedPageSize

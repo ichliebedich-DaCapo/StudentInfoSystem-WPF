@@ -11,7 +11,8 @@ public partial class LoginWindow : Window
 {
     public event LoginSuccessEventHandler LoginSuccess;
     public delegate void LoginSuccessEventHandler(UserAccount user);
-
+    // 添加字段记录当前登录的用户
+    private UserAccount _currentUser;
     // 添加属性标识是否在启动过程中
     public bool IsDuringStartup { get; set; } = true;
 
@@ -55,6 +56,8 @@ public partial class LoginWindow : Window
     }
     public void ShowUserInfo(UserAccount user)
     {
+        _currentUser = user;
+
         if (user != null)
         {
             // 隐藏登录表单，显示用户信息
@@ -77,7 +80,15 @@ public partial class LoginWindow : Window
         }
     }
 
-    
+    // 添加返回按钮事件处理
+    private void ReturnButton_Click(object sender, RoutedEventArgs e)
+    {
+        // 显示用户信息面板，隐藏登录表单
+        UserInfoPanel.Visibility = Visibility.Visible;
+        LoginCard.Visibility = Visibility.Collapsed;
+    }
+
+
     private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
         // 保存当前的登录信息
@@ -184,7 +195,99 @@ public partial class LoginWindow : Window
         // 显示注册成功消息
         ShowError("注册成功，请登录");
     }
+    // 添加账户选择功能
+    public void ShowAccountSelection()
+    {
+        // 创建账户选择对话框
+        var accountDialog = new Window
+        {
+            Title = "选择账户",
+            Width = 300,
+            Height = 400,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = this
+        };
 
+        var stackPanel = new StackPanel();
+
+        // 添加账户列表
+        var listBox = new ListBox
+        {
+            Margin = new Thickness(10),
+            ItemsSource = AppSettings.Instance.UserAccounts
+        };
+
+        listBox.DisplayMemberPath = "Username";
+        stackPanel.Children.Add(listBox);
+
+        // 添加按钮
+        var buttonPanel = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(10)
+        };
+
+        var selectButton = new Button
+        {
+            Content = "选择",
+            Margin = new Thickness(5),
+            Width = 80
+        };
+
+        selectButton.Click += (s, e) =>
+        {
+            if (listBox.SelectedItem is UserAccount selectedAccount)
+            {
+                // 自动填充登录信息
+                UsernameTextBox.Text = selectedAccount.Username;
+                PasswordBox.Password = SecurityHelper.SimpleDecrypt(selectedAccount.PasswordHash);
+                accountDialog.DialogResult = true;
+            }
+        };
+
+        var removeButton = new Button
+        {
+            Content = "移除",
+            Margin = new Thickness(5),
+            Width = 80
+        };
+
+        removeButton.Click += (s, e) =>
+        {
+            if (listBox.SelectedItem is UserAccount selectedAccount)
+            {
+                AppSettings.Instance.UserAccounts.Remove(selectedAccount);
+                listBox.ItemsSource = null;
+                listBox.ItemsSource = AppSettings.Instance.UserAccounts;
+            }
+        };
+
+        var cancelButton = new Button
+        {
+            Content = "取消",
+            Margin = new Thickness(5),
+            Width = 80
+        };
+
+        cancelButton.Click += (s, e) =>
+        {
+            accountDialog.DialogResult = false;
+        };
+
+        buttonPanel.Children.Add(selectButton);
+        buttonPanel.Children.Add(removeButton);
+        buttonPanel.Children.Add(cancelButton);
+        stackPanel.Children.Add(buttonPanel);
+
+        accountDialog.Content = stackPanel;
+
+        if (accountDialog.ShowDialog() == true)
+        {
+            // 用户选择了一个账户
+            SwitchToLoginForm();
+        }
+    }
     private void SwitchToRegisterButton_Click(object sender, RoutedEventArgs e)
     {
         SwitchToRegisterForm();
@@ -194,13 +297,14 @@ public partial class LoginWindow : Window
     {
         SwitchToLoginForm();
 
-        // 如果是从用户信息面板切换回来，隐藏用户信息面板
-        if (UserInfoPanel.Visibility == Visibility.Visible)
+        // 如果是从用户信息面板切换回来，显示用户信息面板
+        if (_currentUser != null)
         {
-            UserInfoPanel.Visibility = Visibility.Collapsed;
-            LoginCard.Visibility = Visibility.Visible;
+            UserInfoPanel.Visibility = Visibility.Visible;
+            LoginCard.Visibility = Visibility.Collapsed;
         }
     }
+
 
     private void SwitchToRegisterForm()
     {
@@ -209,6 +313,13 @@ public partial class LoginWindow : Window
         RegisterScrollViewer.Visibility = Visibility.Visible;
         TitleText.Text = "注册";
         ClearForm();
+
+        // 设置焦点到用户名输入框
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            RegUsernameTextBox.Focus();
+        }), System.Windows.Threading.DispatcherPriority.Render);
+
         // 重置滚动位置
         RegisterScrollViewer.ScrollToVerticalOffset(0);
     }
@@ -221,12 +332,11 @@ public partial class LoginWindow : Window
         TitleText.Text = "登录";
         ClearForm();
 
-        // 如果是从用户信息面板切换回来，隐藏用户信息面板
-        if (UserInfoPanel.Visibility == Visibility.Visible)
+        // 设置焦点到用户名输入框
+        Dispatcher.BeginInvoke(new Action(() =>
         {
-            UserInfoPanel.Visibility = Visibility.Collapsed;
-            LoginCard.Visibility = Visibility.Visible;
-        }
+            UsernameTextBox.Focus();
+        }), System.Windows.Threading.DispatcherPriority.Render);
     }
 
     private void ClearForm()

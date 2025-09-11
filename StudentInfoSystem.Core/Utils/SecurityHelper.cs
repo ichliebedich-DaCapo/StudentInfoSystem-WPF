@@ -48,6 +48,7 @@ public static class SecurityHelper
         }
     }
 
+    // 解密方法
     public static string SimpleDecrypt(string input)
     {
         if (string.IsNullOrEmpty(input)) return input;
@@ -56,6 +57,9 @@ public static class SecurityHelper
         {
             // 先尝试AES解密
             byte[] buffer = Convert.FromBase64String(input);
+
+            // 检查数据长度是否有效
+            if (buffer.Length == 0) return string.Empty;
 
             using (Aes aes = Aes.Create())
             {
@@ -76,9 +80,14 @@ public static class SecurityHelper
                 }
             }
         }
-        catch
+        catch (FormatException)
         {
-            // 降级到简单XOR解密
+            // 不是有效的Base64字符串
+            return string.Empty;
+        }
+        catch (CryptographicException)
+        {
+            // AES解密失败，尝试降级到XOR
             try
             {
                 byte[] inputBytes = Convert.FromBase64String(input);
@@ -92,6 +101,10 @@ public static class SecurityHelper
             {
                 return string.Empty;
             }
+        }
+        catch
+        {
+            return string.Empty;
         }
     }
 }

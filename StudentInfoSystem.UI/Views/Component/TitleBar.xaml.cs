@@ -96,18 +96,17 @@ public partial class TitleBar : UserControl
         {
             // 登录成功后更新用户信息
             UpdateUserInfo(user);
-
-            // 在登录窗口中显示用户信息
-            loginWindow.ShowUserInfo(user);
         };
 
-        // 如果当前已登录用户，显示用户信息
-        if (AppSettings.Instance.RememberedAccount != null)
+        // 显示账户选择而不是直接显示登录窗口
+        if (AppSettings.Instance.UserAccounts.Count > 0)
         {
-            loginWindow.ShowUserInfo(AppSettings.Instance.RememberedAccount);
+            loginWindow.ShowAccountSelection();
         }
-
-        loginWindow.ShowDialog();
+        else
+        {
+            loginWindow.ShowDialog();
+        }
     }
 
     // 添加菜单事件处理
