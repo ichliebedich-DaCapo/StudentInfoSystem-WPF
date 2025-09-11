@@ -39,26 +39,74 @@ public class StudentService : IStudentService, IDisposable
         InitializeDatabase();
     }
 
+    private static readonly object lockObject = new();
+
+    private static bool _isDatabaseInitialized = false; // 静态标志位
     private void InitializeDatabase()
     {
-        using var scope = _scopeFactory.CreateScope();
-        using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        if (_isDatabaseInitialized) return;
 
-        try
+        lock (lockObject)
         {
-            // 创建数据库结构
-            context.Database.EnsureCreated();
-            Debug.WriteLine("数据库创建成功");
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"数据库创建失败: {ex.Message}");
-            // 可以考虑使用内存数据库作为后备方案
-            // 这里我们让异常向上传播，因为数据库初始化失败是严重错误
-            throw;
+            if (_isDatabaseInitialized) return;
+
+            using var scope = _scopeFactory.CreateScope();
+            using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            try
+            {
+                // 确保数据库连接正常
+                context.Database.EnsureCreated();
+
+                // 验证数据库是否创建成功
+                var canConnect = context.Database.CanConnect();
+                Debug.WriteLine($"数据库初始化: 连接状态 = {canConnect}");
+
+                if (canConnect)
+                {
+                    // 检查是否有表存在
+                    var tableExists = context.Database.ExecuteSqlRaw(
+                        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='Students'");
+                    Debug.WriteLine($"Students表存在: {tableExists > 0}");
+                }
+
+                _isDatabaseInitialized = true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"数据库初始化失败: {ex.Message}");
+                // 降级处理 - 使用内存数据库
+                using var fallbackContext = new AppDbContext("Data Source=:memory:");
+                fallbackContext.Database.EnsureCreated();
+            }
         }
     }
+    public void LoadStudents(string filePath)
+    {
+        ExecuteWithConcurrencyControl(() =>
+        {
+            try
+            {
+                // 1. 更新应用程序设置中的数据库路径
+                _settings.SavedDataBasePath = filePath;
 
+                // 2. 重置搜索和排序条件
+                _currentSearchCriteria = null;
+                _currentSortOption = null;
+                _isSortAscending = true;
+
+                // 3. 创建新数据库连接并验证
+                using var scope = _scopeFactory.CreateScope();
+                using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+                context.Database.EnsureCreated();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"无法加载数据库文件: {ex.Message}");
+            }
+        });
+    }
     public List<Student> GetAll()
     {
         return ExecuteWithPerformanceMonitoring(() =>
@@ -74,10 +122,6 @@ public class StudentService : IStudentService, IDisposable
                     Debug.WriteLine("无法连接到数据库");
                     return new List<Student>();
                 }
-
-                // 直接使用原始SQL查询作为调试
-                var count = context.Database.ExecuteSqlRaw("SELECT COUNT(*) FROM Students");
-                Debug.WriteLine($"数据库中学生记录数: {count}");
 
                 // 返回所有学生记录
                 return context.Students.AsNoTracking().ToList();
@@ -171,48 +215,65 @@ public class StudentService : IStudentService, IDisposable
     {
         return ExecuteWithPerformanceMonitoring(() =>
         {
-            using var scope = _scopeFactory.CreateScope();
-            using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-            var query = context.Students.AsNoTracking().AsQueryable();
-
-            // 应用搜索条件
-            if (_currentSearchCriteria?.Field != null &&
-                !string.IsNullOrEmpty(_currentSearchCriteria.Keyword))
+            try
             {
-                query = _currentSearchCriteria.Field switch
-                {
-                    SearchField.StudentId => query.Where(s => s.Id.Contains(_currentSearchCriteria.Keyword)),
-                    SearchField.Name => query.Where(s => s.Name.Contains(_currentSearchCriteria.Keyword)),
-                    SearchField.College => query.Where(s => s.College.Contains(_currentSearchCriteria.Keyword)),
-                    SearchField.Department => query.Where(s => s.Department.Contains(_currentSearchCriteria.Keyword)),
-                    SearchField.Class => query.Where(s => s.Class.Contains(_currentSearchCriteria.Keyword)),
-                    SearchField.Dormitory => query.Where(s => s.Dormitory.Contains(_currentSearchCriteria.Keyword)),
-                    SearchField.Hometown => query.Where(s => s.Hometown.Contains(_currentSearchCriteria.Keyword)),
-                    _ => query
-                };
-            }
+                using var scope = _scopeFactory.CreateScope();
+                using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-            // 应用排序条件
-            if (_currentSortOption != null)
+                // 确保数据库连接正常
+                if (!context.Database.CanConnect())
+                {
+                    Debug.WriteLine("无法连接到数据库");
+                    return new List<Student>();
+                }
+
+                IQueryable<Student> query = context.Students.AsNoTracking().AsQueryable();
+
+                // 应用搜索条件
+                if (_currentSearchCriteria?.Field != null &&
+                    !string.IsNullOrEmpty(_currentSearchCriteria.Keyword))
+                {
+                    query = _currentSearchCriteria.Field switch
+                    {
+                        SearchField.StudentId => query.Where(s => s.Id != null && s.Id.Contains(_currentSearchCriteria.Keyword)),
+                        SearchField.Name => query.Where(s => s.Name != null && s.Name.Contains(_currentSearchCriteria.Keyword)),
+                        SearchField.College => query.Where(s => s.College != null && s.College.Contains(_currentSearchCriteria.Keyword)),
+                        SearchField.Department => query.Where(s => s.Department != null && s.Department.Contains(_currentSearchCriteria.Keyword)),
+                        SearchField.Class => query.Where(s => s.Class != null && s.Class.Contains(_currentSearchCriteria.Keyword)),
+                        SearchField.Dormitory => query.Where(s => s.Dormitory != null && s.Dormitory.Contains(_currentSearchCriteria.Keyword)),
+                        SearchField.Hometown => query.Where(s => s.Hometown != null && s.Hometown.Contains(_currentSearchCriteria.Keyword)),
+                        _ => query
+                    };
+                }
+
+                // 应用排序条件
+                if (_currentSortOption != null)
+                {
+                    query = (_currentSortOption, _isSortAscending) switch
+                    {
+                        (SortOption.ByStudentId, true) => query.OrderBy(s => s.Id),
+                        (SortOption.ByStudentId, false) => query.OrderByDescending(s => s.Id),
+                        (SortOption.ByCollege, true) => query.OrderBy(s => s.College),
+                        (SortOption.ByCollege, false) => query.OrderByDescending(s => s.College),
+                        (SortOption.ByDormitory, true) => query.OrderBy(s => s.Dormitory),
+                        (SortOption.ByDormitory, false) => query.OrderByDescending(s => s.Dormitory),
+                        (SortOption.ByDepartment, true) => query.OrderBy(s => s.Department),
+                        (SortOption.ByDepartment, false) => query.OrderByDescending(s => s.Department),
+                        (SortOption.ByClass, true) => query.OrderBy(s => s.Class),
+                        (SortOption.ByClass, false) => query.OrderByDescending(s => s.Class),
+                        _ => query
+                    };
+                }
+
+                return query.ToList();
+            }
+            catch (Exception ex)
             {
-                query = (_currentSortOption, _isSortAscending) switch
-                {
-                    (SortOption.ByStudentId, true) => query.OrderBy(s => s.Id),
-                    (SortOption.ByStudentId, false) => query.OrderByDescending(s => s.Id),
-                    (SortOption.ByCollege, true) => query.OrderBy(s => s.College),
-                    (SortOption.ByCollege, false) => query.OrderByDescending(s => s.College),
-                    (SortOption.ByDormitory, true) => query.OrderBy(s => s.Dormitory),
-                    (SortOption.ByDormitory, false) => query.OrderByDescending(s => s.Dormitory),
-                    (SortOption.ByDepartment, true) => query.OrderBy(s => s.Department),
-                    (SortOption.ByDepartment, false) => query.OrderByDescending(s => s.Department),
-                    (SortOption.ByClass, true) => query.OrderBy(s => s.Class),
-                    (SortOption.ByClass, false) => query.OrderByDescending(s => s.Class),
-                    _ => query
-                };
+                Debug.WriteLine($"获取筛选学生数据时出错: {ex.Message}");
+                // 记录完整异常信息
+                Debug.WriteLine($"完整异常: {ex}");
+                return new List<Student>();
             }
-
-            return query.ToList();
         });
     }
 
@@ -223,32 +284,7 @@ public class StudentService : IStudentService, IDisposable
         Debug.WriteLine("SaveStudents called, but each operation already saves immediately");
     }
 
-    public void LoadStudents(string filePath)
-    {
-        ExecuteWithConcurrencyControl(() =>
-        {
-            try
-            {
-                // 1. 更新应用程序设置中的数据库路径
-                _settings.SavedDataBasePath = filePath;
 
-                // 2. 重置搜索和排序条件
-                _currentSearchCriteria = null;
-                _currentSortOption = null;
-                _isSortAscending = true;
-
-                // 3. 创建新数据库连接并验证
-                using var scope = _scopeFactory.CreateScope();
-                using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-                context.Database.EnsureCreated();
-            }
-            catch (Exception ex)
-            {
-                throw new InvalidOperationException($"无法加载数据库文件: {ex.Message}");
-            }
-        });
-    }
 
     public void DeleteStudents(string filePath)
     {

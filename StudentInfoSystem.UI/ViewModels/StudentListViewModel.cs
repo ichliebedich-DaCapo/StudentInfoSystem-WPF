@@ -243,7 +243,6 @@ public partial class StudentListViewModel : ObservableObject
         };
         _loadingTimer.Tick += (s, e) =>
         {
-            // 如果仍有操作在进行中，显示加载动画
             if (_operationCount > 0)
             {
                 IsLoading = true;
@@ -251,7 +250,22 @@ public partial class StudentListViewModel : ObservableObject
         };
 
         LoadSettings();
-        Task.Run(RefreshData);
+
+        // 监听数据库路径变化
+        _settings.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName == nameof(AppSettings.SavedDataBasePath))
+            {
+                // 数据库路径改变，刷新数据
+                _ = SafeExecuteAsync(RefreshData);
+            }
+        };
+
+        // 延迟加载数据，确保服务已完全启动
+        Task.Delay(1000).ContinueWith(_ =>
+        {
+            Application.Current.Dispatcher.Invoke(() => RefreshData());
+        });
     }
 
     private void StartOperation()
@@ -327,7 +341,27 @@ public partial class StudentListViewModel : ObservableObject
             EndOperation();
         }
     }
+    public void RefreshData(IEnumerable<Student> students)
+    {
+        AllStudents = students;
+        UpdatePagination();
+        UpdateCurrentPage();
+        // 更新统计信息
+        TotalStudentsCount = students.Count();
+        TotalCollegesCount = students.Select(s => s.College).Distinct().Count();
+        TotalHometownsCount = students.Select(s => s.Hometown).Distinct().Count();
+        TotalDormitoriesCount = students.Select(s => s.Dormitory).Distinct().Count();
+        TotalClassesCount = students.Select(s => s.Class).Distinct().Count();
+        TotalDepartmentsCount = students.Select(s => s.Department).Distinct().Count();
 
+        StatisticsItems.Clear();
+        StatisticsItems.Add(new StatisticsItem { Title = "学生总数", Value = TotalStudentsCount });
+        StatisticsItems.Add(new StatisticsItem { Title = "学院总数", Value = TotalCollegesCount });
+        StatisticsItems.Add(new StatisticsItem { Title = "生源地数", Value = TotalHometownsCount });
+        StatisticsItems.Add(new StatisticsItem { Title = "宿舍楼数", Value = TotalDormitoriesCount });
+        StatisticsItems.Add(new StatisticsItem { Title = "班级总数", Value = TotalClassesCount });
+        StatisticsItems.Add(new StatisticsItem { Title = "专业总数", Value = TotalDepartmentsCount });
+    }
     private async Task LoadDataAsync()
     {
         var primaryCache = await Task.Run(() => _studentService.GetAll());

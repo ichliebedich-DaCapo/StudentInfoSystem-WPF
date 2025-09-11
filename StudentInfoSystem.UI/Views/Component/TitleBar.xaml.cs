@@ -1,6 +1,9 @@
 ﻿using MaterialDesignThemes.Wpf;
+using Microsoft.Win32;
+using StudentInfoSystem.Core.Data.DbContexts;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -79,4 +82,106 @@ public partial class TitleBar : UserControl
     {
         UserAvatarClicked?.Invoke(this, e);
     }
+
+    // 添加菜单事件处理
+    private void MenuItem_Exit_Click(object sender, RoutedEventArgs e)
+    {
+        Application.Current.Shutdown();
+    }
+
+    private void MenuItem_GenerateData_Click(object sender, RoutedEventArgs e)
+    {
+        var generateWindow = new GenerateDataWindow
+        {
+            Owner = Application.Current.MainWindow
+        };
+
+        if (generateWindow.ShowDialog() == true && !string.IsNullOrEmpty(generateWindow.DatabasePath))
+        {
+            // 更新数据库路径设置
+            AppSettings.Instance.SavedDataBasePath = generateWindow.DatabasePath;
+
+            // 触发数据库重新加载事件
+            DatabasePathChanged?.Invoke(this, generateWindow.DatabasePath);
+        }
+    }
+
+    private void MenuItem_NewDatabase_Click(object sender, RoutedEventArgs e)
+    {
+        SaveFileDialog saveFileDialog = new SaveFileDialog
+        {
+            Filter = "SQLite 数据库文件 (*.db)|*.db",
+            FileName = "NewDatabase.db"
+        };
+
+        if (saveFileDialog.ShowDialog() == true)
+        {
+            string filePath = saveFileDialog.FileName;
+
+            try
+            {
+                // 检查文件是否存在
+                if (File.Exists(filePath))
+                {
+                    var result = MessageBox.Show("文件已存在，是否覆盖？", "确认",
+                        MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+                    if (result != MessageBoxResult.Yes)
+                        return;
+
+                    // 不再直接删除文件，而是通过DbContext处理
+                }
+
+                // 创建新数据库文件并初始化结构
+                using (var context = new AppDbContext($"Data Source={filePath}"))
+                {
+                    // 这会自动处理文件创建和表结构初始化
+                    context.Database.EnsureCreated();
+
+                    // 确保数据库是空的（删除所有现有数据）
+                    context.Students.RemoveRange(context.Students.ToList());
+                    context.SaveChanges();
+                }
+
+                // 更新设置
+                AppSettings.Instance.SavedDataBasePath = filePath;
+
+                // 触发数据库重新加载事件
+                DatabasePathChanged?.Invoke(this, filePath);
+
+                MessageBox.Show("数据库创建成功！", "成功",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"创建数据库时出错: {ex.Message}", "错误",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+    }
+
+    private void MenuItem_OpenDatabase_Click(object sender, RoutedEventArgs e)
+    {
+        OpenFileDialog openFileDialog = new OpenFileDialog
+        {
+            Filter = "SQLite 数据库文件 (*.db)|*.db",
+            CheckFileExists = true
+        };
+
+        if (openFileDialog.ShowDialog() == true)
+        {
+            // 更新设置
+            AppSettings.Instance.SavedDataBasePath = openFileDialog.FileName;
+
+            // 触发数据库重新加载事件
+            DatabasePathChanged?.Invoke(this, openFileDialog.FileName);
+        }
+    }
+
+    // 添加数据库路径更改事件
+    public event RoutedEventHandler<string> DatabasePathChanged;
+
+
+    // 用于传递字符串参数的事件处理器
+    public delegate void RoutedEventHandler<T>(object sender, T e);
 }
