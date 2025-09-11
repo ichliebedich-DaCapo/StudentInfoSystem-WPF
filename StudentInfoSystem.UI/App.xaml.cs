@@ -68,21 +68,12 @@ public partial class App : Application
                 if (AppSettings.Instance.RememberedAccount != null)
                 {
                     // 已登录，直接显示主窗口
-                    Application.Current.MainWindow?.Show();
-                    Application.Current.MainWindow?.Activate(); // 激活窗口获得焦点
+                    ShowMainWindowImmediately();
                 }
                 else
                 {
-                    // 未登录，显示登录窗口（标记为非启动过程）
-                    var loginWindow = new LoginWindow { IsDuringStartup = false };
-                    loginWindow.LoginSuccess += (user) =>
-                    {
-                        loginWindow.Close();
-                        // 立即显示主窗口，不需要额外初始化
-                        Application.Current.MainWindow?.Show();
-                        Application.Current.MainWindow?.Activate();
-                    };
-                    loginWindow.Show();
+                    // 未登录，显示登录窗口（标记为启动过程）
+                    ShowLoginWindowDuringStartup();
                 }
             }
         );
@@ -104,21 +95,52 @@ public partial class App : Application
         // 配置LiveCharts 全局设置字体
         LiveCharts.Configure(config => config.HasGlobalSKTypeface(SKFontManager.Default.MatchCharacter('汉')));
 
-        // 创建主窗口但不显示 - 使用Dispatcher确保在主线程创建
-        Dispatcher.Invoke(() =>
+        // 使用BeginInvoke避免阻塞UI线程
+        Dispatcher.BeginInvoke(() =>
         {
             var mainWindow = new MainWindow();
             Application.Current.MainWindow = mainWindow;
 
-            // 预加载和初始化主窗口内容
-            mainWindow.IsVisibleChanged += (s, e) =>
+            // 预加载但不显示，减少首次显示的延迟
+            mainWindow.Visibility = Visibility.Hidden;
+
+            Log.Information("主窗口初始化完成");
+        });
+    }
+
+    private void ShowMainWindowImmediately()
+    {
+        Dispatcher.Invoke(() =>
+        {
+            if (Application.Current.MainWindow != null)
             {
-                if (mainWindow.IsVisible)
+                Application.Current.MainWindow.Show();
+                Application.Current.MainWindow.Activate();
+                Application.Current.MainWindow.Focus();
+            }
+        });
+    }
+
+    private void ShowLoginWindowDuringStartup()
+    {
+        Dispatcher.Invoke(() =>
+        {
+            var loginWindow = new LoginWindow { IsDuringStartup = true };
+            loginWindow.LoginSuccess += (user) =>
+            {
+                // 登录成功后立即显示主窗口
+                loginWindow.Close();
+                ShowMainWindowImmediately();
+            };
+            loginWindow.Closed += (s, e) =>
+            {
+                // 如果窗口被关闭但没有登录，检查是否需要退出应用
+                if (AppSettings.Instance.RememberedAccount == null && loginWindow.IsDuringStartup)
                 {
-                    // 窗口显示后的初始化工作
-                    Log.Information("主窗口已显示");
+                    Application.Current.Shutdown();
                 }
             };
+            loginWindow.ShowDialog();
         });
     }
 }

@@ -79,35 +79,28 @@ public partial class TitleBar : UserControl
     public event RoutedEventHandler? UserAvatarClicked;
 
     // 头像点击事件处理
+    // 修改AvatarButton_Click方法
     private void AvatarButton_Click(object sender, RoutedEventArgs e)
     {
         // 触发用户头像点击事件
         UserAvatarClicked?.Invoke(this, e);
 
-        // 显示登录窗口
-        ShowLoginWindow();
-    }
-
-    // 添加显示登录窗口的方法
-    private void ShowLoginWindow()
-    {
-        // 在主线程上执行UI操作
-        Application.Current.Dispatcher.Invoke(() =>
+        // 直接在主线程上显示登录窗口（不使用Dispatcher.Invoke）
+        var loginWindow = new LoginWindow
         {
-            var loginWindow = new LoginWindow();
-            loginWindow.Owner = Application.Current.MainWindow;
-            loginWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            IsDuringStartup = false,
+            Owner = Application.Current.MainWindow,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
 
-            // 订阅登录成功事件
-            loginWindow.LoginSuccess += (user) =>
-            {
-                // 登录成功后更新用户信息
-                UpdateUserInfo(user);
-                loginWindow.Close();
-            };
+        loginWindow.LoginSuccess += (user) =>
+        {
+            // 登录成功后更新用户信息
+            UpdateUserInfo(user);
+            loginWindow.Close();
+        };
 
-            loginWindow.ShowDialog();
-        });
+        loginWindow.ShowDialog();
     }
 
     // 添加菜单事件处理
