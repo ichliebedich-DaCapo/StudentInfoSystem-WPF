@@ -1,5 +1,6 @@
 ﻿using MaterialDesignThemes.Wpf;
 using Microsoft.Win32;
+using StudentInfoSystem.Core.Data.DbContexts;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
 using System.IO;
@@ -115,14 +116,47 @@ public partial class TitleBar : UserControl
 
         if (saveFileDialog.ShowDialog() == true)
         {
-            // 创建新数据库文件
-            File.Create(saveFileDialog.FileName).Close();
+            string filePath = saveFileDialog.FileName;
 
-            // 更新设置
-            AppSettings.Instance.SavedDataBasePath = saveFileDialog.FileName;
+            try
+            {
+                // 检查文件是否存在
+                if (File.Exists(filePath))
+                {
+                    var result = MessageBox.Show("文件已存在，是否覆盖？", "确认",
+                        MessageBoxButton.YesNo, MessageBoxImage.Question);
 
-            // 触发数据库重新加载事件
-            DatabasePathChanged?.Invoke(this, saveFileDialog.FileName);
+                    if (result != MessageBoxResult.Yes)
+                        return;
+
+                    // 不再直接删除文件，而是通过DbContext处理
+                }
+
+                // 创建新数据库文件并初始化结构
+                using (var context = new AppDbContext($"Data Source={filePath}"))
+                {
+                    // 这会自动处理文件创建和表结构初始化
+                    context.Database.EnsureCreated();
+
+                    // 确保数据库是空的（删除所有现有数据）
+                    context.Students.RemoveRange(context.Students.ToList());
+                    context.SaveChanges();
+                }
+
+                // 更新设置
+                AppSettings.Instance.SavedDataBasePath = filePath;
+
+                // 触发数据库重新加载事件
+                DatabasePathChanged?.Invoke(this, filePath);
+
+                MessageBox.Show("数据库创建成功！", "成功",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"创建数据库时出错: {ex.Message}", "错误",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 

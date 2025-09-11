@@ -121,6 +121,9 @@ public class MainWindowViewModel : INotifyPropertyChanged
     public void ReloadData()
     {
         LoadData();
+
+        // 同时刷新统计视图数据
+        RefreshStatisticsView();
     }
 
     // ============================= 私有辅助函数 =============================
@@ -140,5 +143,18 @@ public class MainWindowViewModel : INotifyPropertyChanged
             MessageBoxButton.OK,
             MessageBoxImage.Warning
         );
+    }
+    // 新增方法：刷新统计视图
+    private void RefreshStatisticsView()
+    {
+        if (_pageCache.TryGetValue("StatisticsButton", out var statPage) &&
+            statPage is StatisticsView statisticsView)
+        {
+            if (statisticsView.DataContext is StatisticsViewModel statisticsViewModel)
+            {
+                // 调用统计视图的刷新命令
+                statisticsViewModel.RefreshCommand.Execute(null);
+            }
+        }
     }
 }

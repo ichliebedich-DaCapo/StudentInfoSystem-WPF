@@ -215,48 +215,65 @@ public class StudentService : IStudentService, IDisposable
     {
         return ExecuteWithPerformanceMonitoring(() =>
         {
-            using var scope = _scopeFactory.CreateScope();
-            using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-            var query = context.Students.AsNoTracking().AsQueryable();
-
-            // 应用搜索条件
-            if (_currentSearchCriteria?.Field != null &&
-                !string.IsNullOrEmpty(_currentSearchCriteria.Keyword))
+            try
             {
-                query = _currentSearchCriteria.Field switch
-                {
-                    SearchField.StudentId => query.Where(s => s.Id.Contains(_currentSearchCriteria.Keyword)),
-                    SearchField.Name => query.Where(s => s.Name.Contains(_currentSearchCriteria.Keyword)),
-                    SearchField.College => query.Where(s => s.College.Contains(_currentSearchCriteria.Keyword)),
-                    SearchField.Department => query.Where(s => s.Department.Contains(_currentSearchCriteria.Keyword)),
-                    SearchField.Class => query.Where(s => s.Class.Contains(_currentSearchCriteria.Keyword)),
-                    SearchField.Dormitory => query.Where(s => s.Dormitory.Contains(_currentSearchCriteria.Keyword)),
-                    SearchField.Hometown => query.Where(s => s.Hometown.Contains(_currentSearchCriteria.Keyword)),
-                    _ => query
-                };
-            }
+                using var scope = _scopeFactory.CreateScope();
+                using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-            // 应用排序条件
-            if (_currentSortOption != null)
+                // 确保数据库连接正常
+                if (!context.Database.CanConnect())
+                {
+                    Debug.WriteLine("无法连接到数据库");
+                    return new List<Student>();
+                }
+
+                IQueryable<Student> query = context.Students.AsNoTracking().AsQueryable();
+
+                // 应用搜索条件
+                if (_currentSearchCriteria?.Field != null &&
+                    !string.IsNullOrEmpty(_currentSearchCriteria.Keyword))
+                {
+                    query = _currentSearchCriteria.Field switch
+                    {
+                        SearchField.StudentId => query.Where(s => s.Id != null && s.Id.Contains(_currentSearchCriteria.Keyword)),
+                        SearchField.Name => query.Where(s => s.Name != null && s.Name.Contains(_currentSearchCriteria.Keyword)),
+                        SearchField.College => query.Where(s => s.College != null && s.College.Contains(_currentSearchCriteria.Keyword)),
+                        SearchField.Department => query.Where(s => s.Department != null && s.Department.Contains(_currentSearchCriteria.Keyword)),
+                        SearchField.Class => query.Where(s => s.Class != null && s.Class.Contains(_currentSearchCriteria.Keyword)),
+                        SearchField.Dormitory => query.Where(s => s.Dormitory != null && s.Dormitory.Contains(_currentSearchCriteria.Keyword)),
+                        SearchField.Hometown => query.Where(s => s.Hometown != null && s.Hometown.Contains(_currentSearchCriteria.Keyword)),
+                        _ => query
+                    };
+                }
+
+                // 应用排序条件
+                if (_currentSortOption != null)
+                {
+                    query = (_currentSortOption, _isSortAscending) switch
+                    {
+                        (SortOption.ByStudentId, true) => query.OrderBy(s => s.Id),
+                        (SortOption.ByStudentId, false) => query.OrderByDescending(s => s.Id),
+                        (SortOption.ByCollege, true) => query.OrderBy(s => s.College),
+                        (SortOption.ByCollege, false) => query.OrderByDescending(s => s.College),
+                        (SortOption.ByDormitory, true) => query.OrderBy(s => s.Dormitory),
+                        (SortOption.ByDormitory, false) => query.OrderByDescending(s => s.Dormitory),
+                        (SortOption.ByDepartment, true) => query.OrderBy(s => s.Department),
+                        (SortOption.ByDepartment, false) => query.OrderByDescending(s => s.Department),
+                        (SortOption.ByClass, true) => query.OrderBy(s => s.Class),
+                        (SortOption.ByClass, false) => query.OrderByDescending(s => s.Class),
+                        _ => query
+                    };
+                }
+
+                return query.ToList();
+            }
+            catch (Exception ex)
             {
-                query = (_currentSortOption, _isSortAscending) switch
-                {
-                    (SortOption.ByStudentId, true) => query.OrderBy(s => s.Id),
-                    (SortOption.ByStudentId, false) => query.OrderByDescending(s => s.Id),
-                    (SortOption.ByCollege, true) => query.OrderBy(s => s.College),
-                    (SortOption.ByCollege, false) => query.OrderByDescending(s => s.College),
-                    (SortOption.ByDormitory, true) => query.OrderBy(s => s.Dormitory),
-                    (SortOption.ByDormitory, false) => query.OrderByDescending(s => s.Dormitory),
-                    (SortOption.ByDepartment, true) => query.OrderBy(s => s.Department),
-                    (SortOption.ByDepartment, false) => query.OrderByDescending(s => s.Department),
-                    (SortOption.ByClass, true) => query.OrderBy(s => s.Class),
-                    (SortOption.ByClass, false) => query.OrderByDescending(s => s.Class),
-                    _ => query
-                };
+                Debug.WriteLine($"获取筛选学生数据时出错: {ex.Message}");
+                // 记录完整异常信息
+                Debug.WriteLine($"完整异常: {ex}");
+                return new List<Student>();
             }
-
-            return query.ToList();
         });
     }
 
