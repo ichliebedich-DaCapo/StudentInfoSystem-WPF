@@ -25,7 +25,7 @@ public partial class MainWindow : Window
 {
 
     private readonly MainWindowViewModel _viewModel;// 视图模型
-    
+    private UserAccount _currentUser;
     public MainWindow()
     {
         // ======================== 前置工作 ========================
@@ -41,6 +41,8 @@ public partial class MainWindow : Window
         DataContext = _viewModel;
 
         // ************************ 后置初始化 ************************
+        // 初始化时检查登录状态
+        CheckLoginStatus();
     }
     // 窗体加载处理，变成真正的圆角矩形
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -120,9 +122,39 @@ public partial class MainWindow : Window
         }
     }
 
+    private void CheckLoginStatus()
+    {
+        // 检查是否有记住的账号
+        if (AppSettings.Instance.RememberedAccount != null)
+        {
+            // 自动登录
+            _currentUser = AppSettings.Instance.RememberedAccount;
+            IsLoginVisible = false;
+        }
+        else
+        {
+            // 显示登录界面
+            IsLoginVisible = true;
+        }
+    }
+
+    private void LoginComponent_LoginSuccess(object sender, UserAccount user)
+    {
+        _currentUser = user;
+        IsLoginVisible = false;
+
+        // 更新标题栏显示
+        AppTitleBar.UpdateUserInfo(user);
+
+        // 这里可以添加登录成功后的逻辑，比如加载主界面数据等
+        // MessageBox.Show($"欢迎回来，{user.Username}！", "登录成功",
+        //                MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
     private void UserAvatar_Click(object sender, RoutedEventArgs e)
     {
-
+        // 点击头像时显示登录界面
+        IsLoginVisible = true;
     }
     // 添加属性
     private bool _isLoginVisible = true;
@@ -136,16 +168,6 @@ public partial class MainWindow : Window
         }
     }
 
-    // 添加登录成功事件处理
-    private void LoginComponent_LoginSuccess(object sender, UserAccount user)
-    {
-        // 隐藏登录界面
-        IsLoginVisible = false;
-
-        // 这里可以添加登录成功后的逻辑，比如加载主界面数据等
-        MessageBox.Show($"欢迎回来，{user.Username}！", "登录成功",
-                       MessageBoxButton.OK, MessageBoxImage.Information);
-    }
 
     // 实现INotifyPropertyChanged接口
     public event PropertyChangedEventHandler PropertyChanged;
@@ -153,6 +175,5 @@ public partial class MainWindow : Window
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
-
 }
 

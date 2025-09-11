@@ -152,4 +152,21 @@ public partial class TitleBar : UserControl
 
     // 用于传递字符串参数的事件处理器
     public delegate void RoutedEventHandler<T>(object sender, T e);
+
+    // 在TitleBar类中添加
+    public void UpdateUserInfo(UserAccount user)
+    {
+        // 更新头像按钮显示
+        if (user != null)
+        {
+            // 可以在这里设置用户头像或用户名显示
+            AvatarButton.ToolTip = $"当前用户: {user.Username}";
+
+            // 如果有邮箱，也可以显示
+            if (!string.IsNullOrEmpty(user.Email))
+            {
+                AvatarButton.ToolTip += $"\n{user.Email}";
+            }
+        }
+    }
 }

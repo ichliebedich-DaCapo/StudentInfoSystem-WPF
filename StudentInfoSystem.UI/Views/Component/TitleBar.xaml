@@ -43,11 +43,11 @@
                 </MenuItem>
             </Menu>
 
-            <!-- 系统时间 -->
+            <!-- 调整时间显示的边距和对齐 -->
             <TextBlock x:Name="TimeDisplay" Grid.Column="3" 
-                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                       FontSize="14" FontWeight="Medium" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
-
+           HorizontalAlignment="Center" VerticalAlignment="Center"
+           Margin="10,0" FontSize="14" FontWeight="Medium"  Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+            
             <!-- 主题切换按钮 -->
             <Button x:Name="ThemeToggleButton" Grid.Column="4" Style="{DynamicResource CircleIconButtonStyle}"
                     Click="ThemeToggle_Click" Margin="0,0,5,0" ToolTip="切换主题">
