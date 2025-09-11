@@ -1,5 +1,6 @@
 ﻿using StudentInfoSystem.Core.Models.Enums;
 using StudentInfoSystem.Core.Utils;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -152,5 +153,27 @@ public class AppSettings : INotifyPropertyChanged
     public string? SavedDataBasePath {
         get => _savedDataBasePath;
         set => SetField(ref _savedDataBasePath, value);
+    }
+
+    // 在AppSettings类中添加以下字段和属性
+    private ObservableCollection<UserAccount> _userAccounts = new ObservableCollection<UserAccount>();
+    public ObservableCollection<UserAccount> UserAccounts
+    {
+        get => _userAccounts;
+        set => SetField(ref _userAccounts, value);
+    }
+
+    private UserAccount _rememberedAccount;
+    public UserAccount RememberedAccount
+    {
+        get => _rememberedAccount;
+        set => SetField(ref _rememberedAccount, value);
+    }
+
+    private bool _isFirstRun = true;
+    public bool IsFirstRun
+    {
+        get => _isFirstRun;
+        set => SetField(ref _isFirstRun, value);
     }
 }

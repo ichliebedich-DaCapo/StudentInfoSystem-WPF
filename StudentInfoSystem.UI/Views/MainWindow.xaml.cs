@@ -4,6 +4,7 @@ using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -122,6 +123,35 @@ public partial class MainWindow : Window
     private void UserAvatar_Click(object sender, RoutedEventArgs e)
     {
 
+    }
+    // 添加属性
+    private bool _isLoginVisible = true;
+    public bool IsLoginVisible
+    {
+        get => _isLoginVisible;
+        set
+        {
+            _isLoginVisible = value;
+            OnPropertyChanged();
+        }
+    }
+
+    // 添加登录成功事件处理
+    private void LoginComponent_LoginSuccess(object sender, UserAccount user)
+    {
+        // 隐藏登录界面
+        IsLoginVisible = false;
+
+        // 这里可以添加登录成功后的逻辑，比如加载主界面数据等
+        MessageBox.Show($"欢迎回来，{user.Username}！", "登录成功",
+                       MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    // 实现INotifyPropertyChanged接口
+    public event PropertyChangedEventHandler PropertyChanged;
+    protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
 }

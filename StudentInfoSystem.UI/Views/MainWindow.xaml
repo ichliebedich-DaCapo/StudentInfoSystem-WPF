@@ -69,5 +69,12 @@
                 </Border>
             </Grid>
         </Grid>
+
+        <!-- 登录组件放置在Grid的顶层 -->
+        <component:LoginComponent x:Name="LoginComponent" 
+                             Visibility="{Binding IsLoginVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
+                             LoginSuccess="LoginComponent_LoginSuccess"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"/>
     </Grid>
 </Window>
