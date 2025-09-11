@@ -1,4 +1,5 @@
 ﻿using ControlzEx.Theming;
+using Serilog;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
@@ -41,8 +42,11 @@ public partial class MainWindow : Window
         DataContext = _viewModel;
 
         // ************************ 后置初始化 ************************
-        // 初始化时检查登录状态
-        CheckLoginStatus();
+        // 更新用户信息
+        if (AppSettings.Instance.RememberedAccount != null)
+        {
+            AppTitleBar.UpdateUserInfo(AppSettings.Instance.RememberedAccount);
+        }
     }
     // 窗体加载处理，变成真正的圆角矩形
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -115,59 +119,15 @@ public partial class MainWindow : Window
     {
         if (sender is string menuTag)
         {
-#if DEBUG
-            Debug.WriteLine($"Menu: {menuTag}");
-#endif
+            Log.Information($"Menu: {menuTag}");
             _viewModel.ExecuteNavigation(menuTag);
         }
     }
-
-    private void CheckLoginStatus()
-    {
-        // 检查是否有记住的账号
-        if (AppSettings.Instance.RememberedAccount != null)
-        {
-            // 自动登录
-            _currentUser = AppSettings.Instance.RememberedAccount;
-            IsLoginVisible = false;
-        }
-        else
-        {
-            // 显示登录界面
-            IsLoginVisible = true;
-        }
-    }
-
-    private void LoginComponent_LoginSuccess(object sender, UserAccount user)
-    {
-        _currentUser = user;
-        IsLoginVisible = false;
-
-        // 更新标题栏显示
-        AppTitleBar.UpdateUserInfo(user);
-
-        // 这里可以添加登录成功后的逻辑，比如加载主界面数据等
-        // MessageBox.Show($"欢迎回来，{user.Username}！", "登录成功",
-        //                MessageBoxButton.OK, MessageBoxImage.Information);
-    }
-
     private void UserAvatar_Click(object sender, RoutedEventArgs e)
     {
         // 点击头像时显示登录界面
-        IsLoginVisible = true;
-    }
-    // 添加属性
-    private bool _isLoginVisible = true;
-    public bool IsLoginVisible
-    {
-        get => _isLoginVisible;
-        set
-        {
-            _isLoginVisible = value;
-            OnPropertyChanged();
-        }
-    }
 
+    }
 
     // 实现INotifyPropertyChanged接口
     public event PropertyChangedEventHandler PropertyChanged;

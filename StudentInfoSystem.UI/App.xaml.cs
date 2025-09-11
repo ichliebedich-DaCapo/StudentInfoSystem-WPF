@@ -1,21 +1,21 @@
 ﻿using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using Microsoft.Extensions.DependencyInjection;
-using SkiaSharp;
-using StudentInfoSystem.UI.Services;
-using StudentInfoSystem.UI.ViewModels;
-using StudentInfoSystem.UI.Views;
-using System.Configuration;
-using System.Data;
-using System.Windows;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Events;
-using Serilog.Sinks.File;
 using Serilog.Sinks.Debug;
+using Serilog.Sinks.File;
+using SkiaSharp;
 using StudentInfoSystem.Core.Models;
-
+using StudentInfoSystem.UI.Services;
+using StudentInfoSystem.UI.ViewModels;
+using StudentInfoSystem.UI.Views;
+using StudentInfoSystem.UI.Views.Pages;
+using System.Configuration;
+using System.Data;
 using System.IO;
+using System.Windows;
 
 namespace StudentInfoSystem.UI;
 
@@ -61,7 +61,21 @@ public partial class App : Application
                 // 启动后执行的操作
                 ThemeService.ApplyTheme(AppSettings.Instance.IsDarkTheme);
                 splashScreen.Close();
-                Application.Current.MainWindow?.Show();
+                // =============== 启动完成后检查是否已登录 =================
+                if (AppSettings.Instance.RememberedAccount != null)
+                {
+                    // 已登录，直接显示主窗口
+                    Application.Current.MainWindow?.Show();
+                }
+                else {
+                    // 未登录，显示登录窗口
+                    var loginWindow = new LoginWindow();
+                    loginWindow.LoginSuccess += (user) => {
+                        loginWindow.Close();
+                        Application.Current.MainWindow?.Show();
+                    };
+                    loginWindow.Show();
+                }
             }
         );
 

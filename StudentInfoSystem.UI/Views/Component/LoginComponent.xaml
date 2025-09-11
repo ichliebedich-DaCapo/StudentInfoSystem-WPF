@@ -44,6 +44,9 @@
     </UserControl.Resources>
 
     <Grid>
+        <!-- 添加不透明背景层 -->
+        <Border Background="{DynamicResource MaterialDesignPaper}" Opacity="0.95" CornerRadius="10"/>
+        
         <!-- 背景层 -->
         <Border Background="{DynamicResource WindowBackgroundBrush}" Opacity="0.9"/>
 
@@ -90,12 +93,14 @@
                             Margin="0,15,0,0" FontSize="16"/>
 
                     <PasswordBox x:Name="RegPasswordBox" 
-                                materialDesign:HintAssist.Hint="密码" 
-                                Margin="0,15,0,0" FontSize="16"/>
+            materialDesign:HintAssist.Hint="密码" 
+            Style="{DynamicResource MaterialDesignFloatingHintPasswordBox}"
+            Margin="0,15,0,0" FontSize="16"/>
 
                     <PasswordBox x:Name="ConfirmPasswordBox" 
-                                materialDesign:HintAssist.Hint="确认密码" 
-                                Margin="0,15,0,0" FontSize="16"/>
+            materialDesign:HintAssist.Hint="确认密码" 
+            Style="{DynamicResource MaterialDesignFloatingHintPasswordBox}"
+            Margin="0,15,0,0" FontSize="16"/>
 
                     <Button x:Name="RegisterButton" Content="注册" 
                            Style="{StaticResource AuthButtonStyle}"
