@@ -107,7 +107,6 @@ public partial class TitleBar : UserControl
 
     private void MenuItem_NewDatabase_Click(object sender, RoutedEventArgs e)
     {
-        // 实现新建数据库功能
         SaveFileDialog saveFileDialog = new SaveFileDialog
         {
             Filter = "SQLite 数据库文件 (*.db)|*.db",
@@ -129,7 +128,6 @@ public partial class TitleBar : UserControl
 
     private void MenuItem_OpenDatabase_Click(object sender, RoutedEventArgs e)
     {
-        // 实现打开数据库功能
         OpenFileDialog openFileDialog = new OpenFileDialog
         {
             Filter = "SQLite 数据库文件 (*.db)|*.db",

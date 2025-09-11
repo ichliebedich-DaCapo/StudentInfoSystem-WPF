@@ -1,4 +1,5 @@
-﻿using StudentInfoSystem.Core.Models;
+﻿using StudentInfoSystem.Core.Interfaces;
+using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.Views.Component;
 using StudentInfoSystem.UI.Views.Pages;
@@ -7,6 +8,8 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Extensions.DependencyInjection;
+using System.Linq;
 
 namespace StudentInfoSystem.UI.ViewModels;
 
@@ -14,6 +17,8 @@ public class MainWindowViewModel : INotifyPropertyChanged
 {
     private Dictionary<string, UserControl> _pageCache = null!;
     private UserControl _currentPage = null!;
+    private readonly IStudentService _studentService;
+    private List<Student> _allStudents;
 
     public event PropertyChangedEventHandler? PropertyChanged;
     protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
@@ -23,7 +28,12 @@ public class MainWindowViewModel : INotifyPropertyChanged
 
     public MainWindowViewModel()
     {
-        _pageCache = []; // 明确初始化
+        // 获取学生服务实例
+        _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
+        
+        _pageCache = [];
+        _allStudents = new List<Student>();
+        
         // 监听主题和背景图片变化
         AppSettings.Instance.PropertyChanged += (s, e) =>
         {
@@ -33,7 +43,9 @@ public class MainWindowViewModel : INotifyPropertyChanged
                 OnPropertyChanged(nameof(IsBackgroundVisible));
             }
         };
+        
         NavigationInit();
+        LoadData();
     }
 
     public UserControl CurrentPage
@@ -48,8 +60,6 @@ public class MainWindowViewModel : INotifyPropertyChanged
             }
         }
     }
-
-
 
     // 计算属性：背景是否可见
     public bool IsBackgroundVisible => AppSettings.Instance.IsBackgroundImageEnabled;
@@ -67,7 +77,18 @@ public class MainWindowViewModel : INotifyPropertyChanged
 
         ExecuteNavigation("StudentListButton");
     }
+    
+    // 加载数据
+    private void LoadData()
+    {
+        _allStudents = _studentService.GetAll().ToList();
 
+        if (CurrentPage is StudentListView studentListView &&
+            studentListView.DataContext is StudentListViewModel studentListViewModel)
+        {
+            studentListViewModel.RefreshData(_allStudents);
+        }
+    }
 
     // ============================= 公共函数 =============================
     public void ExecuteNavigation(string pageKey)
@@ -88,6 +109,18 @@ public class MainWindowViewModel : INotifyPropertyChanged
             ShowPageNotFoundAlert(pageKey);
         }
         CurrentPage = page;
+        
+        // 导航到新页面时刷新数据
+        if (pageKey == "StudentListButton" || pageKey == "StatisticsButton")
+        {
+            LoadData();
+        }
+    }
+    
+    // 重新加载数据
+    public void ReloadData()
+    {
+        LoadData();
     }
 
     // ============================= 私有辅助函数 =============================
