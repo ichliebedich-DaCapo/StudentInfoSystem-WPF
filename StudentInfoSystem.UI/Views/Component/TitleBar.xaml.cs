@@ -76,11 +76,6 @@ public partial class TitleBar : UserControl
 
     public event RoutedEventHandler? UserAvatarClicked;
 
-    // 头像点击事件处理
-    private void AvatarButton_Click(object sender, RoutedEventArgs e)
-    {
-        UserAvatarClicked?.Invoke(this, e);
-    }
 
     // 添加菜单事件处理
     private void MenuItem_Exit_Click(object sender, RoutedEventArgs e)
@@ -168,5 +163,29 @@ public partial class TitleBar : UserControl
                 AvatarButton.ToolTip += $"\n{user.Email}";
             }
         }
+    }
+
+
+    // 在类中添加事件
+    public event RoutedEventHandler? LoginRequested;
+    // 修改头像点击事件处理
+    private void AvatarButton_Click(object sender, RoutedEventArgs e)
+    {
+        // 如果用户已登录，显示用户信息
+        if (AppSettings.Instance.RememberedAccount != null)
+        {
+            // 可以在这里显示用户信息或下拉菜单
+            MessageBox.Show($"当前用户: {AppSettings.Instance.RememberedAccount.Username}\n" +
+                           $"邮箱: {AppSettings.Instance.RememberedAccount.Email}",
+                           "用户信息", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        else
+        {
+            // 触发登录请求事件
+            LoginRequested?.Invoke(this, e);
+        }
+
+        // 保留原有的事件触发（如果有其他处理）
+        UserAvatarClicked?.Invoke(this, e);
     }
 }
