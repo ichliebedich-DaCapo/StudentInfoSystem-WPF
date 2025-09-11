@@ -176,4 +176,18 @@ public class AppSettings : INotifyPropertyChanged
         get => _isFirstRun;
         set => SetField(ref _isFirstRun, value);
     }
+
+    private string _lastUsername = "";
+    public string LastUsername
+    {
+        get => _lastUsername;
+        set => SetField(ref _lastUsername, value);
+    }
+
+    private string _lastPassword = "";
+    public string LastPassword
+    {
+        get => _lastPassword;
+        set => SetField(ref _lastPassword, value);
+    }
 }
