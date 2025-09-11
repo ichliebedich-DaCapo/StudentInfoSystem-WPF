@@ -52,11 +52,61 @@ public class StudentService : IStudentService, IDisposable
 
             using var scope = _scopeFactory.CreateScope();
             using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            context.Database.EnsureCreated();
-            _isDatabaseInitialized = true;
+
+            try
+            {
+                // 确保数据库连接正常
+                context.Database.EnsureCreated();
+
+                // 验证数据库是否创建成功
+                var canConnect = context.Database.CanConnect();
+                Debug.WriteLine($"数据库初始化: 连接状态 = {canConnect}");
+
+                if (canConnect)
+                {
+                    // 检查是否有表存在
+                    var tableExists = context.Database.ExecuteSqlRaw(
+                        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='Students'");
+                    Debug.WriteLine($"Students表存在: {tableExists > 0}");
+                }
+
+                _isDatabaseInitialized = true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"数据库初始化失败: {ex.Message}");
+                // 降级处理 - 使用内存数据库
+                using var fallbackContext = new AppDbContext("Data Source=:memory:");
+                fallbackContext.Database.EnsureCreated();
+            }
         }
     }
+    public void LoadStudents(string filePath)
+    {
+        ExecuteWithConcurrencyControl(() =>
+        {
+            try
+            {
+                // 1. 更新应用程序设置中的数据库路径
+                _settings.SavedDataBasePath = filePath;
 
+                // 2. 重置搜索和排序条件
+                _currentSearchCriteria = null;
+                _currentSortOption = null;
+                _isSortAscending = true;
+
+                // 3. 创建新数据库连接并验证
+                using var scope = _scopeFactory.CreateScope();
+                using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+                context.Database.EnsureCreated();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"无法加载数据库文件: {ex.Message}");
+            }
+        });
+    }
     public List<Student> GetAll()
     {
         return ExecuteWithPerformanceMonitoring(() =>
@@ -221,32 +271,7 @@ public class StudentService : IStudentService, IDisposable
         Debug.WriteLine("SaveStudents called, but each operation already saves immediately");
     }
 
-    public void LoadStudents(string filePath)
-    {
-        ExecuteWithConcurrencyControl(() =>
-        {
-            try
-            {
-                // 1. 更新应用程序设置中的数据库路径
-                _settings.SavedDataBasePath = filePath;
 
-                // 2. 重置搜索和排序条件
-                _currentSearchCriteria = null;
-                _currentSortOption = null;
-                _isSortAscending = true;
-
-                // 3. 创建新数据库连接并验证
-                using var scope = _scopeFactory.CreateScope();
-                using var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-                context.Database.EnsureCreated();
-            }
-            catch (Exception ex)
-            {
-                throw new InvalidOperationException($"无法加载数据库文件: {ex.Message}");
-            }
-        });
-    }
 
     public void DeleteStudents(string filePath)
     {

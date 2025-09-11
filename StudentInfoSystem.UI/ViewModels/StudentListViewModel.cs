@@ -243,7 +243,6 @@ public partial class StudentListViewModel : ObservableObject
         };
         _loadingTimer.Tick += (s, e) =>
         {
-            // 如果仍有操作在进行中，显示加载动画
             if (_operationCount > 0)
             {
                 IsLoading = true;
@@ -251,7 +250,12 @@ public partial class StudentListViewModel : ObservableObject
         };
 
         LoadSettings();
-        Task.Run(RefreshData);
+
+        // 延迟加载数据，确保服务已完全启动
+        Task.Delay(500).ContinueWith(_ =>
+        {
+            Application.Current.Dispatcher.Invoke(() => RefreshData());
+        });
     }
 
     private void StartOperation()
