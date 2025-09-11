@@ -14,18 +14,25 @@ namespace StudentInfoSystem.Core.Models;
 /// </summary>
 public class AppSettings : INotifyPropertyChanged
 {
-    private static readonly Lazy<AppSettings> _lazyInstance = new(() =>
+    private static AppSettings? _instance;
+    public static AppSettings Instance
     {
-        try
+        get
         {
-            return JsonData.Load<AppSettings>();
+            if (_instance == null)
+            {
+                try
+                {
+                    _instance = JsonData.Load<AppSettings>();
+                }
+                catch
+                {
+                    _instance = new AppSettings(); // 降级处理
+                }
+            }
+            return _instance;
         }
-        catch
-        {
-            return new AppSettings(); // 降级处理
-        }
-    });
-    public static AppSettings Instance => _lazyInstance.Value;
+    }
 
     // 所有属性都需要实现属性变更通知
 

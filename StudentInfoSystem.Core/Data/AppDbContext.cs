@@ -15,8 +15,6 @@ namespace StudentInfoSystem.Core.Data.DbContexts
         }
 
 
-
-
         // 数据库表映射
         public DbSet<Student> Students { get; set; }
 
@@ -38,10 +36,10 @@ namespace StudentInfoSystem.Core.Data.DbContexts
             optionsBuilder.EnableDetailedErrors();
 
             // 只在开发环境启用敏感数据记录
-#if DEBUG
-            optionsBuilder.EnableSensitiveDataLogging();
-            optionsBuilder.LogTo(message => Debug.WriteLine(message));
-#endif
+//#if DEBUG
+//            optionsBuilder.EnableSensitiveDataLogging();
+//            optionsBuilder.LogTo(message => Debug.WriteLine(message));
+//#endif
         }
 
         // 配置数据模型

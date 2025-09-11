@@ -15,4 +15,9 @@ public partial class StatisticsView : UserControl
         DataContext = new StatisticsViewModel(statisticsService);
 
     }
+
+    private void CartesianChart_Loaded(object sender, System.Windows.RoutedEventArgs e)
+    {
+
+    }
 }

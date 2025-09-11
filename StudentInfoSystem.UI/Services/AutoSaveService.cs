@@ -32,7 +32,10 @@ public class AutoSaveService : IHostedService, IDisposable
     public Task StartAsync(CancellationToken cancellationToken)
     {
         Log.Information("自动保存服务启动");
-        SetupTimer();
+        // 首次延迟 5 秒，确保初始化完成
+        _timer = new Timer(SaveCallback, null,
+            TimeSpan.FromSeconds(5),
+            TimeSpan.FromMinutes(_settings.SaveInterval));
         return Task.CompletedTask;
     }
 

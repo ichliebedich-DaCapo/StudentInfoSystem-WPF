@@ -1,0 +1,34 @@
+﻿<Window x:Class="StudentInfoSystem.UI.Views.Component.GenerateDataWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="生成随机学生数据" Height="300" Width="400" 
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 生成数量 -->
+        <TextBlock Text="生成数量:" Grid.Row="0" Margin="0,0,0,5"/>
+        <TextBox x:Name="CountTextBox" Grid.Row="1" Margin="0,0,0,10" Text="100"/>
+
+        <!-- 数据库文件名 -->
+        <TextBlock Text="数据库文件名:" Grid.Row="2" Margin="0,0,0,5"/>
+        <TextBox x:Name="FileNameTextBox" Grid.Row="3" Margin="0,0,0,10" Text="Students.db"/>
+
+        <!-- 使用默认路径 -->
+        <CheckBox x:Name="UseDefaultPathCheckBox" Grid.Row="4" Content="使用默认生成路径" 
+                  IsChecked="True" Margin="0,0,0,10"/>
+
+        <!-- 按钮区域 -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="生成" Click="GenerateButton_Click" Width="80" Margin="0,0,10,0"/>
+            <Button Content="取消" Click="CancelButton_Click" Width="80"/>
+        </StackPanel>
+    </Grid>
+</Window>
