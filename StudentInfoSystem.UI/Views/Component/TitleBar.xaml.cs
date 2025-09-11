@@ -81,13 +81,14 @@ public partial class TitleBar : UserControl
     public event RoutedEventHandler? UserAvatarClicked;
 
     // 头像点击事件处理
+    // 头像点击事件处理
     private void AvatarButton_Click(object sender, RoutedEventArgs e)
     {
         // 检查是否已登录
         if (AppSettings.Instance.RememberedAccount != null)
         {
             // 已登录，显示用户信息卡片
-            ShowUserInfoCard();
+            ShowUserInfoDialog();
         }
         else
         {
@@ -95,34 +96,23 @@ public partial class TitleBar : UserControl
             ShowLoginDialog();
         }
     }
-    // 显示用户信息卡片
 
-    private Popup _userInfoPopup;
-
-    // 关闭用户信息卡片
-    private void CloseUserInfoCard()
-    {
-        if (_userInfoPopup != null)
-        {
-            _userInfoPopup.IsOpen = false;
-            _userInfoPopup = null;
-        }
-    }
 
     // 显示用户信息对话框
-    private void ShowUserInfoDialog() { }
-    // 显示用户信息对话框
-    private void ShowUserInfoCard()
-    {
+    private void ShowUserInfoDialog() {
+
         var loginWindow = new LoginWindow
         {
             IsDuringStartup = false,
             Owner = Application.Current.MainWindow,
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
+
         loginWindow.ShowUserInfo();
+
         loginWindow.ShowDialog();
     }
+
 
     // 显示登录对话框
     private void ShowLoginDialog()
@@ -134,11 +124,6 @@ public partial class TitleBar : UserControl
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
 
-        loginWindow.LoginSuccess += (user) =>
-        {
-            // 登录成功后更新用户信息
-            UpdateUserInfo(user);
-        };
 
         // 显示账户选择而不是直接显示登录窗口
         if (AppSettings.Instance.UserAccounts.Count > 0)
@@ -221,20 +206,4 @@ public partial class TitleBar : UserControl
     // 用于传递字符串参数的事件处理器
     public delegate void RoutedEventHandler<T>(object sender, T e);
 
-    // 在TitleBar类中添加
-    public void UpdateUserInfo(UserAccount user)
-    {
-        // 更新头像按钮显示
-        if (user != null)
-        {
-            // 可以在这里设置用户头像或用户名显示
-            AvatarButton.ToolTip = $"当前用户: {user.Username}";
-
-            // 如果有邮箱，也可以显示
-            if (!string.IsNullOrEmpty(user.Email))
-            {
-                AvatarButton.ToolTip += $"\n{user.Email}";
-            }
-        }
-    }
 }

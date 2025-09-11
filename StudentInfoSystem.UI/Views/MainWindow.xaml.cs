@@ -27,7 +27,6 @@ public partial class MainWindow : Window
 {
 
     private readonly MainWindowViewModel _viewModel;// 视图模型
-    private UserAccount _currentUser;
     public MainWindow()
     {
         // ======================== 前置工作 ========================
@@ -43,11 +42,6 @@ public partial class MainWindow : Window
         DataContext = _viewModel;
 
         // ************************ 后置初始化 ************************
-        // 更新用户信息
-        if (AppSettings.Instance.RememberedAccount != null)
-        {
-            AppTitleBar.UpdateUserInfo(AppSettings.Instance.RememberedAccount);
-        }
     }
     // 窗体加载处理，变成真正的圆角矩形
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -136,8 +130,6 @@ public partial class MainWindow : Window
         };
         loginWindow.LoginSuccess += (user) =>
         {
-            // 登录成功后更新用户信息
-            AppTitleBar.UpdateUserInfo(user);
             loginWindow.Close();
         };
         loginWindow.ShowDialog();
