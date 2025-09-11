@@ -252,7 +252,7 @@ public partial class StudentListViewModel : ObservableObject
         LoadSettings();
 
         // 延迟加载数据，确保服务已完全启动
-        Task.Delay(500).ContinueWith(_ =>
+        Task.Delay(1000).ContinueWith(_ =>
         {
             Application.Current.Dispatcher.Invoke(() => RefreshData());
         });

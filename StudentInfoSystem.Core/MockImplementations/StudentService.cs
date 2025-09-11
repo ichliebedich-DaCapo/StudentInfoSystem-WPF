@@ -123,10 +123,6 @@ public class StudentService : IStudentService, IDisposable
                     return new List<Student>();
                 }
 
-                // 直接使用原始SQL查询作为调试
-                var count = context.Database.ExecuteSqlRaw("SELECT COUNT(*) FROM Students");
-                Debug.WriteLine($"数据库中学生记录数: {count}");
-
                 // 返回所有学生记录
                 return context.Students.AsNoTracking().ToList();
             }
