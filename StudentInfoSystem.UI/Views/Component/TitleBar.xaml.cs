@@ -96,9 +96,7 @@ public partial class TitleBar : UserControl
         }
     }
     // 显示用户信息卡片
-    private void ShowUserInfoCard() { 
 
-    }
     private Popup _userInfoPopup;
 
     // 关闭用户信息卡片
@@ -112,101 +110,18 @@ public partial class TitleBar : UserControl
     }
 
     // 显示用户信息对话框
-    private void ShowUserInfoDialog()
+    private void ShowUserInfoDialog() { }
+    // 显示用户信息对话框
+    private void ShowUserInfoCard()
     {
-        var userInfoDialog = new Window
+        var loginWindow = new LoginWindow
         {
-            Title = "用户信息",
-            Width = 300,
-            Height = 250,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            ResizeMode = ResizeMode.NoResize,
-            Owner = Application.Current.MainWindow
+            IsDuringStartup = false,
+            Owner = Application.Current.MainWindow,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
-
-        var stackPanel = new StackPanel { Margin = new Thickness(20) };
-
-        // 用户头像
-        var icon = new PackIcon
-        {
-            Kind = PackIconKind.AccountCircle,
-            Width = 64,
-            Height = 64,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Foreground = Brushes.SteelBlue
-        };
-        stackPanel.Children.Add(icon);
-
-        // 用户名
-        var usernameText = new TextBlock
-        {
-            Text = AppSettings.Instance.RememberedAccount.Username,
-            FontSize = 18,
-            FontWeight = FontWeights.Bold,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(0, 10, 0, 5)
-        };
-        stackPanel.Children.Add(usernameText);
-
-        // 邮箱
-        var emailText = new TextBlock
-        {
-            Text = AppSettings.Instance.RememberedAccount.Email,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Foreground = Brushes.Gray
-        };
-        stackPanel.Children.Add(emailText);
-
-        // 按钮面板
-        var buttonPanel = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(0, 20, 0, 0)
-        };
-
-        // 切换账户按钮
-        var switchAccountButton = new Button
-        {
-            Content = "切换账户",
-            Width = 100,
-            Margin = new Thickness(5)
-        };
-        switchAccountButton.Click += (s, e) =>
-        {
-            userInfoDialog.DialogResult = true;
-        };
-
-        // 注销按钮
-        var logoutButton = new Button
-        {
-            Content = "注销",
-            Width = 100,
-            Margin = new Thickness(5),
-            Foreground = Brushes.Red
-        };
-        logoutButton.Click += (s, e) =>
-        {
-            AppSettings.Instance.RememberedAccount = null;
-            userInfoDialog.DialogResult = false;
-        };
-
-        buttonPanel.Children.Add(switchAccountButton);
-        buttonPanel.Children.Add(logoutButton);
-        stackPanel.Children.Add(buttonPanel);
-
-        userInfoDialog.Content = stackPanel;
-
-        if (userInfoDialog.ShowDialog() == true)
-        {
-            // 用户选择切换账户，显示登录窗口
-            ShowLoginDialog();
-        }
-        else if (AppSettings.Instance.RememberedAccount == null)
-        {
-            // 用户已注销，更新UI
-            UpdateUserInfo(null);
-        }
+        loginWindow.ShowUserInfo();
+        loginWindow.ShowDialog();
     }
 
     // 显示登录对话框

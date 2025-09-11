@@ -25,6 +25,7 @@ public partial class LoginWindow : Window
     public LoginWindow()
     {
         InitializeComponent();
+        _currentUser = AppSettings.Instance.RememberedAccount;
         Loaded += LoginWindow_Loaded;
     }
 
@@ -34,7 +35,7 @@ public partial class LoginWindow : Window
         if (AppSettings.Instance.RememberedAccount != null)
         {
             // 显示用户信息面板
-            ShowUserInfo(AppSettings.Instance.RememberedAccount);
+            ShowUserInfo();
         }
         else
         {
@@ -56,23 +57,21 @@ public partial class LoginWindow : Window
             }
         }), System.Windows.Threading.DispatcherPriority.Background);
     }
-    public void ShowUserInfo(UserAccount user)
+    public void ShowUserInfo()
     {
-        _currentUser = user;
-
-        if (user != null)
+        if (_currentUser != null)
         {
             // 隐藏登录表单，显示用户信息
             LoginCard.Visibility = Visibility.Collapsed;
             UserInfoPanel.Visibility = Visibility.Visible;
 
             // 设置用户信息
-            UserNameText.Text = user.Username;
-            UserEmailText.Text = user.Email;
+            UserNameText.Text = _currentUser.Username;
+            UserEmailText.Text = _currentUser.Email;
 
             // 保存最后一次登录信息
-            AppSettings.Instance.LastUsername = user.Username;
-            AppSettings.Instance.LastPassword = SecurityHelper.SimpleDecrypt(user.PasswordHash);
+            AppSettings.Instance.LastUsername = _currentUser.Username;
+            AppSettings.Instance.LastPassword = SecurityHelper.SimpleDecrypt(_currentUser.PasswordHash);
         }
         else
         {
@@ -146,7 +145,8 @@ public partial class LoginWindow : Window
         }
 
         // 登录成功后显示用户信息
-        ShowUserInfo(user);
+        _currentUser = user;
+        ShowUserInfo();
 
         // 触发登录成功事件
         LoginSuccess?.Invoke(user);
