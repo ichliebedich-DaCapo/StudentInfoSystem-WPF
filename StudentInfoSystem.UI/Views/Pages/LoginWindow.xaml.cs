@@ -30,25 +30,27 @@ public partial class LoginWindow : Window
         // 检查是否有记住的账号
         if (AppSettings.Instance.RememberedAccount != null)
         {
-            UsernameTextBox.Text = AppSettings.Instance.RememberedAccount.Username;
-            RememberMeCheckBox.IsChecked = true;
-
-            // 自动填充密码（实际密码已加密存储）
-            var rememberedUser = AppSettings.Instance.RememberedAccount;
-            string decryptedPassword = SecurityHelper.SimpleDecrypt(rememberedUser.PasswordHash);
-            PasswordBox.Password = decryptedPassword;
+            // 显示用户信息面板
+            ShowUserInfo(AppSettings.Instance.RememberedAccount);
         }
         else
         {
             // 恢复上次的登录信息
             UsernameTextBox.Text = AppSettings.Instance.LastUsername;
             PasswordBox.Password = AppSettings.Instance.LastPassword;
+
+            // 显示登录表单
+            UserInfoPanel.Visibility = Visibility.Collapsed;
+            LoginCard.Visibility = Visibility.Visible;
         }
 
         // 设置焦点到用户名输入框
         Dispatcher.BeginInvoke(new Action(() =>
         {
-            UsernameTextBox?.Focus();
+            if (LoginCard.Visibility == Visibility.Visible)
+            {
+                UsernameTextBox?.Focus();
+            }
         }), System.Windows.Threading.DispatcherPriority.Background);
     }
     public void ShowUserInfo(UserAccount user)
@@ -62,6 +64,10 @@ public partial class LoginWindow : Window
             // 设置用户信息
             UserNameText.Text = user.Username;
             UserEmailText.Text = user.Email;
+
+            // 保存最后一次登录信息
+            AppSettings.Instance.LastUsername = user.Username;
+            AppSettings.Instance.LastPassword = SecurityHelper.SimpleDecrypt(user.PasswordHash);
         }
         else
         {
@@ -71,6 +77,7 @@ public partial class LoginWindow : Window
         }
     }
 
+    
     private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
         // 保存当前的登录信息
@@ -118,6 +125,9 @@ public partial class LoginWindow : Window
 
         // 登录成功后显示用户信息
         ShowUserInfo(user);
+
+        // 触发登录成功事件
+        LoginSuccess?.Invoke(user);
     }
 
     private void RegisterButton_Click(object sender, RoutedEventArgs e)
@@ -162,10 +172,17 @@ public partial class LoginWindow : Window
 
         AppSettings.Instance.UserAccounts.Add(newUser);
 
-        // 自动登录
-        LoginSuccess?.Invoke(newUser);
-        // 登录成功后显示用户信息
-        ShowUserInfo(newUser);
+        // 注册成功后切换到登录表单，而不是自动登录
+        SwitchToLoginForm();
+
+        // 清空注册表单
+        RegUsernameTextBox.Text = "";
+        EmailTextBox.Text = "";
+        RegPasswordBox.Password = "";
+        ConfirmPasswordBox.Password = "";
+
+        // 显示注册成功消息
+        ShowError("注册成功，请登录");
     }
 
     private void SwitchToRegisterButton_Click(object sender, RoutedEventArgs e)
@@ -176,6 +193,13 @@ public partial class LoginWindow : Window
     private void SwitchToLoginButton_Click(object sender, RoutedEventArgs e)
     {
         SwitchToLoginForm();
+
+        // 如果是从用户信息面板切换回来，隐藏用户信息面板
+        if (UserInfoPanel.Visibility == Visibility.Visible)
+        {
+            UserInfoPanel.Visibility = Visibility.Collapsed;
+            LoginCard.Visibility = Visibility.Visible;
+        }
     }
 
     private void SwitchToRegisterForm()
@@ -188,12 +212,10 @@ public partial class LoginWindow : Window
 
     private void SwitchToLoginForm()
     {
-        // 切换到登录表单
-        SwitchToLoginForm();
-
-        // 隐藏用户信息面板
-        UserInfoPanel.Visibility = Visibility.Collapsed;
-        LoginCard.Visibility = Visibility.Visible;
+        LoginForm.Visibility = Visibility.Visible;
+        RegisterForm.Visibility = Visibility.Collapsed;
+        TitleText.Text = "登录";
+        ClearForm();
     }
 
     private void ClearForm()

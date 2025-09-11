@@ -6,6 +6,19 @@ namespace StudentInfoSystem.Core.Models
 {
     public class UserAccount : INotifyPropertyChanged
     {
+        public UserAccount()
+        {
+            // 默认构造函数
+        }
+
+        public UserAccount(string username, string email, string passwordHash, bool rememberMe)
+        {
+            Username = username;
+            Email = email;
+            PasswordHash = passwordHash;
+            RememberMe = rememberMe;
+        }
+
         private string _username;
         public string Username
         {

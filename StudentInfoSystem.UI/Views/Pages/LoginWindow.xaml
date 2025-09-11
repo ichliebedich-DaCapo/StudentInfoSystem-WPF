@@ -121,6 +121,14 @@
             <Setter Property="Margin" Value="0,0,0,20"/>
             <Setter Property="FontSize" Value="14"/>
         </Style>
+
+        <Style x:Key="WatermarkTextBox" TargetType="TextBox" BasedOn="{StaticResource ModernTextBox}">
+            <Setter Property="materialDesign:HintAssist.Hint" Value="请输入用户名"/>
+        </Style>
+
+        <Style x:Key="WatermarkPasswordBox" TargetType="PasswordBox" BasedOn="{StaticResource ModernPasswordBox}">
+            <Setter Property="materialDesign:HintAssist.Hint" Value="请输入密码"/>
+        </Style>
     </Window.Resources>
 
     <!-- 窗口阴影效果 -->
@@ -200,12 +208,12 @@
                         <!-- 登录表单 -->
                         <StackPanel x:Name="LoginForm" Grid.Row="1" Visibility="Visible">
                             <TextBox x:Name="UsernameTextBox" 
-                                     Style="{StaticResource ModernTextBox}"
-                                     Margin="0,0,0,15"/>
+         Style="{StaticResource WatermarkTextBox}"
+         Margin="0,0,0,15"/>
 
                             <PasswordBox x:Name="PasswordBox" 
-                                         Style="{StaticResource ModernPasswordBox}"
-                                         Margin="0,0,0,20"/>
+             Style="{StaticResource WatermarkPasswordBox}"
+             Margin="0,0,0,20"/>
 
                             <CheckBox x:Name="RememberMeCheckBox" Content="记住密码"
                                       Margin="0,0,0,20" 
@@ -223,20 +231,24 @@
                         <!-- 注册表单 -->
                         <StackPanel x:Name="RegisterForm" Grid.Row="1" Visibility="Collapsed">
                             <TextBox x:Name="RegUsernameTextBox" 
-                                    Style="{StaticResource ModernTextBox}"
-                                    Margin="0,0,0,15"/>
+                             Style="{StaticResource WatermarkTextBox}"
+                             materialDesign:HintAssist.Hint="请输入用户名"
+                             Margin="0,0,0,15"/>
 
-                            <TextBox x:Name="EmailTextBox" 
-                                    Style="{StaticResource ModernTextBox}"
-                                    Margin="0,0,0,15"/>
+                                                <TextBox x:Name="EmailTextBox" 
+                             Style="{StaticResource ModernTextBox}"
+                             materialDesign:HintAssist.Hint="请输入邮箱"
+                             Margin="0,0,0,15"/>
 
-                            <PasswordBox x:Name="RegPasswordBox" 
-                                    Style="{StaticResource ModernPasswordBox}"
-                                    Margin="0,0,0,15"/>
+                                                <PasswordBox x:Name="RegPasswordBox" 
+                                 Style="{StaticResource WatermarkPasswordBox}"
+                                 materialDesign:HintAssist.Hint="请输入密码"
+                                 Margin="0,0,0,15"/>
 
-                            <PasswordBox x:Name="ConfirmPasswordBox" 
-                                    Style="{StaticResource ModernPasswordBox}"
-                                    Margin="0,0,0,20"/>
+                                                <PasswordBox x:Name="ConfirmPasswordBox" 
+                                 Style="{StaticResource WatermarkPasswordBox}"
+                                 materialDesign:HintAssist.Hint="请确认密码"
+                                 Margin="0,0,0,20"/>
 
                             <Button x:Name="RegisterButton" Content="注册"  
                                    Click="RegisterButton_Click"

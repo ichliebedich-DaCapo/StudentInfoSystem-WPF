@@ -163,13 +163,6 @@ public class AppSettings : INotifyPropertyChanged
         set => SetField(ref _userAccounts, value);
     }
 
-    private UserAccount _rememberedAccount;
-    public UserAccount RememberedAccount
-    {
-        get => _rememberedAccount;
-        set => SetField(ref _rememberedAccount, value);
-    }
-
     private bool _isFirstRun = true;
     public bool IsFirstRun
     {
@@ -180,14 +173,51 @@ public class AppSettings : INotifyPropertyChanged
     private string _lastUsername = "";
     public string LastUsername
     {
-        get => _lastUsername;
-        set => SetField(ref _lastUsername, value);
+        get => SecurityHelper.SimpleDecrypt(_lastUsername);
+        set => SetField(ref _lastUsername, SecurityHelper.SimpleEncrypt(value));
     }
 
     private string _lastPassword = "";
     public string LastPassword
     {
-        get => _lastPassword;
-        set => SetField(ref _lastPassword, value);
+        get => SecurityHelper.SimpleDecrypt(_lastPassword);
+        set => SetField(ref _lastPassword, SecurityHelper.SimpleEncrypt(value));
+    }
+
+    private UserAccount _rememberedAccount;
+    public UserAccount RememberedAccount
+    {
+        get
+        {
+            if (_rememberedAccount == null) return null;
+
+            // 返回解密后的用户信息
+            return new UserAccount
+            {
+                Username = SecurityHelper.SimpleDecrypt(_rememberedAccount.Username),
+                Email = SecurityHelper.SimpleDecrypt(_rememberedAccount.Email),
+                PasswordHash = _rememberedAccount.PasswordHash, // 密码哈希已经是加密的
+                RememberMe = _rememberedAccount.RememberMe
+            };
+        }
+        set
+        {
+            if (value == null)
+            {
+                SetField(ref _rememberedAccount, null);
+                return;
+            }
+
+            // 加密存储用户信息
+            var encryptedAccount = new UserAccount
+            {
+                Username = SecurityHelper.SimpleEncrypt(value.Username),
+                Email = SecurityHelper.SimpleEncrypt(value.Email),
+                PasswordHash = value.PasswordHash, // 密码哈希已经是加密的
+                RememberMe = value.RememberMe
+            };
+
+            SetField(ref _rememberedAccount, encryptedAccount);
+        }
     }
 }

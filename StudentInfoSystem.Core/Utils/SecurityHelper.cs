@@ -1,60 +1,90 @@
 ﻿using System;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace StudentInfoSystem.Core.Utils
+namespace StudentInfoSystem.Core.Utils;
+
+public static class SecurityHelper
 {
-    public static class SecurityHelper
+    // 使用更安全的加密密钥
+    private static readonly byte[] Key = Encoding.UTF8.GetBytes("YourSecureKeyHere1234567890!@#$%^"); // 32字节密钥用于AES
+
+    public static string SimpleEncrypt(string input)
     {
-        // 生成盐值
-        public static string GenerateSalt()
+        if (string.IsNullOrEmpty(input)) return input;
+
+        try
         {
-            byte[] saltBytes = new byte[16];
-            using (var rng = RandomNumberGenerator.Create())
+            using (Aes aes = Aes.Create())
             {
-                rng.GetBytes(saltBytes);
+                aes.Key = Key;
+                aes.IV = new byte[16]; // 初始向量设为全零，实际应用中应该使用随机IV
+
+                ICryptoTransform encryptor = aes.CreateEncryptor(aes.Key, aes.IV);
+
+                using (MemoryStream ms = new MemoryStream())
+                {
+                    using (CryptoStream cs = new CryptoStream(ms, encryptor, CryptoStreamMode.Write))
+                    {
+                        using (StreamWriter sw = new StreamWriter(cs))
+                        {
+                            sw.Write(input);
+                        }
+                    }
+                    return Convert.ToBase64String(ms.ToArray());
+                }
             }
-            return Convert.ToBase64String(saltBytes);
         }
-
-        // 使用PBKDF2算法哈希密码
-        public static string HashPassword(string password, string salt)
+        catch
         {
-            using (var deriveBytes = new Rfc2898DeriveBytes(password, Encoding.UTF8.GetBytes(salt), 10000))
-            {
-                byte[] hash = deriveBytes.GetBytes(20); // 20 bytes hash
-                return Convert.ToBase64String(hash);
-            }
-        }
-
-        // 验证密码
-        public static bool VerifyPassword(string password, string salt, string storedHash)
-        {
-            string hashedPassword = HashPassword(password, salt);
-            return hashedPassword == storedHash;
-        }
-
-        // 简单加密（用于记住密码功能）
-        public static string SimpleEncrypt(string input)
-        {
-            // 这是一个简单的加密示例，实际应用中应使用更安全的加密方式
+            // 降级到简单XOR加密
             byte[] inputBytes = Encoding.UTF8.GetBytes(input);
             for (int i = 0; i < inputBytes.Length; i++)
             {
-                inputBytes[i] = (byte)(inputBytes[i] ^ 0x5A); // 简单的XOR加密
+                inputBytes[i] = (byte)(inputBytes[i] ^ 0x5A);
             }
             return Convert.ToBase64String(inputBytes);
         }
+    }
 
-        // 简单解密
-        public static string SimpleDecrypt(string input)
+    public static string SimpleDecrypt(string input)
+    {
+        if (string.IsNullOrEmpty(input)) return input;
+
+        try
         {
+            // 先尝试AES解密
+            byte[] buffer = Convert.FromBase64String(input);
+
+            using (Aes aes = Aes.Create())
+            {
+                aes.Key = Key;
+                aes.IV = new byte[16];
+
+                ICryptoTransform decryptor = aes.CreateDecryptor(aes.Key, aes.IV);
+
+                using (MemoryStream ms = new MemoryStream(buffer))
+                {
+                    using (CryptoStream cs = new CryptoStream(ms, decryptor, CryptoStreamMode.Read))
+                    {
+                        using (StreamReader sr = new StreamReader(cs))
+                        {
+                            return sr.ReadToEnd();
+                        }
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // 降级到简单XOR解密
             try
             {
                 byte[] inputBytes = Convert.FromBase64String(input);
                 for (int i = 0; i < inputBytes.Length; i++)
                 {
-                    inputBytes[i] = (byte)(inputBytes[i] ^ 0x5A); // 简单的XOR解密
+                    inputBytes[i] = (byte)(inputBytes[i] ^ 0x5A);
                 }
                 return Encoding.UTF8.GetString(inputBytes);
             }
