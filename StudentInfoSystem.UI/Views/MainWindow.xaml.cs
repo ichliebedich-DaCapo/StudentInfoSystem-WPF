@@ -49,7 +49,7 @@ public partial class MainWindow : Window
             AppTitleBar.UpdateUserInfo(AppSettings.Instance.RememberedAccount);
         }
         // 订阅登录请求事件
-        AppTitleBar.LoginRequested += AppTitleBar_LoginRequested;
+        //AppTitleBar.LoginRequested += AppTitleBar_LoginRequested;
     }
     // 窗体加载处理，变成真正的圆角矩形
     private void Window_Loaded(object sender, RoutedEventArgs e)

@@ -2,6 +2,8 @@
 using Microsoft.Win32;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
+using StudentInfoSystem.UI.Views;
+using StudentInfoSystem.UI.Views.Pages;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -14,7 +16,7 @@ public partial class TitleBar : UserControl
 {
     private DispatcherTimer _clockTimer; // 添加计时器字段
     public TitleBar()
-    { 
+    {
         InitializeComponent();
         SetThemeIcon(AppSettings.Instance.IsDarkTheme);
         _clockTimer = InitializeClock();
@@ -24,7 +26,6 @@ public partial class TitleBar : UserControl
     public event RoutedEventHandler? MinimizeClicked;
     public event RoutedEventHandler? MaximizeClicked;
     public event RoutedEventHandler? CloseClicked;
-
 
     private void Minimize_Click(object sender, RoutedEventArgs e) =>
         MinimizeClicked?.Invoke(this, e);
@@ -63,6 +64,7 @@ public partial class TitleBar : UserControl
         AppSettings.Instance.IsDarkTheme = newTheme;
         SetThemeIcon(newTheme);
     }
+
     // 更新方法，用于设置正确的图标
     public void SetThemeIcon(bool isDarkTheme)
     {
@@ -76,6 +78,37 @@ public partial class TitleBar : UserControl
 
     public event RoutedEventHandler? UserAvatarClicked;
 
+    // 头像点击事件处理
+    private void AvatarButton_Click(object sender, RoutedEventArgs e)
+    {
+        // 触发用户头像点击事件
+        UserAvatarClicked?.Invoke(this, e);
+
+        // 显示登录窗口
+        ShowLoginWindow();
+    }
+
+    // 添加显示登录窗口的方法
+    private void ShowLoginWindow()
+    {
+        // 在主线程上执行UI操作
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            var loginWindow = new LoginWindow();
+            loginWindow.Owner = Application.Current.MainWindow;
+            loginWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+            // 订阅登录成功事件
+            loginWindow.LoginSuccess += (user) =>
+            {
+                // 登录成功后更新用户信息
+                UpdateUserInfo(user);
+                loginWindow.Close();
+            };
+
+            loginWindow.ShowDialog();
+        });
+    }
 
     // 添加菜单事件处理
     private void MenuItem_Exit_Click(object sender, RoutedEventArgs e)
@@ -144,7 +177,6 @@ public partial class TitleBar : UserControl
     // 添加数据库路径更改事件
     public event RoutedEventHandler<string> DatabasePathChanged;
 
-
     // 用于传递字符串参数的事件处理器
     public delegate void RoutedEventHandler<T>(object sender, T e);
 
@@ -163,29 +195,5 @@ public partial class TitleBar : UserControl
                 AvatarButton.ToolTip += $"\n{user.Email}";
             }
         }
-    }
-
-
-    // 在类中添加事件
-    public event RoutedEventHandler? LoginRequested;
-    // 修改头像点击事件处理
-    private void AvatarButton_Click(object sender, RoutedEventArgs e)
-    {
-        // 如果用户已登录，显示用户信息
-        if (AppSettings.Instance.RememberedAccount != null)
-        {
-            // 可以在这里显示用户信息或下拉菜单
-            MessageBox.Show($"当前用户: {AppSettings.Instance.RememberedAccount.Username}\n" +
-                           $"邮箱: {AppSettings.Instance.RememberedAccount.Email}",
-                           "用户信息", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        else
-        {
-            // 触发登录请求事件
-            LoginRequested?.Invoke(this, e);
-        }
-
-        // 保留原有的事件触发（如果有其他处理）
-        UserAvatarClicked?.Invoke(this, e);
     }
 }

@@ -7,7 +7,9 @@ namespace StudentInfoSystem.UI.Views.Pages
 {
     public partial class LoginWindow : Window
     {
-        public event Action<UserAccount> LoginSuccess;
+        public event LoginSuccessEventHandler LoginSuccess;
+        public delegate void LoginSuccessEventHandler(UserAccount user);
+
 
         public LoginWindow()
         {
