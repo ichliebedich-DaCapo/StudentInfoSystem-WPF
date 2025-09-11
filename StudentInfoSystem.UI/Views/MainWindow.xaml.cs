@@ -151,13 +151,6 @@ public partial class MainWindow : Window
         {
             ShowLoginWindow();
         }
-        else
-        {
-            // 显示用户信息对话框
-            MessageBox.Show($"当前用户: {AppSettings.Instance.RememberedAccount.Username}\n" +
-                           $"邮箱: {AppSettings.Instance.RememberedAccount.Email}",
-                           "用户信息", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
     }
 
     // 实现INotifyPropertyChanged接口
