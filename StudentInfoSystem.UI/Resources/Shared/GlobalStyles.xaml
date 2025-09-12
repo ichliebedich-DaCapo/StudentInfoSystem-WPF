@@ -658,6 +658,7 @@
                         </Trigger>
                         <Trigger Property="IsDropDownOpen" Value="True">
                             <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                            <Setter TargetName="PART_Popup" Property="IsOpen" Value="True"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -689,6 +690,46 @@
                         </Setter.Value>
                     </Setter>
                 </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
+    <!-- 在GlobalStyles.xaml中添加/更新 -->
+    <Style x:Key="GlassToolTipStyle" TargetType="ToolTip">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="HasDropShadow" Value="False"/>
+        <Setter Property="Background" Value="{DynamicResource GlassBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Foreground" Value="{DynamicResource BodyForeground}"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="HorizontalOffset" Value="5"/>
+        <Setter Property="VerticalOffset" Value="5"/>
+        <Setter Property="Placement" Value="Right"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <!-- 添加圆角边框 -->
+                    <Border x:Name="Border" 
+                        CornerRadius="8"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+                        <!-- 添加玻璃效果 -->
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="10" Opacity="0.25" 
+                                          ShadowDepth="0" 
+                                          Color="{DynamicResource GlassShadowColor}"/>
+                        </Border.Effect>
+
+                        <!-- 内容区域 -->
+                        <ContentPresenter Margin="{TemplateBinding Padding}" 
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      TextBlock.Foreground="{TemplateBinding Foreground}"/>
+                    </Border>
+                </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
