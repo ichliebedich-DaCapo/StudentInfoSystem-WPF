@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
+using StudentInfoSystem.Core.Models.Enums;
 using System.Windows;
 using ObservableObject = CommunityToolkit.Mvvm.ComponentModel.ObservableObject;
 
@@ -19,6 +20,13 @@ namespace StudentInfoSystem.UI.ViewModels.Windows
 
         [ObservableProperty]
         private string _windowTitle;
+        [ObservableProperty]
+        private int _selectedGender;
+
+        partial void OnSelectedGenderChanged(int value)
+        {
+            Student.Gender = (Gender)value;
+        }
 
         public StudentEditViewModel()
         {
