@@ -60,6 +60,7 @@ public partial class LoginWindow : Window
 
     public void ShowUserInfo()
     {
+        // 只有当有记住的用户时才显示用户信息
         if (_currentUser != null)
         {
             // 隐藏登录表单，显示用户信息
@@ -77,10 +78,14 @@ public partial class LoginWindow : Window
         }
         else
         {
-            // 显示登录表单，隐藏用户信息
+            // 没有记住的用户时显示登录表单
             UserInfoPanel.Visibility = Visibility.Collapsed;
             LoginCard.Visibility = Visibility.Visible;
             AccountSelectionPanel.Visibility = Visibility.Collapsed;
+
+            // 恢复上次的登录信息
+            UsernameTextBox.Text = AppSettings.Instance.LastUsername;
+            PasswordBox.Password = AppSettings.Instance.LastPassword;
         }
     }
 
@@ -129,7 +134,6 @@ public partial class LoginWindow : Window
         }
 
         // 验证密码
-        // 注意：实际应用中应该使用更安全的密码验证方式
         string decryptedPassword = SecurityHelper.SimpleDecrypt(user.PasswordHash);
         if (password != decryptedPassword)
         {
@@ -137,24 +141,31 @@ public partial class LoginWindow : Window
             return;
         }
 
-        // 记住密码设置
+        // 记住密码设置 - 修复这里的问题
         if (RememberMeCheckBox.IsChecked == true)
         {
             AppSettings.Instance.RememberedAccount = user;
+            _currentUser = user; // 只有在记住密码时才设置当前用户
         }
         else
         {
             AppSettings.Instance.RememberedAccount = null;
+            _currentUser = null; // 不记住密码时清除当前用户
         }
 
+        // 保存最后一次登录信息
+        AppSettings.Instance.LastUsername = username;
+        AppSettings.Instance.LastPassword = password;
+
         // 登录成功后显示用户信息
-        _currentUser = user;
-        ShowUserInfo();
-
-        // 触发登录成功事件
         LoginSuccess?.Invoke(user);
-    }
 
+        // 延迟执行UI更新，确保事件处理完成
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            ShowUserInfo();
+        }), System.Windows.Threading.DispatcherPriority.Background);
+    }
     private void RegisterButton_Click(object sender, RoutedEventArgs e)
     {
         string username = RegUsernameTextBox.Text.Trim();
@@ -372,6 +383,17 @@ public partial class LoginWindow : Window
                     Logout();
                 }
 
+                // 检查是否移除了所有账户
+                if (!AppSettings.Instance.UserAccounts.Any())
+                {
+                    // 确保清除记住的账户
+                    AppSettings.Instance.RememberedAccount = null;
+                    _currentUser = null;
+
+                    // 触发注销事件
+                    LoginSuccess?.Invoke(null);
+                }
+
                 // 刷新列表
                 AccountListBox.ItemsSource = null;
                 AccountListBox.ItemsSource = AppSettings.Instance.UserAccounts;
@@ -484,9 +506,12 @@ public partial class LoginWindow : Window
     // 关闭按钮点击事件 - 修复逻辑
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
-        if (IsDuringStartup)
+        // 检查是否有用户登录
+        bool isUserLoggedIn = AppSettings.Instance.RememberedAccount != null;
+
+        if (IsDuringStartup || !isUserLoggedIn)
         {
-            // 启动过程中关闭登录窗口则退出整个应用
+            // 启动过程中或无用户登录时关闭登录窗口则退出整个应用
             Application.Current.Shutdown();
         }
         else
