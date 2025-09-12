@@ -4,33 +4,86 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
     <Border>
         <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <!-- 上层：标题、时间、控制按钮 -->
+                <RowDefinition Height="Auto"/>
+                <!-- 下层：菜单栏 -->
+            </Grid.RowDefinitions>
+
+            <!-- 上层布局 -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <!-- 系统标题 -->
+                    <ColumnDefinition Width="*"/>
+                    <!-- 空白区域（用于居中时间） -->
+                    <ColumnDefinition Width="Auto"/>
+                    <!-- 时间显示 -->
+                    <ColumnDefinition Width="Auto"/>
+                    <!-- 主题切换 -->
+                    <ColumnDefinition Width="Auto"/>
+                    <!-- 账号按钮 -->
+                    <ColumnDefinition Width="Auto"/>
+                    <!-- 窗口控制按钮 -->
+                </Grid.ColumnDefinitions>
+
                 <!-- 系统标题 -->
-                <ColumnDefinition Width="Auto"/>
-                <!-- 菜单栏 -->
-                <ColumnDefinition Width="*"/>
-                <!-- 空白区域 -->
-                <ColumnDefinition Width="Auto"/>
-                <!-- 时间显示 -->
-                <ColumnDefinition Width="Auto"/>
-                <!-- 主题切换 -->
-                <ColumnDefinition Width="Auto"/>
-                <!-- 账号按钮 -->
-                <ColumnDefinition Width="Auto"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0">
+                    <materialDesign:PackIcon Kind="AccountGroup" Width="32" Height="32" Foreground="{DynamicResource TitleBarIconBrush}"/>
+                    <TextBlock Text="学生信息管理系统" FontSize="22" FontWeight="Bold" Margin="10,0,0,0" Foreground="{DynamicResource TitleBarGradientBrush}"/>
+                </StackPanel>
+
+                <!-- 时间显示 - 现在会居中 -->
+                <TextBlock x:Name="TimeDisplay" Grid.Column="2" 
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Margin="10,0" FontSize="14" FontWeight="Medium" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+
+                <!-- 主题切换按钮 -->
+                <Button x:Name="ThemeToggleButton" Grid.Column="3" Style="{DynamicResource CircleIconButtonStyle}"
+                        Click="ThemeToggle_Click" Margin="0,0,5,0" ToolTip="切换主题">
+                    <materialDesign:PackIcon x:Name="ThemeIcon" 
+                                Kind="WeatherNight" Width="20" Height="20"
+                                Foreground="{DynamicResource BodyForeground}"/>
+                </Button>
+
+                <!-- 头像按钮 -->
+                <Button x:Name="AvatarButton" Grid.Column="4" 
+                        Style="{DynamicResource CircleIconButtonStyle}"
+                        Click="AvatarButton_Click" Margin="5,0" ToolTip="用户账号">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE13D;"  FontSize="16"
+                              Foreground="{DynamicResource BodyForeground}" VerticalAlignment="Center"/>
+                </Button>
+
                 <!-- 窗口控制按钮 -->
-            </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="5" Orientation="Horizontal">
+                    <Button x:Name="MinimizeButton" 
+                            Style="{DynamicResource WindowControlButton}" 
+                            Click="Minimize_Click" Margin="5,0" 
+                            ToolTip="最小化">
+                        <materialDesign:PackIcon Kind="WindowMinimize" 
+                                         Width="14" Height="14"/>
+                    </Button>
 
-            <!-- 系统标题 -->
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0">
-                <materialDesign:PackIcon Kind="AccountGroup" Width="32" Height="32" Foreground="{DynamicResource TitleBarIconBrush}"/>
-                <TextBlock Text="学生信息管理系统" FontSize="22" FontWeight="Bold" Margin="10,0,0,0" Foreground="{DynamicResource TitleBarGradientBrush}"/>
-            </StackPanel>
+                    <Button x:Name="MaximizeButton" 
+                            Style="{DynamicResource WindowControlButton}" 
+                            Click="Maximize_Click"
+                            ToolTip="最大化">
+                        <materialDesign:PackIcon x:Name="MaximizeIcon" 
+                                         Kind="WindowMaximize" 
+                                         Width="14" Height="14"/>
+                    </Button>
 
-            <!-- 菜单栏 -->
-            <Menu Grid.Column="1" VerticalAlignment="Center" Margin="20,0" Background="Transparent">
+                    <Button x:Name="CloseButton" Click="Close_Click" ToolTip="关闭" Style="{DynamicResource WindowCloseButtonStyle}">
+                        <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- 下层：菜单栏 -->
+            <Menu Grid.Row="1" VerticalAlignment="Center" Margin="20,5" Background="Transparent">
                 <!-- 文件菜单 -->
-                <MenuItem Header="文件"  >
+                <MenuItem Header="文件">
                     <MenuItem Header="新建数据库" Click="MenuItem_NewDatabase_Click"/>
                     <MenuItem Header="打开数据库" Click="MenuItem_OpenDatabase_Click"/>
                     <Separator/>
@@ -38,55 +91,10 @@
                 </MenuItem>
 
                 <!-- 工具菜单 -->
-                <MenuItem Header="工具" >
+                <MenuItem Header="工具">
                     <MenuItem Header="生成随机数据" Click="MenuItem_GenerateData_Click"/>
                 </MenuItem>
             </Menu>
-
-            <!-- 系统时间 -->
-            <TextBlock x:Name="TimeDisplay" Grid.Column="3" 
-                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                       FontSize="14" FontWeight="Medium" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
-
-            <!-- 主题切换按钮 -->
-            <Button x:Name="ThemeToggleButton" Grid.Column="4" Style="{DynamicResource CircleIconButtonStyle}"
-                    Click="ThemeToggle_Click" Margin="0,0,5,0" ToolTip="切换主题">
-                <materialDesign:PackIcon x:Name="ThemeIcon" 
-                            Kind="WeatherNight" Width="20" Height="20"
-                            Foreground="{DynamicResource BodyForeground}"/>
-            </Button>
-
-            <!-- 头像按钮 -->
-            <Button x:Name="AvatarButton" Grid.Column="5" 
-                    Style="{DynamicResource CircleIconButtonStyle}"
-                    Click="AvatarButton_Click" Margin="5,0" ToolTip="用户账号">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE13D;"  FontSize="16"
-                          Foreground="{DynamicResource BodyForeground}" VerticalAlignment="Center"/>
-            </Button>
-
-            <!-- 窗口控制按钮 -->
-            <StackPanel Grid.Column="6" Orientation="Horizontal">
-                <Button x:Name="MinimizeButton" 
-                        Style="{DynamicResource WindowControlButton}" 
-                        Click="Minimize_Click" Margin="5,0" 
-                        ToolTip="最小化">
-                    <materialDesign:PackIcon Kind="WindowMinimize" 
-                                     Width="14" Height="14"/>
-                </Button>
-
-                <Button x:Name="MaximizeButton" 
-                        Style="{DynamicResource WindowControlButton}" 
-                        Click="Maximize_Click"
-                        ToolTip="最大化">
-                    <materialDesign:PackIcon x:Name="MaximizeIcon" 
-                                     Kind="WindowMaximize" 
-                                     Width="14" Height="14"/>
-                </Button>
-
-                <Button x:Name="CloseButton" Click="Close_Click" ToolTip="关闭" Style="{DynamicResource WindowCloseButtonStyle}">
-                    <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
-                </Button>
-            </StackPanel>
         </Grid>
     </Border>
 </UserControl>

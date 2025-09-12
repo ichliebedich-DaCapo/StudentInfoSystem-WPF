@@ -1,9 +1,12 @@
 ﻿using ControlzEx.Theming;
+using Serilog;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
+using StudentInfoSystem.UI.Views.Pages;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -24,7 +27,6 @@ public partial class MainWindow : Window
 {
 
     private readonly MainWindowViewModel _viewModel;// 视图模型
-    
     public MainWindow()
     {
         // ======================== 前置工作 ========================
@@ -115,17 +117,42 @@ public partial class MainWindow : Window
     {
         if (sender is string menuTag)
         {
-#if DEBUG
-            Debug.WriteLine($"Menu: {menuTag}");
-#endif
+            Log.Information($"Menu: {menuTag}");
             _viewModel.ExecuteNavigation(menuTag);
         }
     }
 
-    private void UserAvatar_Click(object sender, RoutedEventArgs e)
+    // 添加登录请求处理函数
+    private void ShowLoginWindow()
     {
-
+        var loginWindow = new LoginWindow
+        {
+            IsDuringStartup = false,
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        loginWindow.LoginSuccess += (user) =>
+        {
+            loginWindow.Close();
+        };
+        loginWindow.ShowDialog();
     }
 
+
+    // 修改原有的UserAvatar_Click方法
+    private void UserAvatar_Click(object sender, RoutedEventArgs e)
+    {
+        if (AppSettings.Instance.RememberedAccount == null)
+        {
+            ShowLoginWindow();
+        }
+    }
+
+    // 实现INotifyPropertyChanged接口
+    public event PropertyChangedEventHandler PropertyChanged;
+    protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
 }
 

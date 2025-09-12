@@ -1,0 +1,517 @@
+﻿using StudentInfoSystem.Core.Models;
+using StudentInfoSystem.Core.Utils;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+
+namespace StudentInfoSystem.UI.Views.Pages;
+
+public partial class LoginWindow : Window
+{
+    public event LoginSuccessEventHandler LoginSuccess;
+    public delegate void LoginSuccessEventHandler(UserAccount user);
+    // 添加字段记录当前登录的用户
+    private UserAccount _currentUser;
+    // 添加属性标识是否在启动过程中
+    public bool IsDuringStartup { get; set; } = true;
+
+    // 保存登录信息的临时变量
+    private string _lastUsername = "";
+    private string _lastPassword = "";
+
+    public LoginWindow()
+    {
+        InitializeComponent();
+        _currentUser = AppSettings.Instance.RememberedAccount;
+        Loaded += LoginWindow_Loaded;
+    }
+
+    private void LoginWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        // 检查是否有记住的账号
+        if (AppSettings.Instance.RememberedAccount != null)
+        {
+            // 显示用户信息面板
+            ShowUserInfo();
+        }
+        else
+        {
+            // 恢复上次的登录信息
+            UsernameTextBox.Text = AppSettings.Instance.LastUsername;
+            PasswordBox.Password = AppSettings.Instance.LastPassword;
+
+            // 显示登录表单
+            UserInfoPanel.Visibility = Visibility.Collapsed;
+            LoginCard.Visibility = Visibility.Visible;
+        }
+
+        // 设置焦点到用户名输入框
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (LoginCard.Visibility == Visibility.Visible)
+            {
+                UsernameTextBox?.Focus();
+            }
+        }), System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    public void ShowUserInfo()
+    {
+        if (_currentUser != null)
+        {
+            // 隐藏登录表单，显示用户信息
+            LoginCard.Visibility = Visibility.Collapsed;
+            UserInfoPanel.Visibility = Visibility.Visible;
+            AccountSelectionPanel.Visibility = Visibility.Collapsed;
+
+            // 设置用户信息
+            UserNameText.Text = _currentUser.Username;
+            UserEmailText.Text = _currentUser.Email;
+
+            // 保存最后一次登录信息
+            AppSettings.Instance.LastUsername = _currentUser.Username;
+            AppSettings.Instance.LastPassword = SecurityHelper.SimpleDecrypt(_currentUser.PasswordHash);
+        }
+        else
+        {
+            // 显示登录表单，隐藏用户信息
+            UserInfoPanel.Visibility = Visibility.Collapsed;
+            LoginCard.Visibility = Visibility.Visible;
+            AccountSelectionPanel.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    // 返回按钮事件处理
+    private void ReturnButton_Click(object sender, RoutedEventArgs e)
+    {
+        // 如果是从标题栏调用的，关闭窗口
+        if (!IsDuringStartup)
+        {
+            this.DialogResult = true;
+            this.Close();
+        }
+        else
+        {
+            // 在启动过程中，切换回登录表单
+            UserInfoPanel.Visibility = Visibility.Collapsed;
+            LoginCard.Visibility = Visibility.Visible;
+            AccountSelectionPanel.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+    {
+        // 保存当前的登录信息
+        AppSettings.Instance.LastUsername = UsernameTextBox.Text;
+        AppSettings.Instance.LastPassword = PasswordBox.Password;
+    }
+
+    private void LoginButton_Click(object sender, RoutedEventArgs e)
+    {
+        string username = UsernameTextBox.Text.Trim();
+        string password = PasswordBox.Password;
+
+        if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+        {
+            ShowError("用户名和密码不能为空");
+            return;
+        }
+
+        // 查找用户
+        var user = AppSettings.Instance.UserAccounts.FirstOrDefault(u => u.Username == username);
+        if (user == null)
+        {
+            ShowError("用户名不存在");
+            return;
+        }
+
+        // 验证密码
+        // 注意：实际应用中应该使用更安全的密码验证方式
+        string decryptedPassword = SecurityHelper.SimpleDecrypt(user.PasswordHash);
+        if (password != decryptedPassword)
+        {
+            ShowError("密码不正确");
+            return;
+        }
+
+        // 记住密码设置
+        if (RememberMeCheckBox.IsChecked == true)
+        {
+            AppSettings.Instance.RememberedAccount = user;
+        }
+        else
+        {
+            AppSettings.Instance.RememberedAccount = null;
+        }
+
+        // 登录成功后显示用户信息
+        _currentUser = user;
+        ShowUserInfo();
+
+        // 触发登录成功事件
+        LoginSuccess?.Invoke(user);
+    }
+
+    private void RegisterButton_Click(object sender, RoutedEventArgs e)
+    {
+        string username = RegUsernameTextBox.Text.Trim();
+        string email = EmailTextBox.Text.Trim();
+        string password = RegPasswordBox.Password;
+        string confirmPassword = ConfirmPasswordBox.Password;
+
+        if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(email) ||
+            string.IsNullOrEmpty(password) || string.IsNullOrEmpty(confirmPassword))
+        {
+            ShowError("所有字段都必须填写");
+            return;
+        }
+
+        if (password != confirmPassword)
+        {
+            ShowError("两次输入的密码不一致");
+            return;
+        }
+
+        if (AppSettings.Instance.UserAccounts.Any(u => u.Username == username))
+        {
+            ShowError("用户名已存在");
+            return;
+        }
+
+        if (AppSettings.Instance.UserAccounts.Any(u => u.Email == email))
+        {
+            ShowError("邮箱已被注册");
+            return;
+        }
+
+        // 创建新用户
+        var newUser = new UserAccount
+        {
+            Username = username,
+            Email = email,
+            PasswordHash = SecurityHelper.SimpleEncrypt(password) // 加密存储
+        };
+
+        AppSettings.Instance.UserAccounts.Add(newUser);
+
+        // 注册成功后切换到登录表单，而不是自动登录
+        SwitchToLoginForm();
+
+        // 清空注册表单
+        RegUsernameTextBox.Text = "";
+        EmailTextBox.Text = "";
+        RegPasswordBox.Password = "";
+        ConfirmPasswordBox.Password = "";
+
+        // 显示注册成功消息
+        ShowError("注册成功，请登录");
+    }
+
+    // 显示账户选择时更新按钮状态
+    public void ShowAccountSelection()
+    {
+        LoginCard.Visibility = Visibility.Collapsed;
+        UserInfoPanel.Visibility = Visibility.Collapsed;
+        AccountSelectionPanel.Visibility = Visibility.Visible;
+
+        // 加载账户列表
+        AccountListBox.ItemsSource = AppSettings.Instance.UserAccounts;
+
+        // 设置当前已登录的账户为选中状态
+        if (AppSettings.Instance.RememberedAccount != null)
+        {
+            var currentAccount = AppSettings.Instance.UserAccounts
+                .FirstOrDefault(acc => acc.Username == AppSettings.Instance.RememberedAccount.Username);
+            if (currentAccount != null)
+            {
+                AccountListBox.SelectedItem = currentAccount;
+            }
+        }
+
+        // 更新按钮状态
+        UpdateAccountSelectionButtons();
+    }
+    // 更新登录界面的按钮状态
+    private void UpdateLoginFormButtons()
+    {
+        bool isLoggedIn = AppSettings.Instance.RememberedAccount != null;
+
+        // 创建或查找登录表单中的返回登录和注销按钮
+        var returnButton = FindName("ReturnToLoginButtonInLoginForm") as Button;
+        var logoutButton = FindName("LogoutButtonInLoginForm") as Button;
+
+        // 如果按钮不存在，可能需要先创建它们
+        if (returnButton == null)
+        {
+            returnButton = new Button
+            {
+                Name = "ReturnToLoginButtonInLoginForm",
+                Content = "返回登录",
+                Style = (Style)FindResource("TextButtonStyle"),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(10, 10, 0, 0),
+                Visibility = Visibility.Collapsed
+            };
+            returnButton.Click += ReturnToLoginFromLoginForm_Click;
+            // 添加到登录表单的适当位置
+            // 这里需要根据你的实际布局调整
+            LoginForm.Children.Insert(0, returnButton);
+        }
+
+        if (logoutButton == null)
+        {
+            logoutButton = new Button
+            {
+                Name = "LogoutButtonInLoginForm",
+                Content = "注销",
+                Style = (Style)FindResource("TextButtonStyle"),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Foreground = Brushes.Red,
+                Margin = new Thickness(0, 10, 10, 0),
+                Visibility = Visibility.Collapsed
+            };
+            logoutButton.Click += LogoutFromLoginForm_Click;
+            // 添加到登录表单的适当位置
+            // 这里需要根据你的实际布局调整
+            LoginForm.Children.Insert(0, logoutButton);
+        }
+
+        // 根据登录状态设置按钮可见性
+        returnButton.Visibility = isLoggedIn ? Visibility.Visible : Visibility.Collapsed;
+        logoutButton.Visibility = isLoggedIn ? Visibility.Visible : Visibility.Collapsed;
+    }
+    // 登录表单中的返回登录按钮点击事件
+    private void ReturnToLoginFromLoginForm_Click(object sender, RoutedEventArgs e)
+    {
+        // 返回到用户信息界面
+        LoginCard.Visibility = Visibility.Collapsed;
+        ShowUserInfo();
+    }
+    // 登录表单中的注销按钮点击事件
+    private void LogoutFromLoginForm_Click(object sender, RoutedEventArgs e)
+    {
+        Logout();
+        // 更新按钮状态
+        UpdateLoginFormButtons();
+    }
+    // 在显示登录表单时更新按钮状态
+    private void SwitchToLoginForm()
+    {
+        LoginForm.Visibility = Visibility.Visible;
+        RegisterForm.Visibility = Visibility.Collapsed;
+        RegisterScrollViewer.Visibility = Visibility.Collapsed;
+        TitleText.Text = "登录";
+        ClearForm();
+
+        // 更新登录表单的按钮状态
+        UpdateLoginFormButtons();
+
+        // 设置焦点到用户名输入框
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            UsernameTextBox.Focus();
+        }), System.Windows.Threading.DispatcherPriority.Render);
+    }
+    // 更新账户选择界面按钮状态
+    private void UpdateAccountSelectionButtons()
+    {
+        bool hasAccounts = AppSettings.Instance.UserAccounts.Any();
+        bool isLoggedIn = AppSettings.Instance.RememberedAccount != null;
+
+        // 设置按钮可见性
+        SelectAccountButton.IsEnabled = hasAccounts && AccountListBox.SelectedItem != null;
+        RemoveAccountButton.IsEnabled = hasAccounts && AccountListBox.SelectedItem != null;
+
+        // 设置返回和注销按钮的可见性
+        ReturnToLoginButton.Visibility = isLoggedIn ? Visibility.Visible : Visibility.Collapsed;
+        LogoutFromSelectionButton.Visibility = isLoggedIn ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // 账户选择事件
+    private void AccountListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        // 更新按钮状态
+        UpdateAccountSelectionButtons();
+    }
+
+    // 选择账户按钮点击
+    private void SelectAccountButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (AccountListBox.SelectedItem is UserAccount selectedAccount)
+        {
+            // 自动填充登录信息
+            UsernameTextBox.Text = selectedAccount.Username;
+            PasswordBox.Password = SecurityHelper.SimpleDecrypt(selectedAccount.PasswordHash);
+
+            // 切换到登录表单
+            SwitchToLoginForm();
+            AccountSelectionPanel.Visibility = Visibility.Collapsed;
+            LoginCard.Visibility = Visibility.Visible;
+        }
+    }
+
+    // 移除账户按钮点击
+    private void RemoveAccountButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (AccountListBox.SelectedItem is UserAccount selectedAccount)
+        {
+            var result = MessageBox.Show($"确定要移除账户 {selectedAccount.Username} 吗？",
+                "确认移除", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                AppSettings.Instance.UserAccounts.Remove(selectedAccount);
+
+                // 如果移除的是当前登录的账户，则注销
+                if (AppSettings.Instance.RememberedAccount != null &&
+                    AppSettings.Instance.RememberedAccount.Username == selectedAccount.Username)
+                {
+                    Logout();
+                }
+
+                // 刷新列表
+                AccountListBox.ItemsSource = null;
+                AccountListBox.ItemsSource = AppSettings.Instance.UserAccounts;
+
+                // 更新按钮状态
+                UpdateAccountSelectionButtons();
+            }
+        }
+    }
+
+    // 其他账户按钮点击
+    private void OtherAccountButton_Click(object sender, RoutedEventArgs e)
+    {
+        AccountSelectionPanel.Visibility = Visibility.Collapsed;
+        LoginCard.Visibility = Visibility.Visible;
+        SwitchToLoginForm(); // 确保切换到登录表单
+    }
+
+    // 从账户选择界面返回登录
+    private void ReturnToLoginButton_Click(object sender, RoutedEventArgs e)
+    {
+        AccountSelectionPanel.Visibility = Visibility.Collapsed;
+        ShowUserInfo(); // 显示用户信息而不是登录表单
+    }
+
+    // 从账户选择界面注销
+    private void LogoutFromSelectionButton_Click(object sender, RoutedEventArgs e)
+    {
+        Logout();
+        UpdateAccountSelectionButtons(); // 更新按钮状态
+    }
+
+    private void SwitchToRegisterButton_Click(object sender, RoutedEventArgs e)
+    {
+        SwitchToRegisterForm();
+    }
+
+    // 从用户信息切换账户
+    private void SwitchAccountFromInfoButton_Click(object sender, RoutedEventArgs e)
+    {
+        UserInfoPanel.Visibility = Visibility.Collapsed;
+        ShowAccountSelection();
+    }
+
+    // 添加注销按钮事件处理
+    private void LogoutButton_Click(object sender, RoutedEventArgs e)
+    {
+        Logout();
+    }
+
+    // 统一的注销方法
+    private void Logout()
+    {
+        // 清除记住的账户
+        AppSettings.Instance.RememberedAccount = null;
+        _currentUser = null;
+
+        // 切换到账户选择
+        UserInfoPanel.Visibility = Visibility.Collapsed;
+        ShowAccountSelection();
+
+        // 触发注销事件
+        LoginSuccess?.Invoke(null);
+    }
+
+    // 切换账户按钮事件处理
+    private void SwitchToLoginButton_Click(object sender, RoutedEventArgs e)
+    {
+        // 显示账户选择
+        ShowAccountSelection();
+    }
+
+    private void SwitchToRegisterForm()
+    {
+        LoginForm.Visibility = Visibility.Collapsed;
+        RegisterForm.Visibility = Visibility.Visible;
+        RegisterScrollViewer.Visibility = Visibility.Visible;
+        TitleText.Text = "注册";
+        ClearForm();
+
+        // 设置焦点到用户名输入框
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            RegUsernameTextBox.Focus();
+        }), System.Windows.Threading.DispatcherPriority.Render);
+
+        // 重置滚动位置
+        RegisterScrollViewer.ScrollToVerticalOffset(0);
+    }
+
+
+    private void ClearForm()
+    {
+        ErrorContainer.Visibility = Visibility.Collapsed;
+    }
+
+    private void ShowError(string message)
+    {
+        ErrorText.Text = message;
+        ErrorContainer.Visibility = Visibility.Visible;
+    }
+
+    // 添加窗口拖动功能
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonDown(e);
+        DragMove();
+    }
+
+    // 关闭按钮点击事件 - 修复逻辑
+    private void CloseButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (IsDuringStartup)
+        {
+            // 启动过程中关闭登录窗口则退出整个应用
+            Application.Current.Shutdown();
+        }
+        else
+        {
+            // 正常使用过程中只关闭登录窗口
+            this.DialogResult = false;
+            Close();
+        }
+    }
+
+    // 添加ESC键关闭支持
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            if (IsDuringStartup)
+            {
+                Application.Current.Shutdown();
+            }
+            else
+            {
+                Close();
+            }
+            e.Handled = true;
+        }
+        base.OnKeyDown(e);
+    }
+}

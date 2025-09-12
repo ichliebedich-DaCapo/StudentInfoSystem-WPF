@@ -1,12 +1,15 @@
 ﻿using MaterialDesignThemes.Wpf;
 using Microsoft.Win32;
-using StudentInfoSystem.Core.Data.DbContexts;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
+using StudentInfoSystem.UI.Views;
+using StudentInfoSystem.UI.Views.Pages;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Threading;
 
 namespace StudentInfoSystem.UI.Views.Component;
@@ -15,7 +18,7 @@ public partial class TitleBar : UserControl
 {
     private DispatcherTimer _clockTimer; // 添加计时器字段
     public TitleBar()
-    { 
+    {
         InitializeComponent();
         SetThemeIcon(AppSettings.Instance.IsDarkTheme);
         _clockTimer = InitializeClock();
@@ -25,7 +28,6 @@ public partial class TitleBar : UserControl
     public event RoutedEventHandler? MinimizeClicked;
     public event RoutedEventHandler? MaximizeClicked;
     public event RoutedEventHandler? CloseClicked;
-
 
     private void Minimize_Click(object sender, RoutedEventArgs e) =>
         MinimizeClicked?.Invoke(this, e);
@@ -64,6 +66,7 @@ public partial class TitleBar : UserControl
         AppSettings.Instance.IsDarkTheme = newTheme;
         SetThemeIcon(newTheme);
     }
+
     // 更新方法，用于设置正确的图标
     public void SetThemeIcon(bool isDarkTheme)
     {
@@ -78,9 +81,59 @@ public partial class TitleBar : UserControl
     public event RoutedEventHandler? UserAvatarClicked;
 
     // 头像点击事件处理
+    // 头像点击事件处理
     private void AvatarButton_Click(object sender, RoutedEventArgs e)
     {
-        UserAvatarClicked?.Invoke(this, e);
+        // 检查是否已登录
+        if (AppSettings.Instance.RememberedAccount != null)
+        {
+            // 已登录，显示用户信息卡片
+            ShowUserInfoDialog();
+        }
+        else
+        {
+            // 未登录，显示登录窗口
+            ShowLoginDialog();
+        }
+    }
+
+
+    // 显示用户信息对话框
+    private void ShowUserInfoDialog() {
+
+        var loginWindow = new LoginWindow
+        {
+            IsDuringStartup = false,
+            Owner = Application.Current.MainWindow,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+
+        loginWindow.ShowUserInfo();
+
+        loginWindow.ShowDialog();
+    }
+
+
+    // 显示登录对话框
+    private void ShowLoginDialog()
+    {
+        var loginWindow = new LoginWindow
+        {
+            IsDuringStartup = false,
+            Owner = Application.Current.MainWindow,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+
+
+        // 显示账户选择而不是直接显示登录窗口
+        if (AppSettings.Instance.UserAccounts.Count > 0)
+        {
+            loginWindow.ShowAccountSelection();
+        }
+        else
+        {
+            loginWindow.ShowDialog();
+        }
     }
 
     // 添加菜单事件处理
@@ -108,6 +161,7 @@ public partial class TitleBar : UserControl
 
     private void MenuItem_NewDatabase_Click(object sender, RoutedEventArgs e)
     {
+        // 实现新建数据库功能
         SaveFileDialog saveFileDialog = new SaveFileDialog
         {
             Filter = "SQLite 数据库文件 (*.db)|*.db",
@@ -116,52 +170,20 @@ public partial class TitleBar : UserControl
 
         if (saveFileDialog.ShowDialog() == true)
         {
-            string filePath = saveFileDialog.FileName;
+            // 创建新数据库文件
+            File.Create(saveFileDialog.FileName).Close();
 
-            try
-            {
-                // 检查文件是否存在
-                if (File.Exists(filePath))
-                {
-                    var result = MessageBox.Show("文件已存在，是否覆盖？", "确认",
-                        MessageBoxButton.YesNo, MessageBoxImage.Question);
+            // 更新设置
+            AppSettings.Instance.SavedDataBasePath = saveFileDialog.FileName;
 
-                    if (result != MessageBoxResult.Yes)
-                        return;
-
-                    // 不再直接删除文件，而是通过DbContext处理
-                }
-
-                // 创建新数据库文件并初始化结构
-                using (var context = new AppDbContext($"Data Source={filePath}"))
-                {
-                    // 这会自动处理文件创建和表结构初始化
-                    context.Database.EnsureCreated();
-
-                    // 确保数据库是空的（删除所有现有数据）
-                    context.Students.RemoveRange(context.Students.ToList());
-                    context.SaveChanges();
-                }
-
-                // 更新设置
-                AppSettings.Instance.SavedDataBasePath = filePath;
-
-                // 触发数据库重新加载事件
-                DatabasePathChanged?.Invoke(this, filePath);
-
-                MessageBox.Show("数据库创建成功！", "成功",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"创建数据库时出错: {ex.Message}", "错误",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+            // 触发数据库重新加载事件
+            DatabasePathChanged?.Invoke(this, saveFileDialog.FileName);
         }
     }
 
     private void MenuItem_OpenDatabase_Click(object sender, RoutedEventArgs e)
     {
+        // 实现打开数据库功能
         OpenFileDialog openFileDialog = new OpenFileDialog
         {
             Filter = "SQLite 数据库文件 (*.db)|*.db",
@@ -181,7 +203,7 @@ public partial class TitleBar : UserControl
     // 添加数据库路径更改事件
     public event RoutedEventHandler<string> DatabasePathChanged;
 
-
     // 用于传递字符串参数的事件处理器
     public delegate void RoutedEventHandler<T>(object sender, T e);
+
 }
