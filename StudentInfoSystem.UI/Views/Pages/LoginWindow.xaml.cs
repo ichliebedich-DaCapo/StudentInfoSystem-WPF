@@ -220,10 +220,101 @@ public partial class LoginWindow : Window
         // 加载账户列表
         AccountListBox.ItemsSource = AppSettings.Instance.UserAccounts;
 
+        // 设置当前已登录的账户为选中状态
+        if (AppSettings.Instance.RememberedAccount != null)
+        {
+            var currentAccount = AppSettings.Instance.UserAccounts
+                .FirstOrDefault(acc => acc.Username == AppSettings.Instance.RememberedAccount.Username);
+            if (currentAccount != null)
+            {
+                AccountListBox.SelectedItem = currentAccount;
+            }
+        }
+
         // 更新按钮状态
         UpdateAccountSelectionButtons();
     }
+    // 更新登录界面的按钮状态
+    private void UpdateLoginFormButtons()
+    {
+        bool isLoggedIn = AppSettings.Instance.RememberedAccount != null;
 
+        // 创建或查找登录表单中的返回登录和注销按钮
+        var returnButton = FindName("ReturnToLoginButtonInLoginForm") as Button;
+        var logoutButton = FindName("LogoutButtonInLoginForm") as Button;
+
+        // 如果按钮不存在，可能需要先创建它们
+        if (returnButton == null)
+        {
+            returnButton = new Button
+            {
+                Name = "ReturnToLoginButtonInLoginForm",
+                Content = "返回登录",
+                Style = (Style)FindResource("TextButtonStyle"),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(10, 10, 0, 0),
+                Visibility = Visibility.Collapsed
+            };
+            returnButton.Click += ReturnToLoginFromLoginForm_Click;
+            // 添加到登录表单的适当位置
+            // 这里需要根据你的实际布局调整
+            LoginForm.Children.Insert(0, returnButton);
+        }
+
+        if (logoutButton == null)
+        {
+            logoutButton = new Button
+            {
+                Name = "LogoutButtonInLoginForm",
+                Content = "注销",
+                Style = (Style)FindResource("TextButtonStyle"),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Foreground = Brushes.Red,
+                Margin = new Thickness(0, 10, 10, 0),
+                Visibility = Visibility.Collapsed
+            };
+            logoutButton.Click += LogoutFromLoginForm_Click;
+            // 添加到登录表单的适当位置
+            // 这里需要根据你的实际布局调整
+            LoginForm.Children.Insert(0, logoutButton);
+        }
+
+        // 根据登录状态设置按钮可见性
+        returnButton.Visibility = isLoggedIn ? Visibility.Visible : Visibility.Collapsed;
+        logoutButton.Visibility = isLoggedIn ? Visibility.Visible : Visibility.Collapsed;
+    }
+    // 登录表单中的返回登录按钮点击事件
+    private void ReturnToLoginFromLoginForm_Click(object sender, RoutedEventArgs e)
+    {
+        // 返回到用户信息界面
+        LoginCard.Visibility = Visibility.Collapsed;
+        ShowUserInfo();
+    }
+    // 登录表单中的注销按钮点击事件
+    private void LogoutFromLoginForm_Click(object sender, RoutedEventArgs e)
+    {
+        Logout();
+        // 更新按钮状态
+        UpdateLoginFormButtons();
+    }
+    // 在显示登录表单时更新按钮状态
+    private void SwitchToLoginForm()
+    {
+        LoginForm.Visibility = Visibility.Visible;
+        RegisterForm.Visibility = Visibility.Collapsed;
+        RegisterScrollViewer.Visibility = Visibility.Collapsed;
+        TitleText.Text = "登录";
+        ClearForm();
+
+        // 更新登录表单的按钮状态
+        UpdateLoginFormButtons();
+
+        // 设置焦点到用户名输入框
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            UsernameTextBox.Focus();
+        }), System.Windows.Threading.DispatcherPriority.Render);
+    }
     // 更新账户选择界面按钮状态
     private void UpdateAccountSelectionButtons()
     {
@@ -371,20 +462,6 @@ public partial class LoginWindow : Window
         RegisterScrollViewer.ScrollToVerticalOffset(0);
     }
 
-    private void SwitchToLoginForm()
-    {
-        LoginForm.Visibility = Visibility.Visible;
-        RegisterForm.Visibility = Visibility.Collapsed;
-        RegisterScrollViewer.Visibility = Visibility.Collapsed;
-        TitleText.Text = "登录";
-        ClearForm();
-
-        // 设置焦点到用户名输入框
-        Dispatcher.BeginInvoke(new Action(() =>
-        {
-            UsernameTextBox.Focus();
-        }), System.Windows.Threading.DispatcherPriority.Render);
-    }
 
     private void ClearForm()
     {
