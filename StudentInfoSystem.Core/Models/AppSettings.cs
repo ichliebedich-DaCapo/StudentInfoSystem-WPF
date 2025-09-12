@@ -1,5 +1,6 @@
 ﻿using StudentInfoSystem.Core.Models.Enums;
 using StudentInfoSystem.Core.Utils;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -24,6 +25,7 @@ public class AppSettings : INotifyPropertyChanged
                 try
                 {
                     _instance = JsonData.Load<AppSettings>();
+                    _instance.ValidateEncryption(); // 验证加密数据
                 }
                 catch
                 {
@@ -118,6 +120,39 @@ public class AppSettings : INotifyPropertyChanged
         set => SetField(ref _saveInterval, value);
     }
 
+    // ===================================== 公开方法 ======================================
+    public void ValidateEncryption()
+    {
+        try
+        {
+            // 测试加密解密是否正常工作
+            var testText = "test";
+            var encrypted = SecurityHelper.SimpleEncrypt(testText);
+            var decrypted = SecurityHelper.SimpleDecrypt(encrypted);
+
+            if (testText != decrypted)
+            {
+                // 加密解密不匹配，重置所有加密数据
+                _lastUsername = "";
+                _lastPassword = "";
+                _rememberedAccount = null;
+
+                // 重新加密所有用户账户
+                foreach (var account in UserAccounts)
+                {
+                    var tempPassword = SecurityHelper.SimpleDecrypt(account.PasswordHash);
+                    account.PasswordHash = SecurityHelper.SimpleEncrypt(tempPassword);
+                }
+            }
+        }
+        catch
+        {
+            // 加密系统有问题，重置所有加密数据
+            _lastUsername = "";
+            _lastPassword = "";
+            _rememberedAccount = null;
+        }
+    }
     // ===================================== 配置信息 ======================================
     private int _savedPageSize = 10;
     public int SavedPageSize
@@ -152,5 +187,71 @@ public class AppSettings : INotifyPropertyChanged
     public string? SavedDataBasePath {
         get => _savedDataBasePath;
         set => SetField(ref _savedDataBasePath, value);
+    }
+
+    // 在AppSettings类中添加以下字段和属性
+    private ObservableCollection<UserAccount> _userAccounts = new ObservableCollection<UserAccount>();
+    public ObservableCollection<UserAccount> UserAccounts
+    {
+        get => _userAccounts;
+        set => SetField(ref _userAccounts, value);
+    }
+
+    private bool _isFirstRun = true;
+    public bool IsFirstRun
+    {
+        get => _isFirstRun;
+        set => SetField(ref _isFirstRun, value);
+    }
+
+    private string _lastUsername = "";
+    public string LastUsername
+    {
+        get => SecurityHelper.SimpleDecrypt(_lastUsername);
+        set => SetField(ref _lastUsername, SecurityHelper.SimpleEncrypt(value));
+    }
+
+    private string _lastPassword = "";
+    public string LastPassword
+    {
+        get => SecurityHelper.SimpleDecrypt(_lastPassword);
+        set => SetField(ref _lastPassword, SecurityHelper.SimpleEncrypt(value));
+    }
+
+    private UserAccount _rememberedAccount;
+    public UserAccount RememberedAccount
+    {
+        get
+        {
+            if (_rememberedAccount == null) return null;
+
+            // 返回解密后的用户信息
+            return new UserAccount
+            {
+                Username = SecurityHelper.SimpleDecrypt(_rememberedAccount.Username),
+                Email = SecurityHelper.SimpleDecrypt(_rememberedAccount.Email),
+                PasswordHash = _rememberedAccount.PasswordHash, // 密码哈希已经是加密的
+                RememberMe = _rememberedAccount.RememberMe
+            };
+        }
+        set
+        {
+            if (value == null)
+            {
+                SetField(ref _rememberedAccount, null);
+                return;
+            }
+
+            // 加密存储用户信息
+            var encryptedAccount = new UserAccount
+            {
+                Username = SecurityHelper.SimpleEncrypt(value.Username),
+                Email = SecurityHelper.SimpleEncrypt(value.Email),
+                PasswordHash = value.PasswordHash, // 密码哈希已经是加密的
+                RememberMe = value.RememberMe
+            };
+
+            SetField(ref _rememberedAccount, encryptedAccount);
+        }
     }
 }
