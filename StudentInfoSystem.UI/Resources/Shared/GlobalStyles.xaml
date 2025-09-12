@@ -634,10 +634,11 @@
                             </Grid>
                         </Border>
 
+                        <!-- 修复弹出菜单位置 -->
                         <Popup x:Name="PART_Popup"
                            AllowsTransparency="True"
                            Placement="Bottom"
-                           Focusable="False"
+                            Focusable="False"
                            IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}"
                            PopupAnimation="Slide">
                             <Border Background="{DynamicResource GlassBrush}"
@@ -645,7 +646,7 @@
                                 BorderThickness="1"
                                 CornerRadius="4"
                                 MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                <ScrollViewer>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <ItemsPresenter/>
                                 </ScrollViewer>
                             </Border>
