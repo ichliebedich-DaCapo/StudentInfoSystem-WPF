@@ -512,6 +512,53 @@
         </Style.Triggers>
     </Style>
 
+    <!-- 在 GlobalStyles.xaml 的 ResourceDictionary 中添加 -->
+    <Style x:Key="CustomWindowStyle" TargetType="Window">
+        <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BodyForeground}"/>
+        <Setter Property="WindowChrome.WindowChrome">
+            <Setter.Value>
+                <WindowChrome CaptionHeight="35"
+                          ResizeBorderThickness="5"
+                          GlassFrameThickness="0"
+                          UseAeroCaptionButtons="False"/>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Window">
+                    <Grid>
+                        <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{DynamicResource PrimaryHueMidBrush}"
+                            BorderThickness="1">
+                            <DockPanel>
+                                <!-- 标题栏 -->
+                                <Grid DockPanel.Dock="Top" Height="35">
+                                    <TextBlock Text="{TemplateBinding Title}" 
+                                           VerticalAlignment="Center"
+                                           Margin="15,0"
+                                           FontWeight="SemiBold"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Style="{StaticResource WindowControlButton}" 
+                                            Content="─"
+                                            ToolTip="最小化"/>
+                                        <Button Style="{StaticResource WindowControlButton}" 
+                                            Content="❐"
+                                            ToolTip="最大化"/>
+                                        <Button Style="{StaticResource WindowCloseButtonStyle}" 
+                                            Content="×"
+                                            ToolTip="关闭"/>
+                                    </StackPanel>
+                                </Grid>
 
+                                <!-- 内容区域 -->
+                                <ContentPresenter Content="{TemplateBinding Content}"/>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
 </ResourceDictionary>

@@ -5,6 +5,7 @@ using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
 using StudentInfoSystem.Core.Utils;
+using StudentInfoSystem.UI.Views.Windows;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -416,58 +417,29 @@ public partial class StudentListViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task AddStudent()
+    private void AddStudent()
     {
-        StartOperation();
-        try
+        var dialog = new StudentEditDialog();
+        if (dialog.ShowDialog() == true)
         {
-            await Task.Run(() =>
-            {
-                var newStudent = new Student
-                {
-                    Id = "20230001",
-                    Name = "新学生",
-                    Gender = Gender.Male,
-                    College = "计算机学院"
-                };
-                _studentService.Add(newStudent);
-            });
+            // 刷新数据
+            _ = SafeExecuteAsync(RefreshData);
         }
-        finally
-        {
-            EndOperation();
-        }
-        await RefreshData();
     }
 
     [RelayCommand]
-    private async Task EditStudent(Student student)
+    private void EditStudent(Student student)
     {
-        StartOperation();
-        try
+        if (student == null) return;
+
+        var dialog = new StudentEditDialog(student);
+        if (dialog.ShowDialog() == true)
         {
-            await Task.Run(() =>
-            {
-                var updatedStudent = new Student
-                {
-                    Id = student.Id,
-                    Name = $"已编辑_{student.Name}",
-                    Gender = student.Gender,
-                    College = student.College,
-                    Department = student.Department,
-                    Class = student.Class,
-                    Dormitory = student.Dormitory,
-                    Hometown = student.Hometown
-                };
-                _studentService.Update(updatedStudent);
-            });
+            // 刷新数据
+            _ = SafeExecuteAsync(RefreshData);
         }
-        finally
-        {
-            EndOperation();
-        }
-        await RefreshData();
     }
+
 
     [RelayCommand]
     private async Task DeleteStudent(Student student)
