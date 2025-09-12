@@ -163,13 +163,13 @@ public partial class LoginWindow : Window
             if (RememberMeCheckBox.IsChecked == true)
             {
                 AppSettings.Instance.RememberedAccount = user;
-                _currentUser = user; // 只有在记住密码时才设置当前用户
+                
             }
             else
             {
                 AppSettings.Instance.RememberedAccount = null;
-                _currentUser = null; // 不记住密码时清除当前用户
             }
+            _currentUser = user;
 
             // 保存最后一次登录信息
             AppSettings.Instance.LastUsername = username;
@@ -178,21 +178,16 @@ public partial class LoginWindow : Window
             // 登录成功后显示用户信息
             LoginSuccess?.Invoke(user);
 
-            // 登录成功后的处理
-            if (IsDuringStartup)
+            // 如果不是启动过程，则显示用户信息
+            if (!IsDuringStartup)
             {
-                // 启动过程中，登录成功则关闭窗口
-                this.DialogResult = true;
-            }
-            else
-            {
-                // 非启动过程中，显示用户信息
+                // 延迟执行UI更新，确保事件处理完成
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
                     ShowUserInfo();
                 }), System.Windows.Threading.DispatcherPriority.Background);
             }
-    }
+        }
         catch (Exception ex)
         {
             // 记录异常或显示错误
