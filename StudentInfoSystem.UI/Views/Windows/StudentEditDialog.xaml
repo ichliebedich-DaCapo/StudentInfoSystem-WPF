@@ -79,8 +79,8 @@
                     <!-- 性别 -->
                     <TextBlock Text="性别*" Foreground="{DynamicResource BodyForeground}" Margin="0,10,0,0"/>
                     <ComboBox SelectedValue="{Binding Student.Gender}" 
-                              Style="{DynamicResource ModernComboBoxStyle}"
-                              Background="{DynamicResource GlassBrush}">
+                          Style="{DynamicResource ModernComboBoxStyle}"
+                          Background="{DynamicResource GlassBrush}">
                         <ComboBoxItem Content="男" Tag="{x:Static enums:Gender.Male}"/>
                         <ComboBoxItem Content="女" Tag="{x:Static enums:Gender.Female}"/>
                     </ComboBox>
