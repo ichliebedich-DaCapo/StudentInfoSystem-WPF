@@ -135,6 +135,14 @@ public partial class StatisticsViewModel : ObservableObject
                     SelectedYear)
             );
         }
+        // 从服务获取所有学院
+        var colleges = _statisticsService.GetCollegeDistribution().Keys;
+        Colleges.Clear();
+        Colleges.Add("所有学院");
+        foreach (var college in colleges.OrderBy(c => c))
+        {
+            Colleges.Add(college);
+        }
     }
 
 

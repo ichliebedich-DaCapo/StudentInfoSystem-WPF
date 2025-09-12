@@ -50,7 +50,10 @@ public partial class MainWindow : Window
         // 订阅数据库路径更改事件
         AppTitleBar.DatabasePathChanged += (s, newPath) =>
         {
-            // 这里实现数据库重新加载逻辑
+            // 更新设置
+            AppSettings.Instance.SavedDataBasePath = newPath;
+            // 通知视图模型重新加载数据
+            _viewModel.ReloadData();
             // 您可能需要通过视图模型或服务来重新初始化数据库连接
             MessageBox.Show($"数据库路径已更改为: {newPath}\n需要重启应用以使更改生效",
                            "数据库路径已更新", MessageBoxButton.OK, MessageBoxImage.Information);

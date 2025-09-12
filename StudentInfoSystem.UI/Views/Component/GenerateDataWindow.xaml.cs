@@ -1,4 +1,5 @@
 ﻿using Microsoft.Win32;
+using StudentInfoSystem.Core.Data.DbContexts;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Utils;
 using System.IO;
@@ -74,9 +75,19 @@ namespace StudentInfoSystem.UI.Views.Component
             {
                 var students = StudentDataGenerator.GenerateRandomStudents(count);
 
-                // 这里需要实现将学生数据保存到数据库的逻辑
-                // 您可能需要创建一个数据库服务来处理这个功能
-                // 伪代码: databaseService.SaveStudentsToNewDatabase(students, savePath);
+                // 创建新数据库并保存数据
+                using (var context = new AppDbContext($"Data Source={savePath}"))
+                {
+                    context.Database.EnsureCreated(); // 确保数据库和表存在
+
+                    // 清空现有数据（如果表已存在）
+                    var allStudents = context.Students.ToList();
+                    context.Students.RemoveRange(allStudents);
+                    context.SaveChanges();
+
+                    context.Students.AddRange(students);
+                    context.SaveChanges();
+                }
 
                 DatabasePath = savePath;
 
