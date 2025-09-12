@@ -57,6 +57,7 @@ public partial class LoginWindow : Window
             }
         }), System.Windows.Threading.DispatcherPriority.Background);
     }
+
     public void ShowUserInfo()
     {
         if (_currentUser != null)
@@ -64,6 +65,7 @@ public partial class LoginWindow : Window
             // 隐藏登录表单，显示用户信息
             LoginCard.Visibility = Visibility.Collapsed;
             UserInfoPanel.Visibility = Visibility.Visible;
+            AccountSelectionPanel.Visibility = Visibility.Collapsed;
 
             // 设置用户信息
             UserNameText.Text = _currentUser.Username;
@@ -78,6 +80,7 @@ public partial class LoginWindow : Window
             // 显示登录表单，隐藏用户信息
             UserInfoPanel.Visibility = Visibility.Collapsed;
             LoginCard.Visibility = Visibility.Visible;
+            AccountSelectionPanel.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -95,9 +98,9 @@ public partial class LoginWindow : Window
             // 在启动过程中，切换回登录表单
             UserInfoPanel.Visibility = Visibility.Collapsed;
             LoginCard.Visibility = Visibility.Visible;
+            AccountSelectionPanel.Visibility = Visibility.Collapsed;
         }
     }
-
 
     private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
@@ -206,6 +209,7 @@ public partial class LoginWindow : Window
         // 显示注册成功消息
         ShowError("注册成功，请登录");
     }
+
     // 添加账户选择功能
     // 显示账户选择
     public void ShowAccountSelection()
@@ -216,12 +220,33 @@ public partial class LoginWindow : Window
 
         // 加载账户列表
         AccountListBox.ItemsSource = AppSettings.Instance.UserAccounts;
+
+        // 更新按钮状态
+        UpdateAccountSelectionButtons();
     }
+
+    // 更新账户选择界面按钮状态
+    private void UpdateAccountSelectionButtons()
+    {
+        bool hasAccounts = AppSettings.Instance.UserAccounts.Any();
+        bool isLoggedIn = AppSettings.Instance.RememberedAccount != null;
+
+        // 设置按钮可见性
+        SelectAccountButton.IsEnabled = hasAccounts && AccountListBox.SelectedItem != null;
+        RemoveAccountButton.IsEnabled = hasAccounts && AccountListBox.SelectedItem != null;
+
+        // 设置返回和注销按钮的可见性
+        ReturnToLoginButton.Visibility = isLoggedIn ? Visibility.Visible : Visibility.Collapsed;
+        LogoutFromSelectionButton.Visibility = isLoggedIn ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     // 账户选择事件
     private void AccountListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        // 可以在这里添加选中账户的预览信息
+        // 更新按钮状态
+        UpdateAccountSelectionButtons();
     }
+
     // 选择账户按钮点击
     private void SelectAccountButton_Click(object sender, RoutedEventArgs e)
     {
@@ -237,6 +262,7 @@ public partial class LoginWindow : Window
             LoginCard.Visibility = Visibility.Visible;
         }
     }
+
     // 移除账户按钮点击
     private void RemoveAccountButton_Click(object sender, RoutedEventArgs e)
     {
@@ -248,12 +274,24 @@ public partial class LoginWindow : Window
             if (result == MessageBoxResult.Yes)
             {
                 AppSettings.Instance.UserAccounts.Remove(selectedAccount);
+
+                // 如果移除的是当前登录的账户，则注销
+                if (AppSettings.Instance.RememberedAccount != null &&
+                    AppSettings.Instance.RememberedAccount.Username == selectedAccount.Username)
+                {
+                    Logout();
+                }
+
                 // 刷新列表
                 AccountListBox.ItemsSource = null;
                 AccountListBox.ItemsSource = AppSettings.Instance.UserAccounts;
+
+                // 更新按钮状态
+                UpdateAccountSelectionButtons();
             }
         }
     }
+
     // 其他账户按钮点击
     private void OtherAccountButton_Click(object sender, RoutedEventArgs e)
     {
@@ -261,21 +299,44 @@ public partial class LoginWindow : Window
         SwitchToLoginForm();
     }
 
+    // 从账户选择界面返回登录
+    private void ReturnToLoginButton_Click(object sender, RoutedEventArgs e)
+    {
+        AccountSelectionPanel.Visibility = Visibility.Collapsed;
+        ShowUserInfo();
+    }
+
+    // 从账户选择界面注销
+    private void LogoutFromSelectionButton_Click(object sender, RoutedEventArgs e)
+    {
+        Logout();
+        UpdateAccountSelectionButtons();
+    }
+
     private void SwitchToRegisterButton_Click(object sender, RoutedEventArgs e)
     {
         SwitchToRegisterForm();
     }
+
     // 从用户信息切换账户
     private void SwitchAccountFromInfoButton_Click(object sender, RoutedEventArgs e)
     {
         UserInfoPanel.Visibility = Visibility.Collapsed;
         ShowAccountSelection();
     }
+
     // 添加注销按钮事件处理
     private void LogoutButton_Click(object sender, RoutedEventArgs e)
     {
+        Logout();
+    }
+
+    // 统一的注销方法
+    private void Logout()
+    {
         // 清除记住的账户
         AppSettings.Instance.RememberedAccount = null;
+        _currentUser = null;
 
         // 切换到账户选择
         UserInfoPanel.Visibility = Visibility.Collapsed;
@@ -284,13 +345,13 @@ public partial class LoginWindow : Window
         // 触发注销事件
         LoginSuccess?.Invoke(null);
     }
+
     // 切换账户按钮事件处理
     private void SwitchToLoginButton_Click(object sender, RoutedEventArgs e)
     {
         // 显示账户选择
         ShowAccountSelection();
     }
-
 
     private void SwitchToRegisterForm()
     {

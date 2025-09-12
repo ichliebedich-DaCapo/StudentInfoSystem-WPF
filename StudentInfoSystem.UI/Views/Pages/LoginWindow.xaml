@@ -4,7 +4,7 @@
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" WindowStartupLocation="CenterScreen"
-        Height="600" Width="400" Closing="Window_Closing"
+        Height="600" Width="450" Closing="Window_Closing"
         ResizeMode="NoResize">
 
     <!-- 定义本地样式 -->
@@ -234,52 +234,74 @@
                     <!-- 主要内容 -->
                 </Grid.RowDefinitions>
 
-
+                <!-- 账户选择面板 -->
                 <Border x:Name="AccountSelectionPanel" Grid.Row="1" Visibility="Collapsed" 
-        Background="#FAFAFA" CornerRadius="8" Padding="15" Margin="0,0,0,20">
-                    <StackPanel>
-                        <TextBlock Text="选择账户" FontSize="18" FontWeight="Bold" 
-                   HorizontalAlignment="Center" Margin="0,0,0,15"/>
+                        Background="#FAFAFA" CornerRadius="8" Padding="15" Margin="0,0,0,20">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-                        <ListBox x:Name="AccountListBox" Style="{StaticResource AccountListBoxStyle}"
-                 DisplayMemberPath="Username" SelectionChanged="AccountListBox_SelectionChanged"/>
-
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
-                            <Button Content="选择" Click="SelectAccountButton_Click" Margin="5" Width="80"
-                    Style="{StaticResource PrimaryButtonStyle}"/>
-                            <Button Content="移除" Click="RemoveAccountButton_Click" Margin="5" Width="80"
-                    Style="{StaticResource SecondaryButtonStyle}"/>
-                            <Button Content="其他账户" Click="OtherAccountButton_Click" Margin="5" Width="100"
-                    Style="{StaticResource SecondaryButtonStyle}"/>
+                        <!-- 顶部按钮区域 -->
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
+                            <Button x:Name="ReturnToLoginButton" Content="返回登录" Click="ReturnToLoginButton_Click" 
+                                    Margin="5,0" Style="{StaticResource TextButtonStyle}" Visibility="Collapsed"/>
+                            <Button x:Name="LogoutFromSelectionButton" Content="注销" Click="LogoutFromSelectionButton_Click" 
+                                    Margin="5,0" Foreground="Red" Style="{StaticResource TextButtonStyle}" Visibility="Collapsed"/>
                         </StackPanel>
-                    </StackPanel>
+
+                        <TextBlock Grid.Row="0" Text="选择账户" FontSize="18" FontWeight="Bold" 
+                                   HorizontalAlignment="Center" Margin="0,0,0,15"/>
+
+                        <ListBox x:Name="AccountListBox" Grid.Row="1" Style="{StaticResource AccountListBoxStyle}"
+                                 DisplayMemberPath="Username" SelectionChanged="AccountListBox_SelectionChanged"/>
+
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                            <Button x:Name="SelectAccountButton" Content="选择" Click="SelectAccountButton_Click" Margin="5" Width="80"
+                                    Style="{StaticResource PrimaryButtonStyle}"/>
+                            <Button x:Name="RemoveAccountButton" Content="移除" Click="RemoveAccountButton_Click" Margin="5" Width="80"
+                                    Style="{StaticResource SecondaryButtonStyle}"/>
+                            <Button Content="其他账户" Click="OtherAccountButton_Click" Margin="5" Width="100"
+                                    Style="{StaticResource SecondaryButtonStyle}"/>
+                        </StackPanel>
+                    </Grid>
                 </Border>
 
                 <!-- 用户信息显示区域（登录后可见） -->
                 <Border x:Name="UserInfoPanel" Grid.Row="1" Visibility="Collapsed" 
-        Background="#FAFAFA" CornerRadius="8" Padding="15" Margin="0,0,0,20">
-                    <StackPanel>
-                        <materialDesign:PackIcon Kind="AccountCircle" 
-                 Width="64" Height="64" 
-                 HorizontalAlignment="Center"
-                 Foreground="{DynamicResource PrimaryHueMidBrush}"/>
-                        <TextBlock x:Name="UserNameText" Text="" 
-              HorizontalAlignment="Center" Margin="0,10,0,5"
-              FontSize="18" FontWeight="Bold"/>
-                        <TextBlock x:Name="UserEmailText" Text="" 
-              HorizontalAlignment="Center"
-              Foreground="#666666"/>
+                        Background="#FAFAFA" CornerRadius="8" Padding="15" Margin="0,0,0,20">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
-                            <Button Content="切换账户" Click="SwitchAccountFromInfoButton_Click"
-                    Margin="5" Width="100"
-                    Style="{StaticResource SecondaryButtonStyle}"/>
-                            <Button Content="注销" Click="LogoutButton_Click"
-                    Margin="5" Width="100"
-                    Foreground="Red"
-                    Style="{StaticResource TextButtonStyle}"/>
+                        <!-- 注销按钮放在右上角 -->
+                        <Button Grid.Row="0" Content="注销" Click="LogoutButton_Click" 
+                                HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Foreground="Red" Style="{StaticResource TextButtonStyle}"/>
+
+                        <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                            <materialDesign:PackIcon Kind="AccountCircle" 
+                                                     Width="64" Height="64" 
+                                                     HorizontalAlignment="Center"
+                                                     Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                            <TextBlock x:Name="UserNameText" Text="" 
+                                       HorizontalAlignment="Center" Margin="0,10,0,5"
+                                       FontSize="18" FontWeight="Bold"/>
+                            <TextBlock x:Name="UserEmailText" Text="" 
+                                       HorizontalAlignment="Center"
+                                       Foreground="#666666"/>
+
+                            <!-- 切换账户按钮居中 -->
+                            <Button Grid.Row="2" Content="切换账户" Click="SwitchAccountFromInfoButton_Click"
+                                    Margin="0,20,0,0" Width="120" HorizontalAlignment="Center"
+                                    Style="{StaticResource SecondaryButtonStyle}"/>
                         </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
                 <!-- 登录/注册表单 -->
@@ -301,11 +323,11 @@
                         </Grid.RowDefinitions>
 
                         <Button x:Name="CloseButton" Grid.Row="0"
-            HorizontalAlignment="Right" VerticalAlignment="Top"
-            Style="{StaticResource TopRightCloseButtonStyle}"
-            Click="CloseButton_Click"
-            ToolTip="关闭"
-            Margin="0,0,0,10">
+                                HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Style="{StaticResource TopRightCloseButtonStyle}"
+                                Click="CloseButton_Click"
+                                ToolTip="关闭"
+                                Margin="0,0,0,10">
                             <materialDesign:PackIcon Kind="Close" Width="16" Height="16"/>
                         </Button>
 
