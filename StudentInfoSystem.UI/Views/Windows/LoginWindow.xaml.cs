@@ -60,6 +60,12 @@ public partial class LoginWindow : Window
 
     public void ShowUserInfo()
     {
+        // 如果在启动过程中，不显示用户信息
+        if (IsDuringStartup)
+        {
+            return;
+        }
+
         // 只有当有记住的用户时才显示用户信息
         if (_currentUser != null)
         {
@@ -116,55 +122,82 @@ public partial class LoginWindow : Window
 
     private void LoginButton_Click(object sender, RoutedEventArgs e)
     {
-        string username = UsernameTextBox.Text.Trim();
-        string password = PasswordBox.Password;
-
-        if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+        try
         {
-            ShowError("用户名和密码不能为空");
-            return;
+            string username = UsernameTextBox.Text.Trim();
+            string password = PasswordBox.Password;
+
+            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+            {
+                ShowError("用户名和密码不能为空");
+                return;
+            }
+
+            // 查找用户
+            var user = AppSettings.Instance.UserAccounts.FirstOrDefault(u => u.Username == username);
+            if (user == null)
+            {
+                ShowError("用户名不存在");
+                return;
+            }
+
+            // 验证密码
+            string decryptedPassword;
+            try
+            {
+                decryptedPassword = SecurityHelper.SimpleDecrypt(user.PasswordHash);
+            }
+            catch
+            {
+                ShowError("密码解密错误");
+                return;
+            }
+
+            if (password != decryptedPassword)
+            {
+                ShowError("密码不正确");
+                return;
+            }
+
+            // 记住密码设置
+            if (RememberMeCheckBox.IsChecked == true)
+            {
+                AppSettings.Instance.RememberedAccount = user;
+                _currentUser = user; // 只有在记住密码时才设置当前用户
+            }
+            else
+            {
+                AppSettings.Instance.RememberedAccount = null;
+                _currentUser = null; // 不记住密码时清除当前用户
+            }
+
+            // 保存最后一次登录信息
+            AppSettings.Instance.LastUsername = username;
+            AppSettings.Instance.LastPassword = password;
+
+            // 登录成功后显示用户信息
+            LoginSuccess?.Invoke(user);
+
+            // 登录成功后的处理
+            if (IsDuringStartup)
+            {
+                // 启动过程中，登录成功则关闭窗口
+                this.DialogResult = true;
+            }
+            else
+            {
+                // 非启动过程中，显示用户信息
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    ShowUserInfo();
+                }), System.Windows.Threading.DispatcherPriority.Background);
+            }
+    }
+        catch (Exception ex)
+        {
+            // 记录异常或显示错误
+            ShowError($"登录过程中发生错误: {ex.Message}");
         }
-
-        // 查找用户
-        var user = AppSettings.Instance.UserAccounts.FirstOrDefault(u => u.Username == username);
-        if (user == null)
-        {
-            ShowError("用户名不存在");
-            return;
-        }
-
-        // 验证密码
-        string decryptedPassword = SecurityHelper.SimpleDecrypt(user.PasswordHash);
-        if (password != decryptedPassword)
-        {
-            ShowError("密码不正确");
-            return;
-        }
-
-        // 记住密码设置 - 修复这里的问题
-        if (RememberMeCheckBox.IsChecked == true)
-        {
-            AppSettings.Instance.RememberedAccount = user;
-            _currentUser = user; // 只有在记住密码时才设置当前用户
-        }
-        else
-        {
-            AppSettings.Instance.RememberedAccount = null;
-            _currentUser = null; // 不记住密码时清除当前用户
-        }
-
-        // 保存最后一次登录信息
-        AppSettings.Instance.LastUsername = username;
-        AppSettings.Instance.LastPassword = password;
-
-        // 登录成功后显示用户信息
-        LoginSuccess?.Invoke(user);
-
-        // 延迟执行UI更新，确保事件处理完成
-        Dispatcher.BeginInvoke(new Action(() =>
-        {
-            ShowUserInfo();
-        }), System.Windows.Threading.DispatcherPriority.Background);
     }
     private void RegisterButton_Click(object sender, RoutedEventArgs e)
     {
