@@ -1,19 +1,16 @@
-﻿using System.Diagnostics;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using StudentInfoSystem.Core.Models;
 
 namespace StudentInfoSystem.Core.Data.DbContexts
 {
     public class AppDbContext : DbContext
     {
-        private readonly string _connectionString;
+        private string v;
 
-        // 添加支持连接字符串的构造函数
-        public AppDbContext(string connectionString)
+        public AppDbContext(string v)
         {
-            _connectionString = connectionString;
+            this.v = v;
         }
-
 
         // 数据库表映射
         public DbSet<Student> Students { get; set; }
@@ -21,25 +18,17 @@ namespace StudentInfoSystem.Core.Data.DbContexts
         // 配置数据库连接
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            if (!string.IsNullOrEmpty(_connectionString))
-            {
-                // 使用传入的连接字符串
-                optionsBuilder.UseSqlite(_connectionString);
-            }
-            else
-            {
-                // 使用内存数据库作为临时解决方案
-                optionsBuilder.UseSqlite("Data Source=:memory:");
-            }
+            // 使用SQLite数据库，文件名为students.db
+            optionsBuilder.UseSqlite("Data Source=students.db");
 
-            // 添加详细的错误信息
-            optionsBuilder.EnableDetailedErrors();
+            // 添加并发冲突处理
+            optionsBuilder.EnableThreadSafetyChecks(false);
 
-            // 只在开发环境启用敏感数据记录
-//#if DEBUG
-//            optionsBuilder.EnableSensitiveDataLogging();
-//            optionsBuilder.LogTo(message => Debug.WriteLine(message));
-//#endif
+            // 启用详细日志记录（开发环境）
+#if DEBUG
+            optionsBuilder.EnableSensitiveDataLogging();
+            optionsBuilder.LogTo(Console.WriteLine);
+#endif
         }
 
         // 配置数据模型
