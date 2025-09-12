@@ -210,8 +210,7 @@ public partial class LoginWindow : Window
         ShowError("注册成功，请登录");
     }
 
-    // 添加账户选择功能
-    // 显示账户选择
+    // 显示账户选择时更新按钮状态
     public void ShowAccountSelection()
     {
         LoginCard.Visibility = Visibility.Collapsed;
@@ -296,21 +295,22 @@ public partial class LoginWindow : Window
     private void OtherAccountButton_Click(object sender, RoutedEventArgs e)
     {
         AccountSelectionPanel.Visibility = Visibility.Collapsed;
-        SwitchToLoginForm();
+        LoginCard.Visibility = Visibility.Visible;
+        SwitchToLoginForm(); // 确保切换到登录表单
     }
 
     // 从账户选择界面返回登录
     private void ReturnToLoginButton_Click(object sender, RoutedEventArgs e)
     {
         AccountSelectionPanel.Visibility = Visibility.Collapsed;
-        ShowUserInfo();
+        ShowUserInfo(); // 显示用户信息而不是登录表单
     }
 
     // 从账户选择界面注销
     private void LogoutFromSelectionButton_Click(object sender, RoutedEventArgs e)
     {
         Logout();
-        UpdateAccountSelectionButtons();
+        UpdateAccountSelectionButtons(); // 更新按钮状态
     }
 
     private void SwitchToRegisterButton_Click(object sender, RoutedEventArgs e)
