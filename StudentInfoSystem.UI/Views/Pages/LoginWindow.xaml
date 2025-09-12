@@ -212,31 +212,48 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="20,25,20,20"/>
+            <Setter Property="Margin" Value="18,0,18,30"/>
+            <Setter Property="Background" Value="#FAFAFA"/>
+        </Style>
     </Window.Resources>
 
     <!-- 窗口阴影效果 -->
     <Border Margin="10" Background="Transparent">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="20" ShadowDepth="0" Color="#40000000"/>
+            <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="#40000000"/>
         </Border.Effect>
 
         <!-- 主容器 - 不透明背景 -->
         <Grid>
             <!-- 背景层 -->
-            <Border Background="{DynamicResource MaterialDesignPaper}" CornerRadius="12"/>
+            <Border Background="#ffefefff" CornerRadius="12"/>
+
 
             <!-- 内容层 -->
-            <Grid Margin="20">
+            <Grid Margin="10">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <!-- 标题栏 -->
                     <RowDefinition Height="*"/>
                     <!-- 主要内容 -->
                 </Grid.RowDefinitions>
+                <Button x:Name="CloseButton" Grid.Row="0"
+                            HorizontalAlignment="Right" VerticalAlignment="Top"
+                            Style="{DynamicResource WindowCloseButtonStyle}"
+                            Foreground ="Black"
+                            Click="CloseButton_Click"
+                            ToolTip="关闭"
+                            Margin="0,0,0,0">
+                    <!-- 调整边距确保可见 -->
+                    <materialDesign:PackIcon Kind="Close" Width="16" Height="16"/>
+                </Button>
 
                 <!-- 账户选择面板 -->
-                <Border x:Name="AccountSelectionPanel" Grid.Row="1" Visibility="Collapsed" 
-        Background="#FAFAFA" CornerRadius="8" Padding="15" Margin="0,0,0,20">
+                <Border x:Name="AccountSelectionPanel" Grid.Row="1" Visibility="Collapsed"  Style="{StaticResource CardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -272,8 +289,7 @@
                 </Border>
 
                 <!-- 用户信息显示区域（登录后可见） -->
-                <Border x:Name="UserInfoPanel" Grid.Row="1" Visibility="Collapsed" 
-                        Background="#FAFAFA" CornerRadius="8" Padding="15" Margin="0,0,0,20">
+                <Border x:Name="UserInfoPanel" Grid.Row="1" Visibility="Collapsed" Style="{StaticResource CardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -307,9 +323,7 @@
                 </Border>
 
                 <!-- 登录/注册表单 -->
-                <Border x:Name="LoginCard" Grid.Row="1" 
-                        Background="#FAFAFA"
-                        CornerRadius="8" Padding="20,25,20,20">
+                <Border x:Name="LoginCard" Grid.Row="1"  Style="{StaticResource CardStyle}" >
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -324,15 +338,7 @@
                             <!-- 底部信息 -->
                         </Grid.RowDefinitions>
 
-                        <Button x:Name="CloseButton" Grid.Row="0"
-                            HorizontalAlignment="Right" VerticalAlignment="Top"
-                            Style="{StaticResource TopRightCloseButtonStyle}"
-                            Click="CloseButton_Click"
-                            ToolTip="关闭"
-                            Margin="0,10,10,0">
-                            <!-- 调整边距确保可见 -->
-                            <materialDesign:PackIcon Kind="Close" Width="16" Height="16"/>
-                        </Button>
+
 
                         <!-- 标题 -->
                         <TextBlock x:Name="TitleText" Text="登录" 
@@ -340,6 +346,7 @@
                                   Foreground="{DynamicResource PrimaryHueMidBrush}"
                                   FontSize="24" FontWeight="Bold"
                                   HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
 
                         <!-- 错误消息 -->
                         <Border x:Name="ErrorContainer" Grid.Row="2" 
