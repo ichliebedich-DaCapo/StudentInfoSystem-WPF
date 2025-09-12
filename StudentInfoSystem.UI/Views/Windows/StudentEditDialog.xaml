@@ -78,14 +78,11 @@
 
                     <!-- 性别 -->
                     <TextBlock Text="性别*" Foreground="{DynamicResource BodyForeground}" Margin="0,10,0,0"/>
-                    <ComboBox SelectedValue="{Binding Student.Gender}" 
-                          SelectedValuePath="Tag"
+                    <ComboBox SelectedIndex="{Binding SelectedGender}" 
                           Style="{DynamicResource ModernComboBoxStyle}"
                           Background="{DynamicResource GlassBrush}">
-                        <ComboBoxItem Content="男" Tag="0"/>
-                        <!-- Male -->
-                        <ComboBoxItem Content="女" Tag="1"/>
-                        <!-- Female -->
+                        <ComboBoxItem Content="男"/>
+                        <ComboBoxItem Content="女"/>
                     </ComboBox>
 
                     <!-- 学院 -->

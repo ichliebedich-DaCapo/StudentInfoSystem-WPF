@@ -20,6 +20,7 @@ namespace StudentInfoSystem.UI.ViewModels.Windows
 
         [ObservableProperty]
         private string _windowTitle;
+
         [ObservableProperty]
         private int _selectedGender;
 
