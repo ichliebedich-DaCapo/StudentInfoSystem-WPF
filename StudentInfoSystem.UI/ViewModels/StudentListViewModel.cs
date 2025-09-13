@@ -420,6 +420,9 @@ public partial class StudentListViewModel : ObservableObject
     private void AddStudent()
     {
         var dialog = new StudentEditDialog();
+        // 设置弹窗居中显示
+        dialog.Owner = Application.Current.MainWindow;
+        dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         if (dialog.ShowDialog() == true)
         {
             // 刷新数据
@@ -433,6 +436,9 @@ public partial class StudentListViewModel : ObservableObject
         if (student == null) return;
 
         var dialog = new StudentEditDialog(student);
+        // 设置弹窗居中显示
+        dialog.Owner = Application.Current.MainWindow;
+        dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         if (dialog.ShowDialog() == true)
         {
             // 刷新数据
