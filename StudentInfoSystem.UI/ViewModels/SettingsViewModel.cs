@@ -26,6 +26,10 @@ public class SettingsViewModel : INotifyPropertyChanged
         ImportDataCommand = new RelayCommand(ImportData);
         ExportSettingsCommand = new RelayCommand(ExportSettings);
         ImportSettingsCommand = new RelayCommand(ImportSettings);
+
+        // 初始化命令
+        BrowseBackgroundImageCommand = new RelayCommand(BrowseBackgroundImage);
+        UseDefaultBackgroundCommand = new RelayCommand(UseDefaultBackground);
     }
 
     // 命令
@@ -34,6 +38,39 @@ public class SettingsViewModel : INotifyPropertyChanged
     public ICommand ImportDataCommand { get; }
     public ICommand ExportSettingsCommand { get; } // 新增：导出设置命令
     public ICommand ImportSettingsCommand { get; } // 新增：导入设置命令
+    public ICommand BrowseBackgroundImageCommand { get; }
+    public ICommand ResetBackgroundImageCommand { get; }
+    public ICommand UseDefaultBackgroundCommand { get; }
+    private void UseDefaultBackground()
+    {
+        // 将背景路径设置为空字符串表示使用默认背景
+        BackgroundImagePath = string.Empty;
+    }
+    private void BrowseBackgroundImage()
+    {
+        var openFileDialog = new OpenFileDialog
+        {
+            Filter = "图像文件|*.jpg;*.jpeg;*.png;*.bmp|所有文件|*.*",
+            Title = "选择背景图片"
+        };
+
+        if (openFileDialog.ShowDialog() == true)
+        {
+            BackgroundImagePath = openFileDialog.FileName;
+        }
+    }
+
+
+    // 添加 IsSideMenuButtonEffectEnabled 属性
+    public bool IsSideMenuButtonEffectEnabled
+    {
+        get => _settings.ButtonEffectVisibility == Visibility.Visible;
+        set
+        {
+            _settings.ButtonEffectVisibility = value ? Visibility.Visible : Visibility.Collapsed;
+            OnPropertyChanged();
+        }
+    }
 
     private void ResetSettings()
     {
@@ -200,17 +237,26 @@ public class SettingsViewModel : INotifyPropertyChanged
 
     // ============================ 后台绑定 ===========================
     // 背景图片启闭
+    // 添加 BackgroundImagePath 属性
+    public string BackgroundImagePath
+    {
+        get => _settings.BackgroundImagePath;
+        set
+        {
+            _settings.BackgroundImagePath = value;
+            OnPropertyChanged();
+        }
+    }
+
+    // 添加 IsBackgroundImageEnabled 属性
     public bool IsBackgroundImageEnabled
     {
         get => _settings.IsBackgroundImageEnabled;
-        set => _settings.IsBackgroundImageEnabled = value;
-    }
-
-    // 侧边栏按钮效果启闭
-    public bool IsSideMenuButtonEffectEnabled
-    {
-        get => _settings.ButtonEffectVisibility == Visibility.Visible;
-        set => _settings.ButtonEffectVisibility = value ? Visibility.Visible : Visibility.Collapsed;
+        set
+        {
+            _settings.IsBackgroundImageEnabled = value;
+            OnPropertyChanged();
+        }
     }
 
     // 自动保存

@@ -42,7 +42,23 @@ public partial class MainWindow : Window
         DataContext = _viewModel;
 
         // ************************ 后置初始化 ************************
+        // 监听设置变化
+        AppSettings.Instance.PropertyChanged += OnAppSettingsChanged;
     }
+    private void OnAppSettingsChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AppSettings.IsBackgroundImageEnabled) ||
+            e.PropertyName == nameof(AppSettings.BackgroundImagePath))
+        {
+            UpdateBackgroundImage();
+        }
+    }
+    protected override void OnClosed(EventArgs e)
+    {
+        AppSettings.Instance.PropertyChanged -= OnAppSettingsChanged;
+        base.OnClosed(e);
+    }
+
     // 窗体加载处理，变成真正的圆角矩形
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
@@ -153,6 +169,61 @@ public partial class MainWindow : Window
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    private void UpdateBackgroundImage()
+    {
+        if (!AppSettings.Instance.IsBackgroundImageEnabled)
+        {
+            BackgroundImageBorder.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        BackgroundImageBorder.Visibility = Visibility.Visible;
+
+        string imagePath = AppSettings.Instance.BackgroundImagePath;
+
+        if (string.IsNullOrEmpty(imagePath))
+        {
+            // 使用默认背景（编译资源中的图片）
+            var defaultBrush = new ImageBrush
+            {
+                ImageSource = new BitmapImage(new Uri("pack://application:,,,/Resources/Images/background.jpg")),
+                Stretch = Stretch.UniformToFill,
+                Opacity = 0.25
+            };
+            BackgroundImageBorder.Background = defaultBrush;
+        }
+        else
+        {
+            // 使用自定义背景
+            try
+            {
+                var customBrush = new ImageBrush
+                {
+                    ImageSource = new BitmapImage(new Uri(imagePath)),
+                    Stretch = Stretch.UniformToFill,
+                    Opacity = 0.25
+                };
+                BackgroundImageBorder.Background = customBrush;
+            }
+            catch (Exception ex)
+            {
+                // 如果加载自定义背景失败，回退到默认背景
+                Log.Warning(ex, "加载自定义背景失败，使用默认背景");
+                var defaultBrush = new ImageBrush
+                {
+                    ImageSource = new BitmapImage(new Uri("pack://application:,,,/Resources/Images/background.jpg")),
+                    Stretch = Stretch.UniformToFill,
+                    Opacity = 0.25
+                };
+                BackgroundImageBorder.Background = defaultBrush;
+
+                // 可选：通知用户
+                MessageBox.Show("加载自定义背景失败，已恢复默认背景", "背景加载错误",
+                               MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
     }
 }
 

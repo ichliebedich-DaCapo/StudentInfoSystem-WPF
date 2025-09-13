@@ -106,12 +106,32 @@
                                     </StackPanel>
 
                                     <!-- 启用开关 - 使用统一文本样式 -->
-                                    <StackPanel Margin="{StaticResource SettingItemMargin}" Orientation="Horizontal">
-                                        <TextBlock Text="启用背景图片" 
-                                                   Style="{StaticResource SettingItemTextStyle}"
-                                                   Margin="0,0,10,0"/>
-                                        <ToggleButton x:Name="BackgroundToggle" Style="{DynamicResource ModernToggleSwitch}"
-                                                      IsChecked="{Binding IsBackgroundImageEnabled}"/>
+                                    <!-- 在背景图片设置项中添加默认背景按钮 -->
+                                    <StackPanel Margin="{StaticResource SettingItemMargin}">
+                                        <StackPanel Orientation="Horizontal" Margin="{StaticResource SettingItemMargin}">
+                                            <TextBlock Text="启用背景图片" 
+                   Style="{StaticResource SettingItemTextStyle}"
+                   Margin="0,0,10,0"/>
+                                            <ToggleButton x:Name="BackgroundToggle" Style="{DynamicResource ModernToggleSwitch}"
+                      IsChecked="{Binding IsBackgroundImageEnabled}"/>
+                                        </StackPanel>
+
+                                        <!-- 背景图片路径和操作按钮 -->
+                                        <StackPanel Orientation="Horizontal" Margin="{StaticResource SettingItemMargin}">
+                                            <Button Content="使用默认背景" 
+                Command="{Binding UseDefaultBackgroundCommand}"
+                Style="{DynamicResource StandardButtonStyle}"
+                Margin="0,0,10,0"/>
+                                            <Button Content="选择自定义图片" 
+                Command="{Binding BrowseBackgroundImageCommand}"
+                Style="{DynamicResource StandardButtonStyle}"/>
+                                        </StackPanel>
+
+                                        <!-- 当前背景路径显示 -->
+                                        <TextBlock Text="{Binding BackgroundImagePath, StringFormat='当前背景: {0}'}"
+               Style="{StaticResource SettingItemTextStyle}"
+               Margin="0,5,0,0"
+               TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
 
                                     <!-- 背景图片路径 -->
