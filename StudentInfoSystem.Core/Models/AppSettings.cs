@@ -129,6 +129,12 @@ public class AppSettings : INotifyPropertyChanged
         set => SetField(ref _saveInterval, value);
     }
 
+    private string _backgroundImagePath = "";
+    public string BackgroundImagePath
+    {
+        get => _backgroundImagePath;
+        set => SetField(ref _backgroundImagePath, value);
+    }
     // ===================================== 公开方法 ======================================
     public void ValidateEncryption()
     {
