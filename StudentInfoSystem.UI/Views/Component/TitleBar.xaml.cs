@@ -81,11 +81,13 @@ public partial class TitleBar : UserControl
     public event RoutedEventHandler? UserAvatarClicked;
 
     // 头像点击事件处理
-    // 头像点击事件处理
     private void AvatarButton_Click(object sender, RoutedEventArgs e)
     {
-        // 检查是否已登录
-        if (AppSettings.Instance.RememberedAccount != null)
+        // 检查是否已登录（当前会话用户或记住的用户）
+        bool isLoggedIn = AppSettings.Instance.CurrentUser != null ||
+                         AppSettings.Instance.RememberedAccount != null;
+
+        if (isLoggedIn)
         {
             // 已登录，显示用户信息卡片
             ShowUserInfoDialog();
@@ -99,8 +101,8 @@ public partial class TitleBar : UserControl
 
 
     // 显示用户信息对话框
-    private void ShowUserInfoDialog() {
-
+    private void ShowUserInfoDialog()
+    {
         var loginWindow = new LoginWindow
         {
             IsDuringStartup = false,
@@ -108,8 +110,10 @@ public partial class TitleBar : UserControl
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
 
-        loginWindow.ShowUserInfo();
+        // 设置当前用户，以便显示正确的用户信息
+        loginWindow._currentUser = AppSettings.Instance.CurrentUser ?? AppSettings.Instance.RememberedAccount;
 
+        loginWindow.ShowUserInfo();
         loginWindow.ShowDialog();
     }
 
