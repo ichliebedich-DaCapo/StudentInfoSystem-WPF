@@ -3,21 +3,54 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
     <UserControl.Resources>
-        <!-- 菜单项样式 -->
+        <!-- 菜单弹出面板样式（纯深色方案） -->
+        <Style TargetType="{x:Type ContextMenu}">
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Background" Value="#0A0A0F"/>
+            <!-- 接近黑色的深蓝 -->
+            <Setter Property="BorderBrush" Value="#1F1F2E"/>
+            <!-- 深蓝灰边框 -->
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="8" 
+                              Opacity="0.7" 
+                              ShadowDepth="3" 
+                              Color="Black"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ContextMenu}">
+                        <Border x:Name="Border" 
+                    CornerRadius="4"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
+                            <ItemsPresenter Margin="0"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 菜单项样式（纯深色方案） -->
         <Style x:Key="ModernMenuItemStyle" TargetType="{x:Type MenuItem}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource BodyForeground}"/>
+            <Setter Property="Foreground" Value="#5D5D6F"/>
+            <!-- 深灰紫色文字 -->
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type MenuItem}">
                         <Border x:Name="Border" 
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                CornerRadius="4"
-                                SnapsToDevicePixels="True">
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    CornerRadius="2"
+                    SnapsToDevicePixels="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" MinWidth="24"/>
@@ -27,36 +60,39 @@
 
                                 <!-- 图标 -->
                                 <ContentPresenter x:Name="Icon" 
-                                                  Content="{TemplateBinding Icon}"
-                                                  Margin="0,0,8,0"
-                                                  VerticalAlignment="Center"
-                                                  Grid.Column="0"/>
+                                  Content="{TemplateBinding Icon}"
+                                  Margin="4,0,8,0"
+                                  VerticalAlignment="Center"
+                                  Grid.Column="0"/>
 
                                 <!-- 内容 -->
                                 <ContentPresenter Content="{TemplateBinding Header}" 
-                                                  VerticalAlignment="Center"
-                                                  Grid.Column="1"/>
+                                  VerticalAlignment="Center"
+                                  Grid.Column="1"/>
 
                                 <!-- 子菜单箭头 -->
                                 <Path x:Name="SubmenuArrow"
-                                      Grid.Column="2"
-                                      Fill="{TemplateBinding Foreground}"
-                                      HorizontalAlignment="Right"
-                                      VerticalAlignment="Center"
-                                      Margin="8,0,0,0"
-                                      Data="M0,0 L4,4 8,0 Z"
-                                      Visibility="Collapsed"/>
+                          Grid.Column="2"
+                          Fill="{TemplateBinding Foreground}"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Center"
+                          Margin="8,0,0,0"
+                          Data="M0,0 L4,4 8,0 Z"
+                          Visibility="Collapsed"/>
                             </Grid>
                         </Border>
 
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource ButtonHoverBrush}"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter TargetName="Border" Property="Background" Value="#252538"/>
+                                <!-- 悬停深灰色 -->
+                                <Setter Property="Foreground" Value="#8A8A9C"/>
+                                <!-- 悬停中灰色文字 -->
                             </Trigger>
 
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="{DynamicResource ButtonDisabledForegroundBrush}"/>
+                                <Setter Property="Foreground" Value="#3A3A45"/>
+                                <!-- 禁用深灰色 -->
                             </Trigger>
 
                             <Trigger Property="HasItems" Value="True">
@@ -68,33 +104,17 @@
             </Setter>
         </Style>
 
-        <!-- 菜单弹出面板样式 -->
-        <Style TargetType="{x:Type ContextMenu}">
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="Background" Value="{DynamicResource GlassBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="8"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect BlurRadius="15" 
-                                      Opacity="0.2" 
-                                      ShadowDepth="4" 
-                                      Color="{DynamicResource GlassShadowColor}"/>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- 菜单分隔符样式 -->
+        <!-- 菜单分隔符样式（纯深色方案） -->
         <Style TargetType="{x:Type Separator}">
-            <Setter Property="Background" Value="{DynamicResource GlassBorderBrush}"/>
-            <Setter Property="Margin" Value="8,4"/>
+            <Setter Property="Background" Value="#1F1F2E"/>
+            <!-- 深蓝灰分隔线 -->
+            <Setter Property="Margin" Value="10,5"/>
             <Setter Property="Height" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Separator}">
                         <Border Background="{TemplateBinding Background}" 
-                                Height="{TemplateBinding Height}"/>
+                    Height="{TemplateBinding Height}"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
