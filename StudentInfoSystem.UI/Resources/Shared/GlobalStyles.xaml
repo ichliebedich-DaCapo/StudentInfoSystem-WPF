@@ -596,7 +596,6 @@
         </Setter>
     </Style>
 
-    <!-- 在 GlobalStyles.xaml 中添加 -->
     <Style x:Key="ModernComboBoxStyle" TargetType="ComboBox">
         <Setter Property="Background" Value="{DynamicResource GlassBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource BodyForeground}"/>
@@ -638,8 +637,8 @@
                         <Popup x:Name="PART_Popup"
                            AllowsTransparency="True"
                            Placement="Bottom"
-                            Focusable="False"
-                           IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                             Focusable="True"
+                            IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}"
                            PopupAnimation="Slide">
                             <Border Background="{DynamicResource GlassBrush}"
                                 BorderBrush="{DynamicResource GlassBorderBrush}"

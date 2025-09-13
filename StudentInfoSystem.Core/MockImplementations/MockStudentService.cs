@@ -6,7 +6,11 @@ using StudentInfoSystem.Core.Models.Enums;
 using StudentInfoSystem.Core.Utils;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
+using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace StudentInfoSystem.Core.MockImplementations;
@@ -181,6 +185,169 @@ public class MockStudentService : IStudentService
             _context.SaveChanges();
         });
     }
+
+    public void ExportDatabase(string filePath, ExportFormat format)
+    {
+
+    }
+
+    private void ExportToSQLite(AppDbContext sourceContext, string targetFilePath)
+    {
+        // 如果目标文件已存在，先删除
+        if (File.Exists(targetFilePath))
+        {
+            File.Delete(targetFilePath);
+        }
+
+        // 使用SQLite的备份API复制数据库
+        sourceContext.Database.ExecuteSqlRaw($"VACUUM INTO '{targetFilePath}'");
+    }
+
+    private void ExportToSQLServer(AppDbContext sourceContext, string targetFilePath)
+    {
+        // 获取所有学生数据
+        var students = sourceContext.Students.AsNoTracking().ToList();
+
+        // 生成SQL Server脚本
+        var sqlScript = GenerateSQLServerScript(students);
+
+        // 保存为SQL文件
+        File.WriteAllText(targetFilePath, sqlScript);
+    }
+
+    private void ExportToMySQL(AppDbContext sourceContext, string targetFilePath)
+    {
+        // 获取所有学生数据
+        var students = sourceContext.Students.AsNoTracking().ToList();
+
+        // 生成MySQL脚本
+        var sqlScript = GenerateMySQLScript(students);
+
+        // 保存为SQL文件
+        File.WriteAllText(targetFilePath, sqlScript);
+    }
+
+    private void ExportToCSV(AppDbContext sourceContext, string targetFilePath)
+    {
+        // 获取所有学生数据
+        var students = sourceContext.Students.AsNoTracking().ToList();
+
+        // 生成CSV内容
+        var csvContent = GenerateCSVContent(students);
+
+        // 保存为CSV文件
+        File.WriteAllText(targetFilePath, csvContent, Encoding.UTF8);
+    }
+
+    private void ExportToJSON(AppDbContext sourceContext, string targetFilePath)
+    {
+        // 获取所有学生数据
+        var students = sourceContext.Students.AsNoTracking().ToList();
+
+        // 序列化为JSON
+        var jsonContent = JsonSerializer.Serialize(students, new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        });
+
+        // 保存为JSON文件
+        File.WriteAllText(targetFilePath, jsonContent, Encoding.UTF8);
+    }
+
+    private string GenerateSQLServerScript(List<Student> students)
+    {
+        var sb = new StringBuilder();
+
+        // 添加表创建语句
+        sb.AppendLine("IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Students' AND xtype='U')");
+        sb.AppendLine("CREATE TABLE Students (");
+        sb.AppendLine("    Id NVARCHAR(8) PRIMARY KEY,");
+        sb.AppendLine("    Name NVARCHAR(50) NOT NULL,");
+        sb.AppendLine("    College NVARCHAR(100),");
+        sb.AppendLine("    Department NVARCHAR(100),");
+        sb.AppendLine("    Class NVARCHAR(50),");
+        sb.AppendLine("    Dormitory NVARCHAR(50),");
+        sb.AppendLine("    Hometown NVARCHAR(100),");
+        sb.AppendLine("    Phone NVARCHAR(20)");
+        sb.AppendLine(");");
+        sb.AppendLine();
+
+        // 添加插入语句
+        foreach (var student in students)
+        {
+            sb.AppendLine("INSERT INTO Students (Id, Name, College, Department, Class, Dormitory, Hometown, Phone, CreatedAt, UpdatedAt)");
+            sb.AppendLine($"VALUES ('{EscapeSqlValue(student.Id)}', '{EscapeSqlValue(student.Name)}', '{EscapeSqlValue(student.College)}',");
+            sb.AppendLine($"        '{EscapeSqlValue(student.Department)}', '{EscapeSqlValue(student.Class)}', '{EscapeSqlValue(student.Dormitory)}',");
+            sb.AppendLine($"        '{EscapeSqlValue(student.Hometown)}', '{EscapeSqlValue(student.Phone)}'");
+            sb.AppendLine();
+        }
+
+        return sb.ToString();
+    }
+
+    private string GenerateMySQLScript(List<Student> students)
+    {
+        var sb = new StringBuilder();
+
+        // 添加表创建语句
+        sb.AppendLine("CREATE TABLE IF NOT EXISTS Students (");
+        sb.AppendLine("    Id VARCHAR(8) PRIMARY KEY,");
+        sb.AppendLine("    Name VARCHAR(50) NOT NULL,");
+        sb.AppendLine("    College VARCHAR(100),");
+        sb.AppendLine("    Department VARCHAR(100),");
+        sb.AppendLine("    Class VARCHAR(50),");
+        sb.AppendLine("    Dormitory VARCHAR(50),");
+        sb.AppendLine("    Hometown VARCHAR(100),");
+        sb.AppendLine("    Phone VARCHAR(20),");
+        sb.AppendLine("    CreatedAt DATETIME,");
+        sb.AppendLine("    UpdatedAt DATETIME");
+        sb.AppendLine(");");
+        sb.AppendLine();
+
+        // 添加插入语句
+        foreach (var student in students)
+        {
+            sb.AppendLine("INSERT INTO Students (Id, Name, College, Department, Class, Dormitory, Hometown, Phone, CreatedAt, UpdatedAt)");
+            sb.AppendLine($"VALUES ('{EscapeSqlValue(student.Id)}', '{EscapeSqlValue(student.Name)}', '{EscapeSqlValue(student.College)}',");
+            sb.AppendLine($"        '{EscapeSqlValue(student.Department)}', '{EscapeSqlValue(student.Class)}', '{EscapeSqlValue(student.Dormitory)}',");
+            sb.AppendLine($"        '{EscapeSqlValue(student.Hometown)}', '{EscapeSqlValue(student.Phone)}'");
+            sb.AppendLine();
+        }
+
+        return sb.ToString();
+    }
+
+    private string GenerateCSVContent(List<Student> students)
+    {
+        var sb = new StringBuilder();
+
+        // 添加标题行
+        sb.AppendLine("学号,姓名,学院,系,班级,宿舍,籍贯,电话,创建时间,更新时间");
+
+        // 添加数据行
+        foreach (var student in students)
+        {
+            sb.AppendLine($"\"{EscapeCsvValue(student.Id)}\",\"{EscapeCsvValue(student.Name)}\",\"{EscapeCsvValue(student.College)}\",");
+            sb.AppendLine($"\"{EscapeCsvValue(student.Department)}\",\"{EscapeCsvValue(student.Class)}\",\"{EscapeCsvValue(student.Dormitory)}\",");
+            sb.AppendLine($"\"{EscapeCsvValue(student.Hometown)}\",\"{EscapeCsvValue(student.Phone)}\"");
+        }
+
+        return sb.ToString();
+    }
+
+    private string EscapeSqlValue(string value)
+    {
+        if (string.IsNullOrEmpty(value)) return "";
+        return value.Replace("'", "''");
+    }
+
+    private string EscapeCsvValue(string value)
+    {
+        if (string.IsNullOrEmpty(value)) return "";
+        return value.Replace("\"", "\"\"");
+    }
+
 
     #region 线程安全与性能优化
     private T ExecuteWithPerformanceMonitoring<T>(Func<T> operation)

@@ -74,13 +74,15 @@
                         <Setter Property="BorderBrush" Value="Transparent"/>
                         <Setter Property="BorderThickness" Value="0"/>
                         <Setter Property="VerticalContentAlignment" Value="Center"/>
-                        <!-- 垂直居中 -->
                         <Style.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Background" Value="{DynamicResource DataGridRowHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter Property="Background" Value="{DynamicResource ButtonSelectedBrush}"/>
+                                <!-- 确保所有列都应用选中样式 -->
+                                <Setter Property="BorderBrush" Value="{DynamicResource ButtonSelectedBrush}"/>
+                                <Setter Property="BorderThickness" Value="0,0,0,0"/>
                             </Trigger>
                         </Style.Triggers>
                     </Style>
@@ -347,6 +349,18 @@
 
                 <Button Content="添加学生" Command="{Binding AddStudentCommand}"
                         Style="{DynamicResource StandardButtonStyle}"/>
+
+
+                <!-- 添加导出控件 -->
+                <Separator/>
+                <TextBlock Text="导出格式:" VerticalAlignment="Center" Margin="50,0,0,0"/>
+                <ComboBox ItemsSource="{Binding ExportFormats}" 
+                      SelectedItem="{Binding SelectedExportFormat}" 
+                      DisplayMemberPath="DisplayName"
+                      Width="120"/>
+                <Button Content="导出数据库" 
+                    Command="{Binding ExportDatabaseCommand}"
+                    Margin="5,0" Padding="10,3"/>
             </StackPanel>
 
             <!-- 排序区域 -->
@@ -366,42 +380,51 @@
             </StackPanel>
 
             <!-- 数据表格 -->
-            <DataGrid Grid.Row="3" ItemsSource="{Binding CurrentPageStudents}"
-                      SelectedItem="{Binding SelectedStudent}"
-                      Style="{StaticResource ModernDataGridStyle}"
-                      Margin="0,0,0,10">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="学号" Binding="{Binding Id}" Width="100"/>
-                    <DataGridTextColumn Header="姓名" Binding="{Binding Name}" Width="80"/>
-                    <DataGridTextColumn Header="性别" Binding="{Binding Gender, Converter={StaticResource GenderConverter}}" Width="60"/>
-                    <DataGridTextColumn Header="学院" Binding="{Binding College}" Width="150"/>
-                    <DataGridTextColumn Header="系" Binding="{Binding Department}" Width="120"/>
-                    <DataGridTextColumn Header="班级" Binding="{Binding Class}" Width="80"/>
-                    <DataGridTextColumn Header="宿舍" Binding="{Binding Dormitory}" Width="80"/>
-                    <DataGridTextColumn Header="生源地" Binding="{Binding Hometown}" Width="120"/>
-                    <DataGridTemplateColumn Header="操作" Width="150">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <!-- 编辑按钮 -->
-                                    <Button Content="编辑" 
+            <ScrollViewer Grid.Row="3" 
+             HorizontalScrollBarVisibility="Auto"
+             VerticalScrollBarVisibility="Auto"
+             Margin="0,0,0,10">
+                <DataGrid x:Name="StudentsDataGrid"
+             ItemsSource="{Binding CurrentPageStudents}"
+             SelectedItem="{Binding SelectedStudent}"
+             Style="{StaticResource ModernDataGridStyle}"
+             Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="学号" Binding="{Binding Id}" Width="80"/>
+                        <DataGridTextColumn Header="姓名" Binding="{Binding Name}" Width="70"/>
+                        <DataGridTextColumn Header="性别" Binding="{Binding Gender, Converter={StaticResource GenderConverter}}" Width="50"/>
+                        <DataGridTextColumn Header="学院" Binding="{Binding College}" Width="120"/>
+                        <DataGridTextColumn Header="系" Binding="{Binding Department}" Width="100"/>
+                        <DataGridTextColumn Header="班级" Binding="{Binding Class}" Width="90"/>
+                        <DataGridTextColumn Header="宿舍" Binding="{Binding Dormitory}" Width="80"/>
+                        <DataGridTextColumn Header="生源地" Binding="{Binding Hometown}" Width="110"/>
+                        <DataGridTextColumn Header="电话" Binding="{Binding Phone}" Width="120"/>
+
+                        <!-- 操作列（固定在右侧） -->
+                        <DataGridTemplateColumn Header="操作" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Content="编辑" 
                                     Style="{DynamicResource GridEditButtonStyle}"
                                     Command="{Binding DataContext.EditStudentCommand, 
                                     RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                     CommandParameter="{Binding}"/>
 
-                                    <!-- 删除按钮 -->
-                                    <Button Content="删除" 
+                                        <Button Content="删除" 
                                     Style="{DynamicResource GridDeleteButtonStyle}"
                                     Command="{Binding DataContext.DeleteStudentCommand, 
                                     RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                     CommandParameter="{Binding}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                </DataGrid.Columns>
-            </DataGrid>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </ScrollViewer>
+
 
             <!-- 分页控件 -->
             <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center">

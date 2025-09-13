@@ -21,13 +21,13 @@ namespace StudentInfoSystem.UI.ViewModels.Windows
         [ObservableProperty]
         private string _windowTitle;
 
-        [ObservableProperty]
-        private int _selectedGender;
 
-        partial void OnSelectedGenderChanged(int value)
+        public Gender SelectedGender
         {
-            Student.Gender = (Gender)value;
+            get => _student.Gender;
+            set => SetProperty(_student.Gender, value, _student, (s, g) => s.Gender = g);
         }
+
 
         public StudentEditViewModel()
         {
@@ -35,6 +35,8 @@ namespace StudentInfoSystem.UI.ViewModels.Windows
             _student = new Student();
             _windowTitle = "添加学生";
             _isEditMode = false;
+            // 设置默认性别为男
+            SelectedGender = 0;
         }
 
         public StudentEditViewModel(Student student)
@@ -43,6 +45,8 @@ namespace StudentInfoSystem.UI.ViewModels.Windows
             _student = student;
             _windowTitle = "编辑学生";
             _isEditMode = true;
+            // 根据学生性别设置SelectedGender
+            SelectedGender = _student.Gender;
         }
 
         [RelayCommand]
