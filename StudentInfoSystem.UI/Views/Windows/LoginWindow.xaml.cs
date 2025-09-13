@@ -1,4 +1,5 @@
-﻿﻿using StudentInfoSystem.Core.Models;
+﻿using Serilog;
+using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Utils;
 using System.ComponentModel;
 using System.Linq;
@@ -68,6 +69,15 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
 
     private void LoginWindow_Loaded(object sender, RoutedEventArgs e)
     {
+
+        // 启动时如果记住密码，就自动输入账号和密码
+        if (IsDuringStartup && IsRememberPassword)
+        {
+            PasswordBox.Password = AppSettings.Instance.LastPassword;
+            // 恢复上次的登录信息
+            UsernameTextBox.Text = AppSettings.Instance.LastUsername;
+        }
+
         // 检查是否有记住的账号
         if (AppSettings.Instance.RememberedAccount != null)
         {
@@ -78,9 +88,6 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
         {
             // 恢复上次的登录信息
             UsernameTextBox.Text = AppSettings.Instance.LastUsername;
-
-            if(IsRememberPassword)
-                PasswordBox.Password = AppSettings.Instance.LastPassword;
 
             // 显示登录表单
             UserInfoPanel.Visibility = Visibility.Collapsed;
@@ -123,8 +130,6 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
             // 保存最后一次登录信息
             AppSettings.Instance.LastUsername = currentUser.Username;
 
-            if(IsRememberPassword)
-                AppSettings.Instance.LastPassword = SecurityHelper.SimpleDecrypt(currentUser.PasswordHash);
         }
         else
         {
@@ -135,7 +140,10 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
 
             // 恢复上次的登录信息
             UsernameTextBox.Text = AppSettings.Instance.LastUsername;
-            PasswordBox.Password = AppSettings.Instance.LastPassword;
+
+            if (IsRememberPassword)
+                PasswordBox.Password = AppSettings.Instance.LastPassword;
+            Log.Debug("恢复上次登录信息：" + AppSettings.Instance.LastPassword);
         }
     }
 
@@ -161,8 +169,6 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
     {
         // 保存当前的登录信息
         AppSettings.Instance.LastUsername = UsernameTextBox.Text;
-        if(IsRememberPassword)
-            AppSettings.Instance.LastPassword = PasswordBox.Password;
     }
 
     private void LoginButton_Click(object sender, RoutedEventArgs e)
@@ -494,6 +500,8 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
     {
         AccountSelectionPanel.Visibility = Visibility.Collapsed;
         ShowUserInfo(); // 显示用户信息而不是登录表单
+        if (IsRememberPassword)
+            PasswordBox.Password = AppSettings.Instance.LastPassword;
     }
 
     // 从账户选择界面注销
