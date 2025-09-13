@@ -1,4 +1,4 @@
-﻿using StudentInfoSystem.Core.Models;
+﻿﻿using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Utils;
 using System.Linq;
 using System.Windows;
@@ -163,7 +163,7 @@ public partial class LoginWindow : Window
             if (RememberMeCheckBox.IsChecked == true)
             {
                 AppSettings.Instance.RememberedAccount = user;
-                
+
             }
             else
             {
@@ -537,9 +537,9 @@ public partial class LoginWindow : Window
         // 检查是否有用户登录
         bool isUserLoggedIn = AppSettings.Instance.RememberedAccount != null;
 
-        if (IsDuringStartup || !isUserLoggedIn)
+        if (IsDuringStartup)
         {
-            // 启动过程中或无用户登录时关闭登录窗口则退出整个应用
+            // 启动过程中关闭登录窗口则退出整个应用
             Application.Current.Shutdown();
         }
         else
@@ -561,6 +561,7 @@ public partial class LoginWindow : Window
             }
             else
             {
+                this.DialogResult = false;
                 Close();
             }
             e.Handled = true;
