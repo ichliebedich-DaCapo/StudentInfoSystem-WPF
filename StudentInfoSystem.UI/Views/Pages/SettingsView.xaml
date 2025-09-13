@@ -200,15 +200,14 @@
                                 <Button Content="重置设置"  Margin="{StaticResource SettingItemMargin}"
                                         Style="{DynamicResource StandardButtonStyle}" Background="{DynamicResource PrimaryHueMidBrush}" Foreground="White"
                                         Command="{Binding ResetSettingsCommand}"/>
-
                                 
-                                <Button Content="导出数据"  Margin="{StaticResource SettingItemMargin}"
-                                        Style="{DynamicResource StandardButtonStyle}" Background="{DynamicResource PrimaryHueMidBrush}" Foreground="White"
-                                        Command="{Binding ExportDataCommand}"/>
+                                <Button Content="导出设置" Margin="{StaticResource SettingItemMargin}"
+                                    Style="{DynamicResource StandardButtonStyle}" Background="{DynamicResource PrimaryHueMidBrush}" Foreground="White"
+                                    Command="{Binding ExportSettingsCommand}"/>
 
-                                <Button Content="导入数据"  Margin="{StaticResource SettingItemMargin}"
-                                        Style="{DynamicResource StandardButtonStyle}" Background="{DynamicResource PrimaryHueMidBrush}" Foreground="White"
-                                        Command="{Binding ImportDataCommand}"/>
+                                                <Button Content="导入设置" Margin="{StaticResource SettingItemMargin}"
+                                    Style="{DynamicResource StandardButtonStyle}" Background="{DynamicResource PrimaryHueMidBrush}" Foreground="White"
+                                    Command="{Binding ImportSettingsCommand}"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
