@@ -70,10 +70,14 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
     private void LoginWindow_Loaded(object sender, RoutedEventArgs e)
     {
 
+        // 启动时如果记住密码，就自动输入账号和密码
         if (IsDuringStartup && IsRememberPassword)
         {
             PasswordBox.Password = AppSettings.Instance.LastPassword;
+            // 恢复上次的登录信息
+            UsernameTextBox.Text = AppSettings.Instance.LastUsername;
         }
+
         // 检查是否有记住的账号
         if (AppSettings.Instance.RememberedAccount != null)
         {
