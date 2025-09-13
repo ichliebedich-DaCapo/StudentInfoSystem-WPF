@@ -108,8 +108,12 @@ public partial class StatisticsViewModel : ObservableObject
     /// <summary>
     /// 刷新统计数据
     /// </summary>
+    // 修改后的 RefreshData 方法
     private void RefreshData()
     {
+        // 保存当前选中的学院
+        var previouslySelectedCollege = SelectedCollege;
+
         // 更新学院对比图表可见性
         IsCollegeComparisonVisible = SelectedCollege == "所有学院";
 
@@ -126,6 +130,26 @@ public partial class StatisticsViewModel : ObservableObject
             (col, yr) => _statisticsService.GetHometownDistribution(col, yr)))
     };
 
+        // 从服务获取所有学院
+        var colleges = _statisticsService.GetCollegeDistribution().Keys;
+        Colleges.Clear();
+        Colleges.Add("所有学院");
+        foreach (var college in colleges.OrderBy(c => c))
+        {
+            Colleges.Add(college);
+        }
+
+        // 恢复之前选中的学院，如果它仍然存在
+        if (previouslySelectedCollege != null && Colleges.Contains(previouslySelectedCollege))
+        {
+            SelectedCollege = previouslySelectedCollege;
+        }
+        else
+        {
+            // 如果之前选中的学院不存在，则默认选择"所有学院"
+            SelectedCollege = "所有学院";
+        }
+
         // 更新学院对比图表
         if (IsCollegeComparisonVisible)
         {
@@ -134,14 +158,6 @@ public partial class StatisticsViewModel : ObservableObject
                     SelectedCollege == "所有学院" ? null : SelectedCollege,
                     SelectedYear)
             );
-        }
-        // 从服务获取所有学院
-        var colleges = _statisticsService.GetCollegeDistribution().Keys;
-        Colleges.Clear();
-        Colleges.Add("所有学院");
-        foreach (var college in colleges.OrderBy(c => c))
-        {
-            Colleges.Add(college);
         }
     }
 
