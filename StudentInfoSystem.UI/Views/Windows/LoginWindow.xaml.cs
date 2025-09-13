@@ -1,6 +1,8 @@
 ﻿﻿using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Utils;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -9,8 +11,13 @@ using System.Windows.Media.Effects;
 
 namespace StudentInfoSystem.UI.Views.Pages;
 
-public partial class LoginWindow : Window
+public partial class LoginWindow : Window, INotifyPropertyChanged
 {
+    public event PropertyChangedEventHandler PropertyChanged;
+    protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
     public event LoginSuccessEventHandler LoginSuccess;
     public delegate void LoginSuccessEventHandler(UserAccount user);
     // 添加字段记录当前登录的用户
@@ -25,8 +32,38 @@ public partial class LoginWindow : Window
     public LoginWindow()
     {
         InitializeComponent();
+        this.DataContext = this; // 设置 DataContext 为自身
         _currentUser = AppSettings.Instance.RememberedAccount;
         Loaded += LoginWindow_Loaded;
+    }
+    // 修改 IsAutoLogin 属性
+    public bool IsAutoLogin
+    {
+        get => AppSettings.Instance.IsAutoLogin;
+        set
+        {
+            if (AppSettings.Instance.IsAutoLogin != value)
+            {
+                AppSettings.Instance.IsAutoLogin = value;
+                OnPropertyChanged();
+                SyncLoginOptions();
+            }
+        }
+    }
+
+    // 同样修改 IsRememberPassword 属性
+    public bool IsRememberPassword
+    {
+        get => AppSettings.Instance.IsRememberPassword;
+        set
+        {
+            if (AppSettings.Instance.IsRememberPassword != value)
+            {
+                AppSettings.Instance.IsRememberPassword = value;
+                OnPropertyChanged();
+                SyncLoginOptions();
+            }
+        }
     }
 
     private void LoginWindow_Loaded(object sender, RoutedEventArgs e)
@@ -41,7 +78,9 @@ public partial class LoginWindow : Window
         {
             // 恢复上次的登录信息
             UsernameTextBox.Text = AppSettings.Instance.LastUsername;
-            PasswordBox.Password = AppSettings.Instance.LastPassword;
+
+            if(IsRememberPassword)
+                PasswordBox.Password = AppSettings.Instance.LastPassword;
 
             // 显示登录表单
             UserInfoPanel.Visibility = Visibility.Collapsed;
@@ -66,8 +105,11 @@ public partial class LoginWindow : Window
             return;
         }
 
-        // 只有当有记住的用户时才显示用户信息
-        if (_currentUser != null)
+        // 获取当前用户（会话用户或记住的用户）
+        var currentUser = _currentUser ?? (AppSettings.Instance.CurrentUser ?? AppSettings.Instance.RememberedAccount);
+
+        // 只有当有用户时才显示用户信息
+        if (currentUser != null)
         {
             // 隐藏登录表单，显示用户信息
             LoginCard.Visibility = Visibility.Collapsed;
@@ -75,16 +117,18 @@ public partial class LoginWindow : Window
             AccountSelectionPanel.Visibility = Visibility.Collapsed;
 
             // 设置用户信息
-            UserNameText.Text = _currentUser.Username;
-            UserEmailText.Text = _currentUser.Email;
+            UserNameText.Text = currentUser.Username;
+            UserEmailText.Text = currentUser.Email;
 
             // 保存最后一次登录信息
-            AppSettings.Instance.LastUsername = _currentUser.Username;
-            AppSettings.Instance.LastPassword = SecurityHelper.SimpleDecrypt(_currentUser.PasswordHash);
+            AppSettings.Instance.LastUsername = currentUser.Username;
+
+            if(IsRememberPassword)
+                AppSettings.Instance.LastPassword = SecurityHelper.SimpleDecrypt(currentUser.PasswordHash);
         }
         else
         {
-            // 没有记住的用户时显示登录表单
+            // 没有用户时显示登录表单
             UserInfoPanel.Visibility = Visibility.Collapsed;
             LoginCard.Visibility = Visibility.Visible;
             AccountSelectionPanel.Visibility = Visibility.Collapsed;
@@ -117,7 +161,8 @@ public partial class LoginWindow : Window
     {
         // 保存当前的登录信息
         AppSettings.Instance.LastUsername = UsernameTextBox.Text;
-        AppSettings.Instance.LastPassword = PasswordBox.Password;
+        if(IsRememberPassword)
+            AppSettings.Instance.LastPassword = PasswordBox.Password;
     }
 
     private void LoginButton_Click(object sender, RoutedEventArgs e)
@@ -159,14 +204,17 @@ public partial class LoginWindow : Window
                 return;
             }
 
+            AppSettings.Instance.RememberedAccount = user;
+
             // 记住密码设置
-            if (RememberMeCheckBox.IsChecked == true)
+            if (IsRememberPassword)
             {
-                AppSettings.Instance.RememberedAccount = user;
+                // 保存最后一次密码输入
+                AppSettings.Instance.LastPassword = PasswordBox.Password;
             }
             else
             {
-                AppSettings.Instance.RememberedAccount = null;
+                AppSettings.Instance.LastPassword = "";
             }
 
             // 设置当前会话用户
@@ -175,7 +223,6 @@ public partial class LoginWindow : Window
 
             // 保存最后一次登录信息
             AppSettings.Instance.LastUsername = username;
-            AppSettings.Instance.LastPassword = password;
 
             // 登录成功后显示用户信息
             LoginSuccess?.Invoke(user);
@@ -480,7 +527,7 @@ public partial class LoginWindow : Window
         // 清除记住的账户
         AppSettings.Instance.RememberedAccount = null;
         // 清除当前会话用户
-        AppSettings.Instance.CurrentUser = null; // 新增这行
+        AppSettings.Instance.CurrentUser = null;
         _currentUser = null;
 
         // 切换到账户选择
@@ -571,4 +618,26 @@ public partial class LoginWindow : Window
         }
         base.OnKeyDown(e);
     }
+    // 在 LoginWindow 类中添加以下方法
+    private void SyncLoginOptions()
+    {
+        // 如果启用自动登录，必须同时启用记住密码
+        if (IsAutoLogin && !IsRememberPassword)
+        {
+            IsRememberPassword = true;
+            RememberMeCheckBox.IsChecked = true;
+        }
+    }
+
+    // 在 AutoLoginCheckBox 的 Checked 和 Unchecked 事件处理程序中调用
+    private void AutoLoginCheckBox_Checked(object sender, RoutedEventArgs e)
+    {
+        SyncLoginOptions();
+    }
+
+    private void AutoLoginCheckBox_Unchecked(object sender, RoutedEventArgs e)
+    {
+        // 取消自动登录时，不需要强制取消记住密码
+    }
+
 }

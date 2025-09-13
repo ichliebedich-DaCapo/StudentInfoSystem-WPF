@@ -84,7 +84,10 @@ public partial class TitleBar : UserControl
     private void AvatarButton_Click(object sender, RoutedEventArgs e)
     {
         // 检查是否已登录（当前会话用户或记住的用户）
-        if (AppSettings.Instance.CurrentUser != null || AppSettings.Instance.RememberedAccount != null)
+        bool isLoggedIn = AppSettings.Instance.CurrentUser != null ||
+                         AppSettings.Instance.RememberedAccount != null;
+
+        if (isLoggedIn)
         {
             // 已登录，显示用户信息卡片
             ShowUserInfoDialog();

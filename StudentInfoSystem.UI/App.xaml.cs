@@ -63,16 +63,24 @@ public partial class App : Application
 
                 // 立即关闭启动窗口
                 splashScreen.Close();
-
-                // 检查是否已登录
-                if (AppSettings.Instance.RememberedAccount != null)
+                // 增强的自动登录检查
+                if (AppSettings.Instance.IsAutoLogin &&
+                    AppSettings.Instance.RememberedAccount != null)
                 {
-                    // 已登录，直接显示主窗口
+                    // 设置当前用户
+                    AppSettings.Instance.CurrentUser = AppSettings.Instance.RememberedAccount;
                     ShowMainWindowImmediately();
+                }
+                else if (AppSettings.Instance.IsAutoLogin &&
+                         AppSettings.Instance.RememberedAccount == null)
+                {
+                    // 自动登录启用但没有记住的账户，显示警告
+                    MessageBox.Show("自动登录已启用但未找到保存的账户信息，请重新登录",
+                                   "自动登录失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    ShowLoginWindowDuringStartup();
                 }
                 else
                 {
-                    // 未登录，显示登录窗口（标记为启动过程）
                     ShowLoginWindowDuringStartup();
                 }
             }

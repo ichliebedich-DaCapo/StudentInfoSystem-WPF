@@ -226,6 +226,12 @@ public class AppSettings : INotifyPropertyChanged
         get => SecurityHelper.SimpleDecrypt(_lastPassword);
         set => SetField(ref _lastPassword, SecurityHelper.SimpleEncrypt(value));
     }
+    private bool _isRememberPassword = false;
+    public bool IsRememberPassword
+    {
+        get => _isRememberPassword;
+        set => SetField(ref _isRememberPassword, value);
+    }
 
     private UserAccount _rememberedAccount;
     public UserAccount RememberedAccount
@@ -262,5 +268,12 @@ public class AppSettings : INotifyPropertyChanged
 
             SetField(ref _rememberedAccount, encryptedAccount);
         }
+    }
+
+    private bool _isAutoLogin = false;
+    public bool IsAutoLogin
+    {
+        get => _isAutoLogin;
+        set => SetField(ref _isAutoLogin, value);
     }
 }
