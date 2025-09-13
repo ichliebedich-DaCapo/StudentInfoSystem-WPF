@@ -7,6 +7,8 @@ namespace StudentInfoSystem.UI.Views.Dialogs
 {
     public partial class MessageDialog : Window
     {
+        private DispatcherTimer _autoCloseTimer;
+
         public string Message
         {
             get => MessageText.Text;
@@ -86,7 +88,6 @@ namespace StudentInfoSystem.UI.Views.Dialogs
         private static void ShowMessage(string message, string title, string iconText,
                                         Brush iconBrush, Window owner, int autoCloseSeconds)
         {
-            // 确保在UI线程上创建对话框
             Application.Current.Dispatcher.Invoke(() =>
             {
                 var dialog = new MessageDialog
@@ -102,22 +103,41 @@ namespace StudentInfoSystem.UI.Views.Dialogs
                 // 设置自动关闭定时器
                 if (autoCloseSeconds > 0)
                 {
-                    var timer = new DispatcherTimer
-                    {
-                        Interval = TimeSpan.FromSeconds(autoCloseSeconds)
-                    };
-
-                    timer.Tick += (s, e) =>
-                    {
-                        timer.Stop();
-                        dialog.DialogResult = true;
-                    };
-
-                    timer.Start();
+                    dialog.SetupAutoClose(autoCloseSeconds);
                 }
 
+                // 使用ShowDialog而不是Show，确保模态行为
                 dialog.ShowDialog();
             });
+        }
+
+        // 设置自动关闭
+        private void SetupAutoClose(int seconds)
+        {
+            _autoCloseTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(seconds)
+            };
+
+            _autoCloseTimer.Tick += (s, e) =>
+            {
+                _autoCloseTimer.Stop();
+                DialogResult = true;
+                Close();
+            };
+
+            _autoCloseTimer.Start();
+        }
+
+        // 重写OnClosed方法确保清理资源
+        protected override void OnClosed(EventArgs e)
+        {
+            if (_autoCloseTimer != null)
+            {
+                _autoCloseTimer.Stop();
+                _autoCloseTimer = null;
+            }
+            base.OnClosed(e);
         }
 
         // 辅助方法：从资源获取笔刷

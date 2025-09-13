@@ -1,11 +1,15 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace StudentInfoSystem.UI.Views.Dialogs
 {
     public partial class ProgressDialog : Window
     {
+        private bool _isCompleted = false;
+        private DispatcherTimer _autoCloseTimer;
+
         public string Message
         {
             get => MessageText.Text;
@@ -24,20 +28,26 @@ namespace StudentInfoSystem.UI.Views.Dialogs
         {
             InitializeComponent();
             Closing += OnClosing;
+            Topmost = true; // 确保对话框在顶层
         }
-        public void Close()
+
+        public new void Close()
         {
-            Dispatcher.Invoke(() =>
+            // 确保在UI线程上执行关闭操作
+            if (Dispatcher.CheckAccess())
             {
-                if (IsLoaded)
-                    base.Close();
-            });
+                base.Close();
+            }
+            else
+            {
+                Dispatcher.Invoke(() => base.Close());
+            }
         }
 
         private void OnClosing(object sender, CancelEventArgs e)
         {
-            // 防止用户点击关闭按钮关闭对话框
-            if (!CanCancel)
+            // 只有在未完成且不允许取消时阻止关闭
+            if (!_isCompleted && !CanCancel)
             {
                 e.Cancel = true;
             }
@@ -63,6 +73,9 @@ namespace StudentInfoSystem.UI.Views.Dialogs
             {
                 dialog.Owner = owner;
                 dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+                // 设置主窗口不可交互
+                owner.IsEnabled = false;
             }
             else
             {
@@ -78,6 +91,8 @@ namespace StudentInfoSystem.UI.Views.Dialogs
         {
             Dispatcher.Invoke(() =>
             {
+                _isCompleted = true;
+
                 // 切换到完成状态
                 ProgressBarControl.Style = null;
                 ProgressBarControl.Value = 100;
@@ -86,19 +101,8 @@ namespace StudentInfoSystem.UI.Views.Dialogs
                 Message = successMessage;
                 CancelButton.Visibility = Visibility.Collapsed;
 
-                // 2秒后自动关闭
-                var timer = new System.Windows.Threading.DispatcherTimer
-                {
-                    Interval = TimeSpan.FromSeconds(2)
-                };
-
-                timer.Tick += (s, e) =>
-                {
-                    timer.Stop();
-                    Close();
-                };
-
-                timer.Start();
+                // 使用统一的定时器关闭方法
+                StartAutoCloseTimer(1, successMessage); // 缩短为1秒
             });
         }
 
@@ -107,6 +111,8 @@ namespace StudentInfoSystem.UI.Views.Dialogs
         {
             Dispatcher.Invoke(() =>
             {
+                _isCompleted = true;
+
                 // 切换到错误状态
                 ProgressBarControl.Style = null;
                 ProgressBarControl.Foreground = System.Windows.Media.Brushes.Red;
@@ -115,20 +121,61 @@ namespace StudentInfoSystem.UI.Views.Dialogs
                 Message = errorMessage;
                 CancelButton.Visibility = Visibility.Collapsed;
 
-                // 5秒后自动关闭
-                var timer = new System.Windows.Threading.DispatcherTimer
-                {
-                    Interval = TimeSpan.FromSeconds(5)
-                };
-
-                timer.Tick += (s, e) =>
-                {
-                    timer.Stop();
-                    Close();
-                };
-
-                timer.Start();
+                // 使用统一的定时器关闭方法
+                StartAutoCloseTimer(3, errorMessage); // 缩短为3秒
             });
+        }
+
+        // 统一的定时器关闭方法
+        private void StartAutoCloseTimer(int seconds, string message)
+        {
+            // 清理现有定时器
+            if (_autoCloseTimer != null)
+            {
+                _autoCloseTimer.Stop();
+                _autoCloseTimer = null;
+            }
+
+            _autoCloseTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(seconds)
+            };
+
+            _autoCloseTimer.Tick += (s, e) =>
+            {
+                _autoCloseTimer.Stop();
+                _autoCloseTimer = null;
+
+                // 恢复主窗口交互状态
+                if (Owner != null)
+                {
+                    Owner.IsEnabled = true;
+                    Owner.Activate(); // 确保主窗口获得焦点
+                }
+
+                Close();
+            };
+
+            _autoCloseTimer.Start();
+        }
+
+        // 确保窗口关闭时清理资源
+        protected override void OnClosed(EventArgs e)
+        {
+            if (_autoCloseTimer != null)
+            {
+                _autoCloseTimer.Stop();
+                _autoCloseTimer = null;
+            }
+
+            // 确保恢复主窗口状态
+            if (Owner != null && !Owner.IsEnabled)
+            {
+                Owner.IsEnabled = true;
+                Owner.Activate(); // 确保主窗口获得焦点
+            }
+
+            base.OnClosed(e);
         }
     }
 }

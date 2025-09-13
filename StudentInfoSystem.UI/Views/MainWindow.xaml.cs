@@ -73,12 +73,13 @@ public partial class MainWindow : Window
             progressDialog.CancelRequested += (s, e) =>
             {
                 progressDialog.ReportError("导出操作已取消");
+
                 // 使用带自动关闭的消息对话框
-                MessageDialog.ShowWarning(
+                MessageDialog.ShowSuccess(
                     message: "导出操作已取消",
                     title: "操作取消",
                     owner: this,
-                    autoCloseSeconds: 3
+                    autoCloseSeconds: 2
                 );
             };
 
@@ -92,17 +93,21 @@ public partial class MainWindow : Window
             // 完成导出操作（会自动关闭进度对话框）
             progressDialog.Complete($"数据库已成功导出为 {args.Format} 格式!");
 
-            // 显示成功消息（3秒后自动关闭）
+            // 显示成功消息（2秒后自动关闭）
             MessageDialog.ShowSuccess(
                 message: $"数据库已成功导出为 {args.Format} 格式!",
                 title: "导出成功",
                 owner: this,
-                autoCloseSeconds: 3
+                autoCloseSeconds: 2
             );
 
             // 提供打开文件夹选项
-            if (MessageBox.Show("是否打开包含导出文件的文件夹?", "导出完成",
-                MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            var result = await Dispatcher.InvokeAsync(() =>
+                MessageBox.Show("是否打开包含导出文件的文件夹?", "导出完成",
+                MessageBoxButton.YesNo, MessageBoxImage.Question)
+            );
+
+            if (result == MessageBoxResult.Yes)
             {
                 try
                 {
@@ -115,27 +120,39 @@ public partial class MainWindow : Window
                         message: $"无法打开文件夹:\n{ex.Message}",
                         title: "错误",
                         owner: this,
-                        autoCloseSeconds: 5
+                        autoCloseSeconds: 3
                     );
                 }
             }
         }
         catch (Exception ex)
         {
-            // 错误处理
             progressDialog?.ReportError($"导出失败: {ex.Message}");
-            // 错误消息自动关闭
+
+            // 显示错误消息（3秒后自动关闭）
             MessageDialog.ShowError(
                 message: $"导出过程中发生错误:\n{ex.Message}",
                 title: "导出失败",
                 owner: this,
-                autoCloseSeconds: 5
+                autoCloseSeconds: 3
             );
         }
         finally
         {
-            // 确保进度对话框关闭
-            progressDialog?.Close();
+            // 安全后备 - 确保进度对话框关闭
+            if (progressDialog != null && progressDialog.IsLoaded)
+            {
+                // 确保恢复主窗口状态
+                this.IsEnabled = true;
+                this.Activate();
+
+                // 等待一小段时间让自动关闭生效
+                await Task.Delay(100);
+                if (progressDialog.IsLoaded)
+                {
+                    progressDialog.Close();
+                }
+            }
         }
     }
     private void OnAppSettingsChanged(object sender, PropertyChangedEventArgs e)
