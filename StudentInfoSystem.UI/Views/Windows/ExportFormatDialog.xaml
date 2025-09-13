@@ -1,34 +1,236 @@
-﻿<!-- ExportFormatDialog.xaml -->
-<Window x:Class="StudentInfoSystem.UI.Views.Windows.ExportFormatDialog"
+﻿<Window x:Class="StudentInfoSystem.UI.Views.Windows.ExportFormatDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="选择导出格式" Height="300" Width="400"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:StudentInfoSystem.UI.Views.Windows"
+        mc:Ignorable="d"
+        Title="选择导出格式" 
+        Height="450" 
+        Width="400"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize">
-    <Grid Margin="10">
+        ResizeMode="NoResize"
+        Background="#FFF0F0F0">
+
+    <Window.Resources>
+        <!-- 定义颜色 -->
+        <Color x:Key="PrimaryColor">#FF3A9EFD</Color>
+        <Color x:Key="PrimaryLightColor">#FFE6F2FF</Color>
+        <Color x:Key="AccentColor">#FF4CAF50</Color>
+        <Color x:Key="TextColor">#FF333333</Color>
+        <Color x:Key="LightTextColor">#FFFFFFFF</Color>
+        <Color x:Key="BorderColor">#FFCCCCCC</Color>
+        <Color x:Key="CardBackground">#FFFFFFFF</Color>
+
+        <!-- 定义笔刷 -->
+        <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}"/>
+        <SolidColorBrush x:Key="PrimaryLightBrush" Color="{StaticResource PrimaryLightColor}"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
+        <SolidColorBrush x:Key="TextBrush" Color="{StaticResource TextColor}"/>
+        <SolidColorBrush x:Key="LightTextBrush" Color="{StaticResource LightTextColor}"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}"/>
+        <SolidColorBrush x:Key="CardBackgroundBrush" Color="{StaticResource CardBackground}"/>
+
+        <!-- 按钮样式 -->
+        <Style x:Key="StandardButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource LightTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ContentPresenter x:Name="contentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#FF2B8BFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#FF1A7AE5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource StandardButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource LightTextBrush}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FF43C043"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#FF369936"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="FlatButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ContentPresenter x:Name="contentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#20000000"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#40000000"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 图标样式 -->
+        <Style x:Key="IconStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="15">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="请选择数据库导出格式:" 
-                   FontSize="16" Margin="0,0,0,10"/>
-
-        <StackPanel Grid.Row="1" Orientation="Vertical" Margin="10">
-            <Button Content="SQLite 数据库" Tag="SQLite" Click="FormatButton_Click" 
-                    Margin="0,5" Height="30"/>
-            <Button Content="SQL Server 脚本" Tag="SQLServer" Click="FormatButton_Click" 
-                    Margin="0,5" Height="30"/>
-            <Button Content="MySQL 脚本" Tag="MySQL" Click="FormatButton_Click" 
-                    Margin="0,5" Height="30"/>
-            <Button Content="CSV 文件" Tag="CSV" Click="FormatButton_Click" 
-                    Margin="0,5" Height="30"/>
-            <Button Content="JSON 文件" Tag="JSON" Click="FormatButton_Click" 
-                    Margin="0,5" Height="30"/>
+        <!-- 标题区域 -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15">
+            <TextBlock Style="{StaticResource IconStyle}" Text="&#xE9A2;"/>
+            <TextBlock Text="选择导出格式" 
+                       FontSize="18" 
+                       FontWeight="Bold"
+                       VerticalAlignment="Center"
+                       Foreground="{StaticResource TextBrush}"/>
         </StackPanel>
 
-        <Button Grid.Row="2" Content="取消" Click="CancelButton_Click" 
-                HorizontalAlignment="Right" Width="80" Margin="0,10,0,0"/>
+        <!-- 格式选择区域 -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- SQLite 选项 -->
+                <Button x:Name="SQLiteButton"
+                        Click="SQLiteButton_Click"
+                        Style="{StaticResource AccentButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource IconStyle}" Text="&#xE7C3;"/>
+                        <TextBlock Text="SQLite 数据库" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- SQL Server 选项 -->
+                <Button x:Name="SQLServerButton"
+                        Click="SQLServerButton_Click"
+                        Style="{StaticResource StandardButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource IconStyle}" Text="&#xE9D9;"/>
+                        <TextBlock Text="SQL Server 脚本" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- MySQL 选项 -->
+                <Button x:Name="MySQLButton"
+                        Click="MySQLButton_Click"
+                        Style="{StaticResource StandardButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource IconStyle}" Text="&#xE7C3;"/>
+                        <TextBlock Text="MySQL 脚本" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- CSV 选项 -->
+                <Button x:Name="CSVButton"
+                        Click="CSVButton_Click"
+                        Style="{StaticResource StandardButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource IconStyle}" Text="&#xE70D;"/>
+                        <TextBlock Text="CSV 文件" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- JSON 选项 -->
+                <Button x:Name="JSONButton"
+                        Click="JSONButton_Click"
+                        Style="{StaticResource StandardButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource IconStyle}" Text="&#xE943;"/>
+                        <TextBlock Text="JSON 文件" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- 格式说明 -->
+                <Border Margin="10" 
+                        Padding="15" 
+                        CornerRadius="5"
+                        Background="{StaticResource CardBackgroundBrush}"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1">
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextBrush}">
+                        <Run Text="提示："/>
+                        <LineBreak/>
+                        <Run Text="• SQLite 格式导出完整的数据库文件"/>
+                        <LineBreak/>
+                        <Run Text="• SQL Server/MySQL 导出为SQL脚本文件"/>
+                        <LineBreak/>
+                        <Run Text="• CSV/JSON 导出为文本文件"/>
+                    </TextBlock>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 底部按钮区域 -->
+        <StackPanel Grid.Row="2" 
+                    Orientation="Horizontal" 
+                    HorizontalAlignment="Right"
+                    Margin="0,15,0,0">
+            <Button x:Name="CancelButton"
+                    Content="取消"
+                    Style="{StaticResource FlatButtonStyle}"
+                    Click="CancelButton_Click"/>
+        </StackPanel>
     </Grid>
 </Window>
