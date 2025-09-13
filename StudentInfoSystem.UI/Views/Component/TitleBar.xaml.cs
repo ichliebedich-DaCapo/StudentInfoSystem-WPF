@@ -124,7 +124,6 @@ public partial class TitleBar : UserControl
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
 
-
         // 显示账户选择而不是直接显示登录窗口
         if (AppSettings.Instance.UserAccounts.Count > 0)
         {
@@ -135,6 +134,7 @@ public partial class TitleBar : UserControl
             loginWindow.ShowDialog();
         }
     }
+
 
     // 添加菜单事件处理
     private void MenuItem_Exit_Click(object sender, RoutedEventArgs e)

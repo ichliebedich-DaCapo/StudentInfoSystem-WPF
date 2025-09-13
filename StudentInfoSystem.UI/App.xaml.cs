@@ -126,16 +126,17 @@ public partial class App : Application
         Dispatcher.Invoke(() =>
         {
             var loginWindow = new LoginWindow { IsDuringStartup = true };
+            bool loginSuccess = false; // 添加局部变量记录登录是否成功
             loginWindow.LoginSuccess += (user) =>
             {
-                // 登录成功后立即显示主窗口
+                loginSuccess = true; // 标记登录成功
                 loginWindow.Close();
                 ShowMainWindowImmediately();
             };
             loginWindow.Closed += (s, e) =>
             {
-                // 如果窗口被关闭但没有登录，检查是否需要退出应用
-                if (AppSettings.Instance.RememberedAccount == null && loginWindow.IsDuringStartup)
+                // 只有在非登录成功关闭、没有记住账户且是启动过程时才退出应用
+                if (!loginSuccess && AppSettings.Instance.RememberedAccount == null && loginWindow.IsDuringStartup)
                 {
                     Application.Current.Shutdown();
                 }
