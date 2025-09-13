@@ -119,12 +119,13 @@
 
                     <!-- 性别 -->
                     <TextBlock Text="性别*" Foreground="{DynamicResource BodyForeground}" Margin="0,10,0,0"/>
-                    <ComboBox SelectedIndex="{Binding SelectedGender}" 
+                    <ComboBox SelectedValue="{Binding SelectedGender}" 
+                          SelectedValuePath="Tag"
                           Style="{DynamicResource ModernComboBoxStyle}"
                           Background="{DynamicResource GlassBrush}"
-                              ToolTip="点击该框使用鼠标滚轮滚动即可选择性别">
-                        <ComboBoxItem Content="男"/>
-                        <ComboBoxItem Content="女"/>
+                          ToolTip="点击选择性别">
+                        <ComboBoxItem Content="男" Tag="{x:Static enums:Gender.Male}"/>
+                        <ComboBoxItem Content="女" Tag="{x:Static enums:Gender.Female}"/>
                     </ComboBox>
 
                     <!-- 学院 -->
