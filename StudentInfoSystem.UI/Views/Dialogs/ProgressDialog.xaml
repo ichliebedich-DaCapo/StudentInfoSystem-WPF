@@ -1,0 +1,122 @@
+﻿<Window x:Class="StudentInfoSystem.UI.Views.Dialogs.ProgressDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:StudentInfoSystem.UI.Views.Dialogs"
+        mc:Ignorable="d"
+        Title="{Binding Title, RelativeSource={RelativeSource Self}}"
+        Height="200" 
+        Width="500"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#FFF0F0F0"
+        ShowInTaskbar="False"
+        Topmost="True">
+
+    <Window.Resources>
+        <!-- 颜色定义 -->
+        <Color x:Key="PrimaryColor">#FF3A9EFD</Color>
+        <Color x:Key="TextColor">#FF333333</Color>
+        <Color x:Key="CardBackground">#FFFFFFFF</Color>
+
+        <!-- 笔刷定义 -->
+        <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}"/>
+        <SolidColorBrush x:Key="TextBrush" Color="{StaticResource TextColor}"/>
+        <SolidColorBrush x:Key="CardBackgroundBrush" Color="{StaticResource CardBackground}"/>
+
+        <!-- 进度条样式 -->
+        <Style x:Key="ModernProgressBarStyle" TargetType="ProgressBar">
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="Background" Value="#FFE0E0E0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" 
+                                    Background="{TemplateBinding Background}" 
+                                    CornerRadius="10"/>
+                            <Border x:Name="PART_Indicator" 
+                                    Background="{TemplateBinding Foreground}" 
+                                    CornerRadius="10"
+                                    HorizontalAlignment="Left"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsIndeterminate" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 动画进度条 -->
+        <Style x:Key="AnimatedProgressBarStyle" TargetType="ProgressBar" BasedOn="{StaticResource ModernProgressBarStyle}">
+            <Setter Property="IsIndeterminate" Value="True"/>
+            <Style.Triggers>
+                <Trigger Property="IsIndeterminate" Value="True">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ProgressBar">
+                                <Grid>
+                                    <Border x:Name="PART_Track" 
+                                            Background="{TemplateBinding Background}" 
+                                            CornerRadius="10"/>
+                                    <Border x:Name="PART_Indicator" 
+                                            Background="{TemplateBinding Foreground}" 
+                                            CornerRadius="10"
+                                            Width="100"
+                                            HorizontalAlignment="Left">
+                                        <Border.RenderTransform>
+                                            <TranslateTransform X="0" Y="0"/>
+                                        </Border.RenderTransform>
+                                        <Border.Triggers>
+                                            <EventTrigger RoutedEvent="Loaded">
+                                                <BeginStoryboard>
+                                                    <Storyboard RepeatBehavior="Forever">
+                                                        <DoubleAnimation
+                                                            Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                            From="0" To="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ProgressBar}}"
+                                                            Duration="0:0:2"
+                                                            AutoReverse="True"/>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </EventTrigger>
+                                        </Border.Triggers>
+                                    </Border>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <StackPanel VerticalAlignment="Center">
+            <!-- 消息文本 -->
+            <TextBlock x:Name="MessageText" 
+                       TextAlignment="Center"
+                       FontSize="16"
+                       Margin="0,0,0,20"
+                       Foreground="{StaticResource TextBrush}"/>
+
+            <!-- 进度条 -->
+            <ProgressBar x:Name="ProgressBarControl"
+                         Style="{StaticResource AnimatedProgressBarStyle}"/>
+
+            <!-- 取消按钮 -->
+            <Button x:Name="CancelButton"
+                    Content="取消"
+                    HorizontalAlignment="Center"
+                    Width="120"
+                    Visibility="Collapsed"
+                    Click="CancelButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,9 +1,12 @@
 ﻿using MaterialDesignThemes.Wpf;
 using Microsoft.Win32;
+using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.Views;
+using StudentInfoSystem.UI.Views.Dialogs;
 using StudentInfoSystem.UI.Views.Pages;
+using StudentInfoSystem.UI.Views.Windows;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -210,4 +213,56 @@ public partial class TitleBar : UserControl
     // 用于传递字符串参数的事件处理器
     public delegate void RoutedEventHandler<T>(object sender, T e);
 
+
+    private void MenuItem_ExportDatabase_Click(object sender, RoutedEventArgs e)
+    {
+        // 创建导出格式选择对话框
+        var exportDialog = new ExportFormatDialog();
+
+        if (exportDialog.ShowDialog() == true && exportDialog.SelectedFormat != null)
+        {
+            // 弹出保存文件对话框
+            SaveFileDialog saveFileDialog = new SaveFileDialog
+            {
+                Filter = GetExportFilter(exportDialog.SelectedFormat.Value),
+                DefaultExt = GetDefaultExtension(exportDialog.SelectedFormat.Value),
+                FileName = $"StudentDatabase_{DateTime.Now:yyyyMMdd_HHmmss}"
+            };
+
+            if (saveFileDialog.ShowDialog() == true)
+            {
+                // 触发导出事件
+                DatabaseExportRequested?.Invoke(this, (saveFileDialog.FileName, exportDialog.SelectedFormat.Value));
+            }
+        }
+    }
+
+    private string GetExportFilter(ExportFormat format)
+    {
+        return format switch
+        {
+            ExportFormat.SQLite => "SQLite数据库文件 (*.db)|*.db|所有文件 (*.*)|*.*",
+            ExportFormat.SQLServer => "SQL Server脚本 (*.sql)|*.sql|所有文件 (*.*)|*.*",
+            ExportFormat.MySQL => "MySQL脚本 (*.sql)|*.sql|所有文件 (*.*)|*.*",
+            ExportFormat.CSV => "CSV文件 (*.csv)|*.csv|所有文件 (*.*)|*.*",
+            ExportFormat.JSON => "JSON文件 (*.json)|*.json|所有文件 (*.*)|*.*",
+            _ => "所有文件 (*.*)|*.*"
+        };
+    }
+
+    private string GetDefaultExtension(ExportFormat format)
+    {
+        return format switch
+        {
+            ExportFormat.SQLite => ".db",
+            ExportFormat.SQLServer => ".sql",
+            ExportFormat.MySQL => ".sql",
+            ExportFormat.CSV => ".csv",
+            ExportFormat.JSON => ".json",
+            _ => ".txt"
+        };
+    }
+
+    // 添加数据库导出请求事件
+    public event EventHandler<(string FilePath, ExportFormat Format)> DatabaseExportRequested;
 }
