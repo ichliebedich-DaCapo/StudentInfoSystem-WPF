@@ -7,7 +7,15 @@ using System.Threading.Tasks;
 using StudentInfoSystem.Core.Models.Enums;
 
 namespace StudentInfoSystem.Core.Interfaces;
-
+// 添加导出格式枚举
+public enum ExportFormat
+{
+    SQLite,
+    SQLServer,
+    MySQL,
+    CSV,
+    JSON
+}
 
 /// <summary>
 /// 学生信息业务接口
@@ -23,7 +31,13 @@ public interface IStudentService
 
     // 删除所有学生信息，也需要知道文件路径
     void DeleteStudents(string filePath);
-    
+
+    /// <summary>
+    /// 导出数据库为指定格式
+    /// </summary>
+    /// <param name="filePath">导出文件路径</param>
+    /// <param name="format">导出格式</param>
+    void ExportDatabase(string filePath, ExportFormat format);
 
     /// <summary>
     /// 获取所有学生信息

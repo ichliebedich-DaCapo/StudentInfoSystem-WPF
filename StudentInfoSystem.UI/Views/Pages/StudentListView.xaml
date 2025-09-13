@@ -349,6 +349,18 @@
 
                 <Button Content="添加学生" Command="{Binding AddStudentCommand}"
                         Style="{DynamicResource StandardButtonStyle}"/>
+
+
+                <!-- 添加导出控件 -->
+                <Separator/>
+                <TextBlock Text="导出格式:" VerticalAlignment="Center" Margin="50,0,0,0"/>
+                <ComboBox ItemsSource="{Binding ExportFormats}" 
+                      SelectedItem="{Binding SelectedExportFormat}" 
+                      DisplayMemberPath="DisplayName"
+                      Width="120"/>
+                <Button Content="导出数据库" 
+                    Command="{Binding ExportDatabaseCommand}"
+                    Margin="5,0" Padding="10,3"/>
             </StackPanel>
 
             <!-- 排序区域 -->

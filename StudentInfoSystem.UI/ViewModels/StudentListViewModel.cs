@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Win32;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
@@ -531,5 +532,64 @@ public partial class StudentListViewModel : ObservableObject
         //}
     }
 
+
+    [ObservableProperty]
+    private ExportFormat _selectedExportFormat = ExportFormat.SQLite;
+
+    public List<ExportFormat> ExportFormats { get; } = Enum.GetValues(typeof(ExportFormat)).Cast<ExportFormat>().ToList();
+
+    [RelayCommand]
+    private async Task ExportDatabase()
+    {
+        var saveFileDialog = new SaveFileDialog
+        {
+            Filter = GetExportFilter(SelectedExportFormat),
+            DefaultExt = GetDefaultExtension(SelectedExportFormat),
+            FileName = $"students_export_{DateTime.Now:yyyyMMdd_HHmmss}"
+        };
+
+        if (saveFileDialog.ShowDialog() == true)
+        {
+            try
+            {
+                StartOperation();
+                await Task.Run(() => _studentService.ExportDatabase(saveFileDialog.FileName, SelectedExportFormat));
+                MessageBox.Show($"数据库已成功导出为 {SelectedExportFormat} 格式!", "导出成功", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"导出失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                EndOperation();
+            }
+        }
+    }
+    private string GetExportFilter(ExportFormat format)
+    {
+        return format switch
+        {
+            ExportFormat.SQLite => "SQLite数据库文件 (*.db)|*.db|所有文件 (*.*)|*.*",
+            ExportFormat.SQLServer => "SQL Server脚本 (*.sql)|*.sql|所有文件 (*.*)|*.*",
+            ExportFormat.MySQL => "MySQL脚本 (*.sql)|*.sql|所有文件 (*.*)|*.*",
+            ExportFormat.CSV => "CSV文件 (*.csv)|*.csv|所有文件 (*.*)|*.*",
+            ExportFormat.JSON => "JSON文件 (*.json)|*.json|所有文件 (*.*)|*.*",
+            _ => "所有文件 (*.*)|*.*"
+        };
+    }
+
+    private string GetDefaultExtension(ExportFormat format)
+    {
+        return format switch
+        {
+            ExportFormat.SQLite => ".db",
+            ExportFormat.SQLServer => ".sql",
+            ExportFormat.MySQL => ".sql",
+            ExportFormat.CSV => ".csv",
+            ExportFormat.JSON => ".json",
+            _ => ".txt"
+        };
+    }
 
 }
