@@ -135,15 +135,10 @@ public static class JsonData
         try
         {
             var directory = Path.GetDirectoryName(filePath);
-
-            // 添加空值检查 - 修复警告2
-            if (string.IsNullOrWhiteSpace(directory))
+            if (!string.IsNullOrWhiteSpace(directory))
             {
-                throw new InvalidOperationException($"无法从路径 '{filePath}' 获取有效的目录名");
+                Directory.CreateDirectory(directory);
             }
-
-            // 确保目录存在
-            Directory.CreateDirectory(directory); // 现在 directory 不可能为 null
 
             var json = JsonSerializer.Serialize(settings, _jsonOptions);
             File.WriteAllText(filePath, json, Encoding.UTF8);
