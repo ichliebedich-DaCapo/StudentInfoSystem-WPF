@@ -1,9 +1,13 @@
 ﻿using ControlzEx.Theming;
+using Microsoft.Extensions.DependencyInjection;
 using Serilog;
+using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.UI.Services;
 using StudentInfoSystem.UI.ViewModels;
+using StudentInfoSystem.UI.Views.Component;
 using StudentInfoSystem.UI.Views.Pages;
+using StudentInfoSystem.UI.Views.Windows;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
@@ -44,6 +48,29 @@ public partial class MainWindow : Window
         // ************************ 后置初始化 ************************
         // 监听设置变化
         AppSettings.Instance.PropertyChanged += OnAppSettingsChanged;
+
+        // 订阅导出数据库事件
+        // 订阅TitleBar的导出事件
+        AppTitleBar.DatabaseExportRequested += TitleBar_DatabaseExportRequested;
+    }
+    private async void TitleBar_DatabaseExportRequested(object sender, (string FilePath, ExportFormat Format) args)
+    {
+        try
+        {
+            // 获取StudentService实例
+            var studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
+
+            // 执行导出
+            await Task.Run(() => studentService.ExportDatabase(args.FilePath, args.Format));
+
+            MessageBox.Show($"数据库已成功导出为 {args.Format} 格式!", "导出成功",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"导出失败: {ex.Message}", "错误",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
     private void OnAppSettingsChanged(object sender, PropertyChangedEventArgs e)
     {
