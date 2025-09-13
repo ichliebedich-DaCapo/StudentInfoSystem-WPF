@@ -14,7 +14,7 @@ public partial class LoginWindow : Window
     public event LoginSuccessEventHandler LoginSuccess;
     public delegate void LoginSuccessEventHandler(UserAccount user);
     // 添加字段记录当前登录的用户
-    private UserAccount _currentUser;
+    public UserAccount _currentUser;
     // 添加属性标识是否在启动过程中
     public bool IsDuringStartup { get; set; } = true;
 
@@ -163,12 +163,14 @@ public partial class LoginWindow : Window
             if (RememberMeCheckBox.IsChecked == true)
             {
                 AppSettings.Instance.RememberedAccount = user;
-
             }
             else
             {
                 AppSettings.Instance.RememberedAccount = null;
             }
+
+            // 设置当前会话用户
+            AppSettings.Instance.CurrentUser = user; // 新增这行
             _currentUser = user;
 
             // 保存最后一次登录信息
@@ -477,6 +479,8 @@ public partial class LoginWindow : Window
     {
         // 清除记住的账户
         AppSettings.Instance.RememberedAccount = null;
+        // 清除当前会话用户
+        AppSettings.Instance.CurrentUser = null; // 新增这行
         _currentUser = null;
 
         // 切换到账户选择
@@ -486,7 +490,6 @@ public partial class LoginWindow : Window
         // 触发注销事件
         LoginSuccess?.Invoke(null);
     }
-
     // 切换账户按钮事件处理
     private void SwitchToLoginButton_Click(object sender, RoutedEventArgs e)
     {

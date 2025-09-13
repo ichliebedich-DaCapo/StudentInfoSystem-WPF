@@ -81,6 +81,15 @@ public class AppSettings : INotifyPropertyChanged
     // 支持任意类型的数据存储
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+
+    // 在 AppSettings 类中添加以下属性
+    private UserAccount _currentUser;
+    [JsonIgnore]
+    public UserAccount CurrentUser
+    {
+        get => _currentUser;
+        set => SetField(ref _currentUser, value);
+    }
     // ===================================== 设置 ======================================
 
     private bool _isDarkTheme = true;
