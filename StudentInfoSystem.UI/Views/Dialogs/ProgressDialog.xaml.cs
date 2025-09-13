@@ -31,9 +31,15 @@ namespace StudentInfoSystem.UI.Views.Dialogs
             Topmost = true; // 确保对话框在顶层
         }
 
+        // 添加新的构造函数重载，确保位置正确
+        public ProgressDialog(Window owner) : this()
+        {
+            Owner = owner;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        }
+
         public new void Close()
         {
-            // 确保在UI线程上执行关闭操作
             if (Dispatcher.CheckAccess())
             {
                 base.Close();
@@ -46,7 +52,6 @@ namespace StudentInfoSystem.UI.Views.Dialogs
 
         private void OnClosing(object sender, CancelEventArgs e)
         {
-            // 只有在未完成且不允许取消时阻止关闭
             if (!_isCompleted && !CanCancel)
             {
                 e.Cancel = true;
@@ -62,28 +67,55 @@ namespace StudentInfoSystem.UI.Views.Dialogs
         // 静态方法用于创建和显示进度对话框
         public static ProgressDialog Show(string title, string message, bool canCancel = false, Window owner = null)
         {
-            var dialog = new ProgressDialog
-            {
-                Title = title,
-                Message = message,
-                CanCancel = canCancel
-            };
+            ProgressDialog dialog;
 
+            // 使用新的构造函数确保居中
             if (owner != null)
             {
-                dialog.Owner = owner;
-                dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                dialog = new ProgressDialog(owner)
+                {
+                    Title = title,
+                    Message = message,
+                    CanCancel = canCancel
+                };
 
                 // 设置主窗口不可交互
                 owner.IsEnabled = false;
             }
             else
             {
-                dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+                dialog = new ProgressDialog
+                {
+                    Title = title,
+                    Message = message,
+                    CanCancel = canCancel,
+                    WindowStartupLocation = WindowStartupLocation.CenterScreen
+                };
             }
 
-            dialog.Show();
+            // 确保对话框正确显示在父窗口上方
+            if (owner != null && owner.IsVisible)
+            {
+                dialog.Show();
+            }
+            else
+            {
+                dialog.Show();
+            }
+
             return dialog;
+        }
+
+        // 确保对话框在显示时正确居中
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+
+            // 如果设置了Owner，但位置不是中心，强制居中
+            if (Owner != null && WindowStartupLocation != WindowStartupLocation.CenterOwner)
+            {
+                WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
         }
 
         // 完成进度后关闭对话框
@@ -93,7 +125,6 @@ namespace StudentInfoSystem.UI.Views.Dialogs
             {
                 _isCompleted = true;
 
-                // 切换到完成状态
                 ProgressBarControl.Style = null;
                 ProgressBarControl.Value = 100;
                 ProgressBarControl.IsIndeterminate = false;
@@ -101,8 +132,7 @@ namespace StudentInfoSystem.UI.Views.Dialogs
                 Message = successMessage;
                 CancelButton.Visibility = Visibility.Collapsed;
 
-                // 使用统一的定时器关闭方法
-                StartAutoCloseTimer(1, successMessage); // 缩短为1秒
+                StartAutoCloseTimer(1, successMessage);
             });
         }
 
@@ -113,7 +143,6 @@ namespace StudentInfoSystem.UI.Views.Dialogs
             {
                 _isCompleted = true;
 
-                // 切换到错误状态
                 ProgressBarControl.Style = null;
                 ProgressBarControl.Foreground = System.Windows.Media.Brushes.Red;
                 ProgressBarControl.Value = 100;
@@ -121,15 +150,13 @@ namespace StudentInfoSystem.UI.Views.Dialogs
                 Message = errorMessage;
                 CancelButton.Visibility = Visibility.Collapsed;
 
-                // 使用统一的定时器关闭方法
-                StartAutoCloseTimer(3, errorMessage); // 缩短为3秒
+                StartAutoCloseTimer(3, errorMessage);
             });
         }
 
         // 统一的定时器关闭方法
         private void StartAutoCloseTimer(int seconds, string message)
         {
-            // 清理现有定时器
             if (_autoCloseTimer != null)
             {
                 _autoCloseTimer.Stop();
@@ -146,11 +173,10 @@ namespace StudentInfoSystem.UI.Views.Dialogs
                 _autoCloseTimer.Stop();
                 _autoCloseTimer = null;
 
-                // 恢复主窗口交互状态
                 if (Owner != null)
                 {
                     Owner.IsEnabled = true;
-                    Owner.Activate(); // 确保主窗口获得焦点
+                    Owner.Activate();
                 }
 
                 Close();
@@ -159,7 +185,6 @@ namespace StudentInfoSystem.UI.Views.Dialogs
             _autoCloseTimer.Start();
         }
 
-        // 确保窗口关闭时清理资源
         protected override void OnClosed(EventArgs e)
         {
             if (_autoCloseTimer != null)
@@ -168,11 +193,10 @@ namespace StudentInfoSystem.UI.Views.Dialogs
                 _autoCloseTimer = null;
             }
 
-            // 确保恢复主窗口状态
             if (Owner != null && !Owner.IsEnabled)
             {
                 Owner.IsEnabled = true;
-                Owner.Activate(); // 确保主窗口获得焦点
+                Owner.Activate();
             }
 
             base.OnClosed(e);
