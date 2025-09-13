@@ -136,6 +136,15 @@ public class AppSettings : INotifyPropertyChanged
         set => SetField(ref _backgroundImagePath, value);
     }
     // ===================================== 公开方法 ======================================
+    public void RefreshAllProperties()
+    {
+        // 手动触发所有属性的 PropertyChanged 事件
+        var properties = this.GetType().GetProperties();
+        foreach (var property in properties)
+        {
+            OnPropertyChanged(property.Name);
+        }
+    }
     public void ValidateEncryption()
     {
         try

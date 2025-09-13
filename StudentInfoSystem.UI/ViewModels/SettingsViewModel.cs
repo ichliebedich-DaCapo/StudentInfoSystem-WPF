@@ -37,14 +37,40 @@ public class SettingsViewModel : INotifyPropertyChanged
 
     private void ResetSettings()
     {
-        // 重置到默认设置
-        AutoSaveEnabled = true;
-        SaveInterval = 15;
-        IsBackgroundImageEnabled = true;
-        IsSideMenuButtonEffectEnabled = true;
+        // 询问用户确认
+        var result = MessageBox.Show("确定要重置所有设置为默认值吗？",
+            "确认重置", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
-        MessageBox.Show("设置已重置为默认值", "重置成功",
-            MessageBoxButton.OK, MessageBoxImage.Information);
+        if (result != MessageBoxResult.Yes) return;
+
+        try
+        {
+            // 创建新的默认设置实例
+            var defaultSettings = new AppSettings();
+
+            // 保留当前用户信息（不重置）
+            var currentUser = _settings.CurrentUser;
+
+            // 复制默认设置到当前设置
+            CopySettings(defaultSettings, _settings);
+
+            // 恢复当前用户
+            _settings.CurrentUser = currentUser;
+
+            // 立即保存重置后的设置
+            JsonData.Save(_settings);
+
+            // 刷新所有UI绑定
+            RefreshAllBindings();
+
+            MessageBox.Show("设置已重置为默认值", "重置成功",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"重置设置时出错: {ex.Message}", "重置错误",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void ExportData()
@@ -99,17 +125,16 @@ public class SettingsViewModel : INotifyPropertyChanged
 
             if (openFileDialog.ShowDialog() == true)
             {
-                // 确认用户是否真的要导入
                 var result = MessageBox.Show("导入设置将覆盖当前所有设置，是否继续？",
                     "确认导入", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
                 if (result == MessageBoxResult.Yes)
                 {
-                    // 从文件加载设置
                     var importedSettings = JsonData.Load<AppSettings>(openFileDialog.FileName);
-
-                    // 复制所有属性到当前设置实例
                     CopySettings(importedSettings, _settings);
+
+                    // 手动刷新所有UI绑定
+                    RefreshAllBindings();
 
                     MessageBox.Show("设置导入成功！", "导入成功",
                         MessageBoxButton.OK, MessageBoxImage.Information);
@@ -123,9 +148,25 @@ public class SettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    // 添加这个方法刷新所有绑定属性
+    private void RefreshAllBindings()
+    {
+        // 刷新所有属性绑定
+        OnPropertyChanged(nameof(IsBackgroundImageEnabled));
+        OnPropertyChanged(nameof(IsSideMenuButtonEffectEnabled));
+        OnPropertyChanged(nameof(AutoSaveEnabled));
+        OnPropertyChanged(nameof(SaveInterval));
+
+        // 同时刷新AppSettings的所有属性
+        _settings.RefreshAllProperties();
+    }
+
     // 复制设置属性（排除一些不需要复制的属性）
     private void CopySettings(AppSettings source, AppSettings target)
     {
+        // 保存当前用户信息（不覆盖）
+        var currentUser = target.CurrentUser;
+
         // 使用反射复制所有可写属性
         var properties = typeof(AppSettings).GetProperties()
             .Where(p => p.CanWrite && p.CanRead &&
@@ -137,6 +178,9 @@ public class SettingsViewModel : INotifyPropertyChanged
             var value = property.GetValue(source);
             property.SetValue(target, value);
         }
+
+        // 恢复当前用户
+        target.CurrentUser = currentUser;
     }
 
     // INotifyPropertyChanged 实现
