@@ -164,7 +164,7 @@ public partial class TitleBar : UserControl
     private void LogButton_Click(object sender, RoutedEventArgs e)
     {
         // 获取日志目录路径
-        string logDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StudentInfoSystem", "Logs");
+        string logDir = Path.Combine("Logs");
 
         // 修改为直接在当前程序目录查找 logs.exe
         string exePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs.exe");

@@ -9,8 +9,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentInfoSystem.UI", "Stu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentInfoSystem.Tests", "StudentInfoSystem.Tests\StudentInfoSystem.Tests.csproj", "{FF82C150-48F5-4E34-9E28-157B16C41983}"
 EndProject
-Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "Log", "Utils\Log\Log.pyproj", "{DE4F3F87-B0B5-44CA-B322-A0D421210885}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,10 +41,6 @@ Global
 		{FF82C150-48F5-4E34-9E28-157B16C41983}.Release|Any CPU.Build.0 = Release|Any CPU
 		{FF82C150-48F5-4E34-9E28-157B16C41983}.Release|x64.ActiveCfg = Release|Any CPU
 		{FF82C150-48F5-4E34-9E28-157B16C41983}.Release|x64.Build.0 = Release|Any CPU
-		{DE4F3F87-B0B5-44CA-B322-A0D421210885}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{DE4F3F87-B0B5-44CA-B322-A0D421210885}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{DE4F3F87-B0B5-44CA-B322-A0D421210885}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{DE4F3F87-B0B5-44CA-B322-A0D421210885}.Release|x64.ActiveCfg = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
