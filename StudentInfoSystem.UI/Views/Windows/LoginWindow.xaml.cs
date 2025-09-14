@@ -120,7 +120,7 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
             return;
         }
 
-        // 获取当前用户（会话用户或记住的用户）
+        // 获取当前用户（优先使用窗口内的_currentUser）
         var currentUser = _currentUser ?? AppSettings.Instance.CurrentUser;
 
         // 只有当有用户时才显示用户信息
@@ -138,11 +138,13 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
             // 根据用户类型显示不同的功能
             if (currentUser.IsAdmin)
             {
-                // 管理员显示注册按钮和完整的账户选择功能
+                // 管理员显示注册按钮
                 SwitchToRegisterButton.Visibility = Visibility.Visible;
+
                 // 管理员不能注销自己，隐藏注销按钮
                 var logoutButton = UserInfoPanel.FindName("LogoutButton") as Button;
                 if (logoutButton != null) logoutButton.Visibility = Visibility.Collapsed;
+                UserNameText.Text = $"{currentUser.Username} (管理员)";
             }
             else
             {
@@ -218,6 +220,7 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
                 {
                     // 将初始管理员账户添加到用户账户列表中
                     AppSettings.Instance.UserAccounts.Add(user);
+                    user.IsAdmin = true;
                 }
             }
 
