@@ -29,6 +29,7 @@ namespace StudentInfoSystem.UI.ViewModels.Windows
         }
 
 
+
         public StudentEditViewModel()
         {
             _studentService = Bootstrapper.AppHost.Services.GetRequiredService<IStudentService>();
@@ -45,9 +46,29 @@ namespace StudentInfoSystem.UI.ViewModels.Windows
             _student = student;
             _windowTitle = "编辑学生";
             _isEditMode = true;
+
             // 根据学生性别设置SelectedGender
             SelectedGender = _student.Gender;
+
+            // 创建学生对象的深拷贝
+            _originalStudent = student;
+            _editingStudent = new Student
+            {
+                Id = student.Id,
+                Name = student.Name,
+                Gender = student.Gender,
+                College = student.College,
+                Department = student.Department,
+                Class = student.Class,
+                Dormitory = student.Dormitory,
+                Hometown = student.Hometown,
+                Phone = student.Phone
+            };
+            Student = _editingStudent;
         }
+        private readonly Student _originalStudent;
+        private Student _editingStudent;
+        // 添加此属性
 
         [RelayCommand]
         private void Save()
