@@ -285,4 +285,5 @@ public class AppSettings : INotifyPropertyChanged
         get => _isAutoLogin;
         set => SetField(ref _isAutoLogin, value);
     }
+
 }
