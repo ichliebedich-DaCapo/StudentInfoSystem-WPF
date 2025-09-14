@@ -14,6 +14,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
+using static StudentInfoSystem.UI.Views.Windows.LoginWindow;
 
 namespace StudentInfoSystem.UI.Views.Component;
 
@@ -31,6 +32,8 @@ public partial class TitleBar : UserControl
     public event RoutedEventHandler? MinimizeClicked;
     public event RoutedEventHandler? MaximizeClicked;
     public event RoutedEventHandler? CloseClicked;
+    public event MainWindowShowEventHandler MainWindowShow;
+    public delegate void MainWindowShowEventHandler(bool visibility);
 
     private void Minimize_Click(object sender, RoutedEventArgs e) =>
         MinimizeClicked?.Invoke(this, e);
@@ -87,34 +90,39 @@ public partial class TitleBar : UserControl
     private void AvatarButton_Click(object sender, RoutedEventArgs e)
     {
         // 检查是否已登录（当前会话用户或记住的用户）
-        bool isLoggedIn = AppSettings.Instance.CurrentUser != null ||
-                         AppSettings.Instance.RememberedAccount != null;
-
-        if (isLoggedIn)
-        {
-            // 已登录，显示用户信息卡片
-            ShowUserInfoDialog();
-        }
-        else
-        {
-            // 未登录，显示登录窗口
-            ShowLoginDialog();
-        }
-    }
-
-
-    // 显示用户信息对话框
-    private void ShowUserInfoDialog()
-    {
+        bool isLoggedIn = AppSettings.Instance.CurrentUser != null;
         var loginWindow = new LoginWindow
         {
             IsDuringStartup = false,
             Owner = Application.Current.MainWindow,
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
+        loginWindow.LoginOut += () =>
+        {
+            MainWindowShow?.Invoke(false);
+        };
+        loginWindow.LoginSuccess += (user) =>
+        {
+            MainWindowShow?.Invoke(true);
+        };
+        if (isLoggedIn)
+        {
+            // 已登录，显示用户信息卡片
+            ShowUserInfoDialog(loginWindow);
+        }
+        else
+        {
+            // 未登录，显示登录窗口
+            ShowLoginDialog(loginWindow);
+        }
+    }
 
+
+    // 显示用户信息对话框
+    private void ShowUserInfoDialog(LoginWindow loginWindow)
+    {
         // 设置当前用户，以便显示正确的用户信息
-        loginWindow._currentUser = AppSettings.Instance.CurrentUser ?? AppSettings.Instance.RememberedAccount;
+        loginWindow._currentUser = AppSettings.Instance.CurrentUser;
 
         loginWindow.ShowUserInfo();
         loginWindow.ShowDialog();
@@ -122,15 +130,8 @@ public partial class TitleBar : UserControl
 
 
     // 显示登录对话框
-    private void ShowLoginDialog()
+    private void ShowLoginDialog(LoginWindow loginWindow)
     {
-        var loginWindow = new LoginWindow
-        {
-            IsDuringStartup = false,
-            Owner = Application.Current.MainWindow,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner
-        };
-
         // 显示账户选择而不是直接显示登录窗口
         if (AppSettings.Instance.UserAccounts.Count > 0)
         {

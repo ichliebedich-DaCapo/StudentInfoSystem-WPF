@@ -65,15 +65,13 @@ public partial class App : Application
                 // 立即关闭启动窗口
                 splashScreen.Close();
                 // 增强的自动登录检查
-                if (AppSettings.Instance.IsAutoLogin &&
-                    AppSettings.Instance.RememberedAccount != null)
+                if (AppSettings.Instance.IsAutoLogin && AppSettings.Instance.CurrentUser != null)
                 {
                     // 设置当前用户
-                    AppSettings.Instance.CurrentUser = AppSettings.Instance.RememberedAccount;
                     ShowMainWindowImmediately();
                 }
                 else if (AppSettings.Instance.IsAutoLogin &&
-                         AppSettings.Instance.RememberedAccount == null)
+                         AppSettings.Instance.CurrentUser == null)
                 {
                     // 自动登录启用但没有记住的账户，显示警告
                     MessageBox.Show("自动登录已启用但未找到保存的账户信息，请重新登录",
@@ -145,7 +143,7 @@ public partial class App : Application
             loginWindow.Closed += (s, e) =>
             {
                 // 只有在非登录成功关闭、没有记住账户且是启动过程时才退出应用
-                if (!loginSuccess && AppSettings.Instance.RememberedAccount == null && loginWindow.IsDuringStartup)
+                if (!loginSuccess && AppSettings.Instance.CurrentUser == null && loginWindow.IsDuringStartup)
                 {
                     Application.Current.Shutdown();
                 }
