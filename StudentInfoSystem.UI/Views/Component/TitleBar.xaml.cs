@@ -165,14 +165,25 @@ public partial class TitleBar : UserControl
     {
         // 获取日志目录路径
         string logDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StudentInfoSystem", "Logs");
-        string exePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dist", "log_viewer.exe");
 
-        // 确保目录存在
+        // 修改为直接在当前程序目录查找 logs.exe
+        string exePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs.exe");
+
+        // 确保日志目录存在
         Directory.CreateDirectory(logDir);
 
         if (File.Exists(exePath))
         {
+            // 使用双引号包裹路径确保空格正确处理
             Process.Start(exePath, $"\"{logDir}\"");
+        }
+        else
+        {
+            // 文件不存在时显示警告框
+            MessageBox.Show("找不到 logs.exe 程序，请确保它位于当前程序目录中。",
+                            "文件缺失",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
         }
     }
 
