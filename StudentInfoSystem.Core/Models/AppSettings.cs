@@ -36,18 +36,7 @@ public class AppSettings : INotifyPropertyChanged
             return _instance;
         }
     }
-    public AppSettings()
-    {
-        // 添加初始管理员账户（如果不存在）
-        foreach (var adminAccount in _initialAdminAccounts)
-        {
-            // 检查是否已存在相同用户名的账户
-            if (!_userAccounts.Any(u => u.Username == adminAccount.Username))
-            {
-                _userAccounts.Add(adminAccount);
-            }
-        }
-    }
+
     // 所有属性都需要实现属性变更通知
 
     public event PropertyChangedEventHandler? PropertyChanged;

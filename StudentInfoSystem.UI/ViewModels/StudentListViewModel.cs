@@ -14,6 +14,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using ObservableObject = CommunityToolkit.Mvvm.ComponentModel.ObservableObject;
 
@@ -329,6 +330,12 @@ public partial class StudentListViewModel : ObservableObject
         }
         await RefreshData();
     }
+    private void record(string message)
+    {
+        // 记录排序操作日志
+        var currentUser = AppSettings.Instance.CurrentUser;
+        Log.Information($"用户 {currentUser?.Username} ({currentUser?.Email}) " + message);
+    }
     private async Task ApplySortInter()
     {
         await Task.Run(() =>
@@ -336,12 +343,8 @@ public partial class StudentListViewModel : ObservableObject
             _studentService.Sort(SelectedSortOption, IsSortOptionAscending);
 
             // 记录排序操作日志
-            var currentUser = AppSettings.Instance.CurrentUser;
-            Log.Information("用户 {UserName} ({Email}) 执行了排序: {SortOption} ({Order})",
-                currentUser?.Username ?? "未知用户",
-                currentUser?.Email ?? "未知邮箱",
-                SelectedSortOption,
-                IsSortOptionAscending ? "升序" : "降序");
+            var sortOption = IsSortOptionAscending ? "升序" : "降序";
+            record($"执行了排序: {SelectedSortOption} ({sortOption})");
         });
         await RefreshData();
     }
