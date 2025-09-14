@@ -360,7 +360,7 @@ public partial class StudentListViewModel : ObservableObject
         StatisticsItems.Add(new StatisticsItem { Title = "学生总数", Value = TotalStudentsCount });
         StatisticsItems.Add(new StatisticsItem { Title = "学院总数", Value = TotalCollegesCount });
         StatisticsItems.Add(new StatisticsItem { Title = "生源地数", Value = TotalHometownsCount });
-        StatisticsItems.Add(new StatisticsItem { Title = "宿舍楼数", Value = TotalDormitoriesCount });
+        StatisticsItems.Add(new StatisticsItem { Title = "宿舍总数", Value = TotalDormitoriesCount });
         StatisticsItems.Add(new StatisticsItem { Title = "班级总数", Value = TotalClassesCount });
         StatisticsItems.Add(new StatisticsItem { Title = "专业总数", Value = TotalDepartmentsCount });
     }
@@ -383,7 +383,7 @@ public partial class StudentListViewModel : ObservableObject
             StatisticsItems.Add(new StatisticsItem { Title = "学生总数", Value = TotalStudentsCount });
             StatisticsItems.Add(new StatisticsItem { Title = "学院总数", Value = TotalCollegesCount });
             StatisticsItems.Add(new StatisticsItem { Title = "生源地数", Value = TotalHometownsCount });
-            StatisticsItems.Add(new StatisticsItem { Title = "宿舍楼数", Value = TotalDormitoriesCount });
+            StatisticsItems.Add(new StatisticsItem { Title = "宿舍总数", Value = TotalDormitoriesCount });
             StatisticsItems.Add(new StatisticsItem { Title = "班级总数", Value = TotalClassesCount });
             StatisticsItems.Add(new StatisticsItem { Title = "专业总数", Value = TotalDepartmentsCount });
             UpdateCurrentPage();
