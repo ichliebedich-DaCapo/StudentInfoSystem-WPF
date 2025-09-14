@@ -268,7 +268,7 @@ public partial class MainWindow : Window
     // 修改原有的UserAvatar_Click方法
     private void UserAvatar_Click(object sender, RoutedEventArgs e)
     {
-        if (AppSettings.Instance.RememberedAccount == null)
+        if (AppSettings.Instance.CurrentUser == null)
         {
             ShowLoginWindow();
         }

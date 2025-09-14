@@ -82,14 +82,7 @@ public class AppSettings : INotifyPropertyChanged
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
 
-    // 在 AppSettings 类中添加以下属性
-    private UserAccount _currentUser;
-    [JsonIgnore]
-    public UserAccount CurrentUser
-    {
-        get => _currentUser;
-        set => SetField(ref _currentUser, value);
-    }
+
     // ===================================== 设置 ======================================
 
     private bool _isDarkTheme = true;
@@ -159,7 +152,7 @@ public class AppSettings : INotifyPropertyChanged
                 // 加密解密不匹配，重置所有加密数据
                 _lastUsername = "";
                 _lastPassword = "";
-                _rememberedAccount = null;
+                _currentUser = null;
 
                 // 重新加密所有用户账户
                 foreach (var account in UserAccounts)
@@ -174,7 +167,7 @@ public class AppSettings : INotifyPropertyChanged
             // 加密系统有问题，重置所有加密数据
             _lastUsername = "";
             _lastPassword = "";
-            _rememberedAccount = null;
+            _currentUser = null;
         }
     }
     // ===================================== 配置信息 ======================================
@@ -247,28 +240,29 @@ public class AppSettings : INotifyPropertyChanged
         get => _isRememberPassword;
         set => SetField(ref _isRememberPassword, value);
     }
+    // 在 AppSettings 类中添加以下属性
+    private UserAccount? _currentUser;
 
-    private UserAccount _rememberedAccount;
-    public UserAccount RememberedAccount
+    public UserAccount? CurrentUser
     {
         get
         {
-            if (_rememberedAccount == null) return null;
+            if (_currentUser == null) return null;
 
             // 返回解密后的用户信息
             return new UserAccount
             {
-                Username = SecurityHelper.SimpleDecrypt(_rememberedAccount.Username),
-                Email = SecurityHelper.SimpleDecrypt(_rememberedAccount.Email),
-                PasswordHash = _rememberedAccount.PasswordHash, // 密码哈希已经是加密的
-                RememberMe = _rememberedAccount.RememberMe
+                Username = SecurityHelper.SimpleDecrypt(_currentUser.Username),
+                Email = SecurityHelper.SimpleDecrypt(_currentUser.Email),
+                PasswordHash = _currentUser.PasswordHash, // 密码哈希已经是加密的
+                RememberMe = _currentUser.RememberMe
             };
         }
         set
         {
             if (value == null)
             {
-                SetField(ref _rememberedAccount, null);
+                SetField(ref _currentUser, null);
                 return;
             }
 
@@ -281,7 +275,7 @@ public class AppSettings : INotifyPropertyChanged
                 RememberMe = value.RememberMe
             };
 
-            SetField(ref _rememberedAccount, encryptedAccount);
+            SetField(ref _currentUser, encryptedAccount);
         }
     }
 
