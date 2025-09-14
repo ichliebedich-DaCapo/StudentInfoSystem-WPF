@@ -31,11 +31,23 @@ public class AppSettings : INotifyPropertyChanged
                 {
                     _instance = new AppSettings(); // 降级处理
                 }
+
             }
             return _instance;
         }
     }
-
+    public AppSettings()
+    {
+        // 添加初始管理员账户（如果不存在）
+        foreach (var adminAccount in _initialAdminAccounts)
+        {
+            // 检查是否已存在相同用户名的账户
+            if (!_userAccounts.Any(u => u.Username == adminAccount.Username))
+            {
+                _userAccounts.Add(adminAccount);
+            }
+        }
+    }
     // 所有属性都需要实现属性变更通知
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -240,6 +252,28 @@ public class AppSettings : INotifyPropertyChanged
         get => _isRememberPassword;
         set => SetField(ref _isRememberPassword, value);
     }
+
+    // 在 AppSettings 类中添加以下属性
+    private List<UserAccount> _initialAdminAccounts = new(){
+        new UserAccount
+        {
+            Username = "admin",
+            Email = "admin@school.com",
+            PasswordHash = SecurityHelper.SimpleEncrypt("admin123"),
+            IsAdmin = true
+        },
+        new UserAccount
+        {
+            Username = "supervisor",
+            Email = "supervisor@school.com",
+            PasswordHash = SecurityHelper.SimpleEncrypt("supervisor123"),
+            IsAdmin = true
+        }
+    };
+
+    [JsonIgnore]
+    public List<UserAccount> InitialAdminAccounts => _initialAdminAccounts;
+
     // 在 AppSettings 类中添加以下属性
     private UserAccount? _currentUser;
 
