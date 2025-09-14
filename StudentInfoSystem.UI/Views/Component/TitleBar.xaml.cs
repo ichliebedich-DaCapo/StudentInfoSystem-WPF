@@ -7,6 +7,7 @@ using StudentInfoSystem.UI.Views;
 using StudentInfoSystem.UI.Views.Dialogs;
 using StudentInfoSystem.UI.Views.Pages;
 using StudentInfoSystem.UI.Views.Windows;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -157,6 +158,21 @@ public partial class TitleBar : UserControl
         else
         {
             loginWindow.ShowDialog();
+        }
+    }
+
+    private void LogButton_Click(object sender, RoutedEventArgs e)
+    {
+        // 获取日志目录路径
+        string logDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StudentInfoSystem", "Logs");
+        string exePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dist", "log_viewer.exe");
+
+        // 确保目录存在
+        Directory.CreateDirectory(logDir);
+
+        if (File.Exists(exePath))
+        {
+            Process.Start(exePath, $"\"{logDir}\"");
         }
     }
 
