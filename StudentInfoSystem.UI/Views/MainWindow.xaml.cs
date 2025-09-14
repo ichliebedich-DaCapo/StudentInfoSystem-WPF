@@ -166,6 +166,17 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         AppSettings.Instance.PropertyChanged -= OnAppSettingsChanged;
+        if(AppSettings.Instance.CurrentUser != null)
+        {
+            if (AppSettings.Instance.CurrentUser.IsAdmin)
+            {
+                AppSettings.Instance.CurrentUser = null;
+                AppSettings.Instance.IsAutoLogin = false;
+                AppSettings.Instance.LastUsername = "";
+                AppSettings.Instance.LastPassword = "";
+            }
+        }
+
         base.OnClosed(e);
     }
 
