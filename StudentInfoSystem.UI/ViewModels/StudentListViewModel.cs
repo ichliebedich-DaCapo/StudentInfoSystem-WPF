@@ -448,14 +448,16 @@ public partial class StudentListViewModel : ObservableObject
         }
     }
 
+    // 在 StudentListViewModel 类中添加字段
+    private bool _sessionDontAskAgain = false;
+
     [RelayCommand]
     private async Task DeleteStudent(Student student)
     {
         if (student == null) return;
 
-        // 检查是否设置了不再提醒
-        bool dontAskAgain = false;
-        bool shouldAsk = !_settings.AlwaysDeleteWithoutConfirmation; // 使用设置
+        // 使用会话级别的设置，而不是应用设置
+        bool shouldAsk = !_sessionDontAskAgain;
 
         if (shouldAsk)
         {
@@ -467,13 +469,8 @@ public partial class StudentListViewModel : ObservableObject
 
             if (!confirmed) return;
 
-            dontAskAgain = dontAsk;
-
-            // 如果用户选择了"不再提醒"，保存这个设置
-            if (dontAskAgain)
-            {
-                _settings.AlwaysDeleteWithoutConfirmation = true;
-            }
+            // 只在当前会话中记住选择
+            _sessionDontAskAgain = dontAsk;
         }
 
         StartOperation();

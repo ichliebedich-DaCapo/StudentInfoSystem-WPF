@@ -286,10 +286,4 @@ public class AppSettings : INotifyPropertyChanged
         set => SetField(ref _isAutoLogin, value);
     }
 
-    private bool _alwaysDeleteWithoutConfirmation = false;
-    public bool AlwaysDeleteWithoutConfirmation
-    {
-        get => _alwaysDeleteWithoutConfirmation;
-        set => SetField(ref _alwaysDeleteWithoutConfirmation, value);
-    }
 }
