@@ -211,7 +211,7 @@
 
                 <!-- 工具菜单 -->
                 <MenuItem Header="工具" ItemContainerStyle="{StaticResource ModernMenuItemStyle}">
-                    <MenuItem Header="日志" Click="Log_Click" Style="{StaticResource ModernMenuItemStyle}"/>
+                    <MenuItem Header="日志" Click="LogButton_Click" Style="{StaticResource ModernMenuItemStyle}"/>
                     <MenuItem Header="生成随机数据" Click="MenuItem_GenerateData_Click" Style="{StaticResource ModernMenuItemStyle}"/>
                 </MenuItem>
             </Menu>
