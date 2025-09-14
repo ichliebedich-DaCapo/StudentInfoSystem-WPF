@@ -258,14 +258,20 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
             }
 
             // 记住密码设置
-            if (IsRememberPassword && !user.IsAdmin)
+            if(IsRememberPassword)
             {
-                // 保存最后一次密码输入
-                AppSettings.Instance.LastPassword = PasswordBox.Password;
-            }
-            else
-            {
-                AppSettings.Instance.LastPassword = "";
+                if(user.IsAdmin)
+                {
+                    AppSettings.Instance.LastPassword = "";
+                    AppSettings.Instance.LastUsername = "";
+                    IsRememberPassword = false;
+                    AppSettings.Instance.IsAutoLogin = false;
+                }
+                else
+                {
+                    // 保存最后一次密码输入
+                    AppSettings.Instance.LastPassword = PasswordBox.Password;
+                }
             }
 
             if (!user.IsAdmin)

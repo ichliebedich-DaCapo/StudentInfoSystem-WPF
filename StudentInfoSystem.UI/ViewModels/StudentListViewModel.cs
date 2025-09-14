@@ -132,7 +132,6 @@ public partial class StudentListViewModel : ObservableObject
     // 添加下拉框选项列表（带中文描述） 属性  变量 box = SearchFieldOptions；
     public List<SearchFieldOption> SearchFieldOptions { get; } =
     [
-        new SearchFieldOption(null, "全部字段"),
         new SearchFieldOption(SearchField.StudentId, "学号"),
         new SearchFieldOption(SearchField.Name, "姓名"),
         new SearchFieldOption(SearchField.College, "学院"),
@@ -469,6 +468,7 @@ public partial class StudentListViewModel : ObservableObject
         // 设置弹窗居中显示
         dialog.Owner = Application.Current.MainWindow;
         dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
         if (dialog.ShowDialog() == true)
         {
             var currentUser = AppSettings.Instance.CurrentUser;

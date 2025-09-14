@@ -67,8 +67,8 @@ public partial class App : Application
                 // 增强的自动登录检查
                 if (AppSettings.Instance.IsAutoLogin && AppSettings.Instance.CurrentUser != null)
                 {
-                    // 设置当前用户
-                    ShowMainWindowImmediately();
+                        // 设置当前用户
+                        ShowMainWindowImmediately();
                 }
                 else if (AppSettings.Instance.IsAutoLogin &&
                          AppSettings.Instance.CurrentUser == null)
