@@ -10,7 +10,16 @@ namespace StudentInfoSystem.Core.Models
         {
             // 默认构造函数
         }
-
+        private bool _isAdmin =false;
+        public bool IsAdmin
+        {
+            get => _isAdmin;
+            set
+            {
+                _isAdmin = value;
+                OnPropertyChanged();
+            }
+        }
         public UserAccount(string username, string email, string passwordHash, bool rememberMe)
         {
             Username = username;
