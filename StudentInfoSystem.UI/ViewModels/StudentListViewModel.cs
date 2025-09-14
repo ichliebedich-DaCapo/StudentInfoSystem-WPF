@@ -136,7 +136,7 @@ public partial class StudentListViewModel : ObservableObject
         new SearchFieldOption(SearchField.Department, "系"),
         new SearchFieldOption(SearchField.Class, "班级"),
         new SearchFieldOption(SearchField.Dormitory, "宿舍"),
-        new SearchFieldOption(SearchField.Hometown, "籍贯地")
+        new SearchFieldOption(SearchField.Hometown, "籍贯")
     ];
 
     public List<SortOptionOption> SortOptionOptions { get; } =
