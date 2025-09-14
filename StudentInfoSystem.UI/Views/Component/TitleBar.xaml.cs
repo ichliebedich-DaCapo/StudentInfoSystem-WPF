@@ -32,8 +32,6 @@ public partial class TitleBar : UserControl
     public event RoutedEventHandler? MinimizeClicked;
     public event RoutedEventHandler? MaximizeClicked;
     public event RoutedEventHandler? CloseClicked;
-    public event MainWindowShowEventHandler MainWindowShow;
-    public delegate void MainWindowShowEventHandler(bool visibility);
 
     private void Minimize_Click(object sender, RoutedEventArgs e) =>
         MinimizeClicked?.Invoke(this, e);
@@ -97,13 +95,30 @@ public partial class TitleBar : UserControl
             Owner = Application.Current.MainWindow,
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
+        // 确保正确订阅 LoginOut 事件
         loginWindow.LoginOut += () =>
         {
-            MainWindowShow?.Invoke(false);
+            // 直接调用隐藏主窗口的方法
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                if (Application.Current.MainWindow != null)
+                {
+                    Application.Current.MainWindow.Hide();
+                }
+            });
         };
+
+        // 确保正确订阅 LoginOut 事件
         loginWindow.LoginSuccess += (user) =>
         {
-            MainWindowShow?.Invoke(true);
+            // 直接调用隐藏主窗口的方法
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                if (Application.Current.MainWindow != null)
+                {
+                    Application.Current.MainWindow.Show();
+                }
+            });
         };
         if (isLoggedIn)
         {

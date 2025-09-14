@@ -82,7 +82,6 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
                 // 恢复上次的登录信息
                 UsernameTextBox.Text = AppSettings.Instance.LastUsername;
             }
-            SwitchToRegisterButton.Visibility = Visibility.Collapsed;
         }
         else {
 
@@ -122,7 +121,7 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
         }
 
         // 获取当前用户（会话用户或记住的用户）
-        var currentUser = _currentUser ?? (AppSettings.Instance.CurrentUser);
+        var currentUser = _currentUser ?? AppSettings.Instance.CurrentUser;
 
         // 只有当有用户时才显示用户信息
         if (currentUser != null)
@@ -136,9 +135,23 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
             UserNameText.Text = currentUser.Username;
             UserEmailText.Text = currentUser.Email;
 
+            // 根据用户类型显示不同的功能
+            if (currentUser.IsAdmin)
+            {
+                // 管理员显示注册按钮和完整的账户选择功能
+                SwitchToRegisterButton.Visibility = Visibility.Visible;
+                // 管理员不能注销自己，隐藏注销按钮
+                var logoutButton = UserInfoPanel.FindName("LogoutButton") as Button;
+                if (logoutButton != null) logoutButton.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                // 普通用户隐藏注册按钮
+                SwitchToRegisterButton.Visibility = Visibility.Collapsed;
+            }
+
             // 保存最后一次登录信息
             AppSettings.Instance.LastUsername = currentUser.Username;
-
         }
         else
         {
@@ -152,7 +165,6 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
 
             if (IsRememberPassword)
                 PasswordBox.Password = AppSettings.Instance.LastPassword;
-            Log.Debug("恢复上次登录信息：" + AppSettings.Instance.LastPassword);
         }
     }
 
@@ -256,12 +268,26 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
             ShowError($"登录过程中发生错误: {ex.Message}");
         }
     }
+    private void SwitchToRegesterForm()
+    {
+        LogoutFromSelectionButton.Visibility = Visibility.Collapsed;
+        ReturnToLoginButton.Visibility = Visibility.Collapsed;
+    }
     private void RegisterButton_Click(object sender, RoutedEventArgs e)
     {
+        // 检查当前是否有管理员登录
+        if (AppSettings.Instance.CurrentUser == null || !AppSettings.Instance.CurrentUser.IsAdmin)
+        {
+            ShowError("只有管理员账号可以注册新用户");
+            return;
+        }
+
+
         string username = RegUsernameTextBox.Text.Trim();
         string email = EmailTextBox.Text.Trim();
         string password = RegPasswordBox.Password;
         string confirmPassword = ConfirmPasswordBox.Password;
+        SwitchToRegesterForm();
 
         if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(email) ||
             string.IsNullOrEmpty(password) || string.IsNullOrEmpty(confirmPassword))
@@ -307,8 +333,30 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
         RegPasswordBox.Password = "";
         ConfirmPasswordBox.Password = "";
 
-        // 显示注册成功消息
-        ShowError("注册成功，请登录");
+        // 注册成功后不清除表单，保持注册状态
+        // 显示注册成功消息，但不自动跳转
+        ShowError("注册成功，您可以继续注册或返回");
+
+        // 添加返回用户信息界面的按钮
+        var returnToUserInfoButton = new Button
+        {
+            Content = "返回用户信息",
+            Style = (Style)FindResource("SecondaryButtonStyle"),
+            Margin = new Thickness(0, 10, 0, 0)
+        };
+        returnToUserInfoButton.Click += (s, args) => {
+            // 移除临时添加的按钮
+            RegisterForm.Children.Remove(returnToUserInfoButton);
+            // 返回用户信息界面
+            SwitchToLoginForm();
+            ShowUserInfo();
+        };
+
+        // 添加返回按钮到注册表单
+        if (!RegisterForm.Children.Contains(returnToUserInfoButton))
+        {
+            RegisterForm.Children.Add(returnToUserInfoButton);
+        }
     }
 
     // 显示账户选择时更新按钮状态
@@ -318,14 +366,18 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
         UserInfoPanel.Visibility = Visibility.Collapsed;
         AccountSelectionPanel.Visibility = Visibility.Visible;
 
+        // 获取当前用户
+        var currentUser = _currentUser ?? AppSettings.Instance.CurrentUser;
+        bool isAdmin = currentUser != null && currentUser.IsAdmin;
+
         // 加载账户列表
-        AccountListBox.ItemsSource = AppSettings.Instance.UserAccounts;
+        var accounts = AppSettings.Instance.UserAccounts;
+        AccountListBox.ItemsSource = accounts;
 
         // 设置当前已登录的账户为选中状态
-        if (AppSettings.Instance.CurrentUser != null)
+        if (currentUser != null)
         {
-            var currentAccount = AppSettings.Instance.UserAccounts
-                .FirstOrDefault(acc => acc.Username == AppSettings.Instance.CurrentUser.Username);
+            var currentAccount = accounts.FirstOrDefault(acc => acc.Username == currentUser.Username);
             if (currentAccount != null)
             {
                 AccountListBox.SelectedItem = currentAccount;
@@ -334,6 +386,20 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
 
         // 更新按钮状态
         UpdateAccountSelectionButtons();
+
+        // 根据用户类型调整界面
+        if (isAdmin)
+        {
+            // 管理员可以看到移除按钮和其他账户按钮
+            RemoveAccountButton.Visibility = Visibility.Visible;
+            // 管理员不能注销自己，隐藏注销按钮
+            LogoutFromSelectionButton.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            // 普通用户不能移除账户
+            RemoveAccountButton.Visibility = Visibility.Collapsed;
+        }
     }
     // 更新登录界面的按钮状态
     private void UpdateLoginFormButtons()
@@ -533,8 +599,26 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
     // 从用户信息切换账户
     private void SwitchAccountFromInfoButton_Click(object sender, RoutedEventArgs e)
     {
-        UserInfoPanel.Visibility = Visibility.Collapsed;
-        ShowAccountSelection();
+        // 获取当前用户
+        var currentUser = _currentUser ?? AppSettings.Instance.CurrentUser;
+
+        if (currentUser != null && currentUser.IsAdmin)
+        {
+            // 管理员进入账户选择界面
+            UserInfoPanel.Visibility = Visibility.Collapsed;
+            ShowAccountSelection();
+        }
+        else
+        {
+            // 普通用户直接返回登录界面
+            UserInfoPanel.Visibility = Visibility.Collapsed;
+            LoginCard.Visibility = Visibility.Visible;
+            AccountSelectionPanel.Visibility = Visibility.Collapsed;
+
+            // 设置返回登录和注销按钮可见
+            ReturnToLoginButtonInLoginForm.Visibility = Visibility.Visible;
+            LogoutButtonInLoginForm.Visibility = Visibility.Visible;
+        }
     }
 
     // 添加注销按钮事件处理
@@ -544,8 +628,22 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
     }
 
     // 统一的注销方法
+    // 统一的注销方法
     private void Logout()
     {
+        // 获取当前用户
+        var currentUser = _currentUser ?? AppSettings.Instance.CurrentUser;
+
+        // 管理员不能注销自己，只能切换账户
+        if (currentUser != null && currentUser.IsAdmin)
+        {
+            // 管理员切换到账户选择界面而不是注销
+            UserInfoPanel.Visibility = Visibility.Collapsed;
+            ShowAccountSelection();
+            return;
+        }
+
+        // 普通用户执行注销操作
         // 清除当前会话用户
         AppSettings.Instance.CurrentUser = null;
         _currentUser = null;

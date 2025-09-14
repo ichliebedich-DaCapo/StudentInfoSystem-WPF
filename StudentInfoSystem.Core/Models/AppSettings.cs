@@ -240,6 +240,28 @@ public class AppSettings : INotifyPropertyChanged
         get => _isRememberPassword;
         set => SetField(ref _isRememberPassword, value);
     }
+
+    // 在 AppSettings 类中添加以下属性
+    private List<UserAccount> _initialAdminAccounts = new(){
+        new UserAccount
+        {
+            Username = "admin",
+            Email = "admin@school.com",
+            PasswordHash = SecurityHelper.SimpleEncrypt("admin123"),
+            IsAdmin = true
+        },
+        new UserAccount
+        {
+            Username = "supervisor",
+            Email = "supervisor@school.com",
+            PasswordHash = SecurityHelper.SimpleEncrypt("supervisor123"),
+            IsAdmin = true
+        }
+    };
+
+    [JsonIgnore]
+    public List<UserAccount> InitialAdminAccounts => _initialAdminAccounts;
+
     // 在 AppSettings 类中添加以下属性
     private UserAccount? _currentUser;
 

@@ -292,7 +292,7 @@
                     Style="{StaticResource PrimaryButtonStyle}"/>
                             <Button x:Name="RemoveAccountButton" Content="移除" Click="RemoveAccountButton_Click" Margin="5" Width="80"
                     Style="{StaticResource SecondaryButtonStyle}"/>
-                            <Button Content="其他账户" Click="OtherAccountButton_Click" Margin="5" Width="100"
+                            <Button x:Name="OtherAccountButton" Content="其他账户" Click="OtherAccountButton_Click" Margin="5" Width="100"
                     Style="{StaticResource SecondaryButtonStyle}"/>
                         </StackPanel>
                     </Grid>
@@ -335,6 +335,7 @@
                             <Button Content="切换账户" Click="SwitchAccountFromInfoButton_Click"
                     Margin="0,20,0,0" Width="120" HorizontalAlignment="Center"
                     Style="{StaticResource SecondaryButtonStyle}"/>
+                            <Button x:Name="SwitchToRegisterButton" Content="注册子账号"   Click="SwitchToRegisterButton_Click" Style="{StaticResource TextButtonStyle}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -423,7 +424,7 @@
 
                                     <Button x:Name="LoginButton" Content="登录"   Click="LoginButton_Click" Style="{StaticResource PrimaryButtonStyle}"/>
 
-                                    <Button x:Name="SwitchToRegisterButton" Content="没有账号？立即注册"   Click="SwitchToRegisterButton_Click" Style="{StaticResource TextButtonStyle}"/>
+                                    
                                 </StackPanel>
                             </Grid>
                         </ScrollViewer>
