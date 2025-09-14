@@ -289,7 +289,8 @@ public class AppSettings : INotifyPropertyChanged
                 Username = SecurityHelper.SimpleDecrypt(_currentUser.Username),
                 Email = SecurityHelper.SimpleDecrypt(_currentUser.Email),
                 PasswordHash = _currentUser.PasswordHash, // 密码哈希已经是加密的
-                RememberMe = _currentUser.RememberMe
+                RememberMe = _currentUser.RememberMe,
+                IsAdmin = _currentUser.IsAdmin
             };
         }
         set
@@ -306,7 +307,8 @@ public class AppSettings : INotifyPropertyChanged
                 Username = SecurityHelper.SimpleEncrypt(value.Username),
                 Email = SecurityHelper.SimpleEncrypt(value.Email),
                 PasswordHash = value.PasswordHash, // 密码哈希已经是加密的
-                RememberMe = value.RememberMe
+                RememberMe = value.RememberMe,
+                IsAdmin = value.IsAdmin
             };
 
             SetField(ref _currentUser, encryptedAccount);

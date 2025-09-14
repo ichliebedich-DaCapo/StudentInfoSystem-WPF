@@ -163,6 +163,13 @@ public partial class TitleBar : UserControl
 
     private void LogButton_Click(object sender, RoutedEventArgs e)
     {
+        // 检查是否为管理员
+        if (AppSettings.Instance.CurrentUser?.IsAdmin != true)
+        {
+            MessageBox.Show("只有管理员可以查看日志", "权限不足", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         // 获取日志目录路径
         string logDir = Path.Combine("Logs");
 
@@ -261,6 +268,13 @@ public partial class TitleBar : UserControl
 
     private void MenuItem_ExportDatabase_Click(object sender, RoutedEventArgs e)
     {
+        // 检查是否为管理员
+        if (AppSettings.Instance.CurrentUser?.IsAdmin != true)
+        {
+            MessageBox.Show("只有管理员可以导出数据", "权限不足", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         // 创建导出格式选择对话框
         var exportDialog = new ExportFormatDialog();
 

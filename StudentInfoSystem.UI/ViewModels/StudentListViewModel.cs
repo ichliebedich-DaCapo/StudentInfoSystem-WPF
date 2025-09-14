@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
+using Serilog;
 using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
@@ -312,6 +313,14 @@ public partial class StudentListViewModel : ObservableObject
                     Field = SelectedSearchField
                 };
                 _studentService.Search(criteria);
+
+                // 记录搜索操作日志
+                var currentUser = AppSettings.Instance.CurrentUser;
+                Log.Information("用户 {UserName} ({Email}) 执行了搜索: {Keyword} (字段: {Field})",
+                    currentUser?.Username ?? "未知用户",
+                    currentUser?.Email ?? "未知邮箱",
+                    SearchKeyword,
+                    SelectedSearchField?.ToString() ?? "全部字段");
             });
         }
         finally
@@ -325,6 +334,14 @@ public partial class StudentListViewModel : ObservableObject
         await Task.Run(() =>
         {
             _studentService.Sort(SelectedSortOption, IsSortOptionAscending);
+
+            // 记录排序操作日志
+            var currentUser = AppSettings.Instance.CurrentUser;
+            Log.Information("用户 {UserName} ({Email}) 执行了排序: {SortOption} ({Order})",
+                currentUser?.Username ?? "未知用户",
+                currentUser?.Email ?? "未知邮箱",
+                SelectedSortOption,
+                IsSortOptionAscending ? "升序" : "降序");
         });
         await RefreshData();
     }
@@ -430,6 +447,11 @@ public partial class StudentListViewModel : ObservableObject
         dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         if (dialog.ShowDialog() == true)
         {
+            var currentUser = AppSettings.Instance.CurrentUser;
+            Log.Information("用户 {UserName} ({Email}) 添加了新的学生信息",
+                currentUser?.Username ?? "未知用户",
+                currentUser?.Email ?? "未知邮箱");
+
             // 刷新数据
             _ = SafeExecuteAsync(RefreshData);
         }
@@ -446,6 +468,11 @@ public partial class StudentListViewModel : ObservableObject
         dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         if (dialog.ShowDialog() == true)
         {
+            var currentUser = AppSettings.Instance.CurrentUser;
+            Log.Information("用户 {UserName} ({Email}) 编辑了学生 {StudentId} 的信息",
+            currentUser?.Username ?? "未知用户",
+            currentUser?.Email ?? "未知邮箱",
+            student.Id);
             // 刷新数据
             _ = SafeExecuteAsync(RefreshData);
         }
@@ -482,6 +509,12 @@ public partial class StudentListViewModel : ObservableObject
             await Task.Run(() =>
             {
                 _studentService.Delete(student.Id);
+                // 记录删除操作日志
+                var currentUser = AppSettings.Instance.CurrentUser;
+                Log.Information("用户 {UserName} ({Email}) 删除了学生 {StudentId}",
+                    currentUser?.Username ?? "未知用户",
+                    currentUser?.Email ?? "未知邮箱",
+                    student.Id);
             });
         }
         finally
