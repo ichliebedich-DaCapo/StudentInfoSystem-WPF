@@ -307,7 +307,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- 注销按钮放在右上角 -->
-                        <Button Grid.Row="0" Content="注销" Click="LogoutButton_Click" 
+                        <Button Grid.Row="0" x:Name="LogoutFromUserInfoButton" Content="注销" Click="LogoutButton_Click" 
                 HorizontalAlignment="Right" VerticalAlignment="Top"
                 Foreground="Red" Style="{StaticResource TextButtonStyle}"/>
 

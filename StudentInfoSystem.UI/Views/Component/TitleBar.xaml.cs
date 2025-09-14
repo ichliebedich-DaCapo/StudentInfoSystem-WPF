@@ -95,6 +95,8 @@ public partial class TitleBar : UserControl
             Owner = Application.Current.MainWindow,
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
+        // 确保传递当前用户状态
+        loginWindow._currentUser = AppSettings.Instance.CurrentUser;
         // 确保正确订阅 LoginOut 事件
         loginWindow.LoginOut += () =>
         {

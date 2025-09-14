@@ -38,7 +38,19 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
     {
         InitializeComponent();
         this.DataContext = this; // 设置 DataContext 为自身
-        _currentUser = AppSettings.Instance.CurrentUser;
+                                 // 确保正确获取当前用户，包括管理员状态
+        if (AppSettings.Instance.CurrentUser != null)
+        {
+            // 从用户账户列表中获取完整的用户信息（包含IsAdmin属性）
+            var currentUserFromList = AppSettings.Instance.UserAccounts
+                .FirstOrDefault(u => u.Username == AppSettings.Instance.CurrentUser.Username);
+
+            _currentUser = currentUserFromList ?? AppSettings.Instance.CurrentUser;
+        }
+        else
+        {
+            _currentUser = null;
+        }
         Loaded += LoginWindow_Loaded;
     }
     // 修改 IsAutoLogin 属性
@@ -114,42 +126,43 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
 
     public void ShowUserInfo()
     {
-        // 如果在启动过程中，不显示用户信息
-        if (IsDuringStartup)
-        {
-            return;
-        }
+        if (IsDuringStartup) return;
 
-        // 获取当前用户（优先使用窗口内的_currentUser）
+        // 确保使用最新的用户信息
         var currentUser = _currentUser ?? AppSettings.Instance.CurrentUser;
 
-        // 只有当有用户时才显示用户信息
         if (currentUser != null)
         {
-            // 隐藏登录表单，显示用户信息
+            // 从用户账户列表中获取完整的用户信息（确保包含IsAdmin属性）
+            var fullUserInfo = AppSettings.Instance.UserAccounts
+                .FirstOrDefault(u => u.Username == currentUser.Username);
+
+            if (fullUserInfo != null)
+            {
+                currentUser.IsAdmin = fullUserInfo.IsAdmin;
+            }
+
+            // 更新UI
             LoginCard.Visibility = Visibility.Collapsed;
             UserInfoPanel.Visibility = Visibility.Visible;
             AccountSelectionPanel.Visibility = Visibility.Collapsed;
 
-            // 设置用户信息
             UserNameText.Text = currentUser.Username;
             UserEmailText.Text = currentUser.Email;
 
             // 根据用户类型显示不同的功能
             if (currentUser.IsAdmin)
             {
-                // 管理员显示注册按钮
                 SwitchToRegisterButton.Visibility = Visibility.Visible;
-
-                // 管理员不能注销自己，隐藏注销按钮
-                var logoutButton = UserInfoPanel.FindName("LogoutButton") as Button;
-                if (logoutButton != null) logoutButton.Visibility = Visibility.Collapsed;
                 UserNameText.Text = $"{currentUser.Username} (管理员)";
+                LogoutFromSelectionButton.Visibility = Visibility.Collapsed;// 管理员不能注销自己
+                LogoutFromUserInfoButton.Visibility = Visibility.Collapsed;
             }
             else
             {
-                // 普通用户隐藏注册按钮
                 SwitchToRegisterButton.Visibility = Visibility.Collapsed;
+                LogoutFromSelectionButton.Visibility = Visibility.Visible;
+                LogoutFromUserInfoButton.Visibility = Visibility.Visible;
             }
 
             // 保存最后一次登录信息
@@ -157,12 +170,9 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
         }
         else
         {
-            // 没有用户时显示登录表单
             UserInfoPanel.Visibility = Visibility.Collapsed;
             LoginCard.Visibility = Visibility.Visible;
             AccountSelectionPanel.Visibility = Visibility.Collapsed;
-
-            // 恢复上次的登录信息
             UsernameTextBox.Text = AppSettings.Instance.LastUsername;
 
             if (IsRememberPassword)
@@ -684,6 +694,14 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
 
     private void SwitchToRegisterForm()
     {
+        // 隐藏其他面板
+        UserInfoPanel.Visibility = Visibility.Collapsed;
+        AccountSelectionPanel.Visibility = Visibility.Collapsed;
+
+        // 确保登录卡片可见（包含注册表单）
+        LoginCard.Visibility = Visibility.Visible;
+
+        // 显示注册表单，隐藏登录表单
         LoginForm.Visibility = Visibility.Collapsed;
         RegisterForm.Visibility = Visibility.Visible;
         RegisterScrollViewer.Visibility = Visibility.Visible;
@@ -699,7 +717,6 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
         // 重置滚动位置
         RegisterScrollViewer.ScrollToVerticalOffset(0);
     }
-
 
     private void ClearForm()
     {
