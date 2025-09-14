@@ -6,6 +6,7 @@ using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
 using StudentInfoSystem.Core.Utils;
+using StudentInfoSystem.UI.Views.Dialogs;
 using StudentInfoSystem.UI.Views.Windows;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -447,10 +448,31 @@ public partial class StudentListViewModel : ObservableObject
         }
     }
 
+    // 在 StudentListViewModel 类中添加字段
+    private bool _sessionDontAskAgain = false;
 
     [RelayCommand]
     private async Task DeleteStudent(Student student)
     {
+        if (student == null) return;
+
+        // 使用会话级别的设置，而不是应用设置
+        bool shouldAsk = !_sessionDontAskAgain;
+
+        if (shouldAsk)
+        {
+            var message = $"确定要删除学生 {student.Name} (学号: {student.Id}) 吗？";
+
+            var (confirmed, dontAsk) = await Application.Current.Dispatcher.InvokeAsync(() =>
+                DeleteConfirmationDialog.ShowDialog(message, Application.Current.MainWindow)
+            );
+
+            if (!confirmed) return;
+
+            // 只在当前会话中记住选择
+            _sessionDontAskAgain = dontAsk;
+        }
+
         StartOperation();
         try
         {
