@@ -36,18 +36,7 @@ public class AppSettings : INotifyPropertyChanged
             return _instance;
         }
     }
-    public AppSettings()
-    {
-        // 添加初始管理员账户（如果不存在）
-        foreach (var adminAccount in _initialAdminAccounts)
-        {
-            // 检查是否已存在相同用户名的账户
-            if (!_userAccounts.Any(u => u.Username == adminAccount.Username))
-            {
-                _userAccounts.Add(adminAccount);
-            }
-        }
-    }
+
     // 所有属性都需要实现属性变更通知
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -289,7 +278,8 @@ public class AppSettings : INotifyPropertyChanged
                 Username = SecurityHelper.SimpleDecrypt(_currentUser.Username),
                 Email = SecurityHelper.SimpleDecrypt(_currentUser.Email),
                 PasswordHash = _currentUser.PasswordHash, // 密码哈希已经是加密的
-                RememberMe = _currentUser.RememberMe
+                RememberMe = _currentUser.RememberMe,
+                IsAdmin = _currentUser.IsAdmin
             };
         }
         set
@@ -306,7 +296,8 @@ public class AppSettings : INotifyPropertyChanged
                 Username = SecurityHelper.SimpleEncrypt(value.Username),
                 Email = SecurityHelper.SimpleEncrypt(value.Email),
                 PasswordHash = value.PasswordHash, // 密码哈希已经是加密的
-                RememberMe = value.RememberMe
+                RememberMe = value.RememberMe,
+                IsAdmin = value.IsAdmin
             };
 
             SetField(ref _currentUser, encryptedAccount);

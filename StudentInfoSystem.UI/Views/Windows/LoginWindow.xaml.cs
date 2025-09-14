@@ -128,33 +128,21 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
     {
         if (IsDuringStartup) return;
 
-        // 确保使用最新的用户信息
-        var currentUser = _currentUser ?? AppSettings.Instance.CurrentUser;
-
-        if (currentUser != null)
+        if (_currentUser != null)
         {
-            // 从用户账户列表中获取完整的用户信息（确保包含IsAdmin属性）
-            var fullUserInfo = AppSettings.Instance.UserAccounts
-                .FirstOrDefault(u => u.Username == currentUser.Username);
-
-            if (fullUserInfo != null)
-            {
-                currentUser.IsAdmin = fullUserInfo.IsAdmin;
-            }
-
             // 更新UI
             LoginCard.Visibility = Visibility.Collapsed;
             UserInfoPanel.Visibility = Visibility.Visible;
             AccountSelectionPanel.Visibility = Visibility.Collapsed;
 
-            UserNameText.Text = currentUser.Username;
-            UserEmailText.Text = currentUser.Email;
+            UserNameText.Text = _currentUser.Username;
+            UserEmailText.Text = _currentUser.Email;
 
             // 根据用户类型显示不同的功能
-            if (currentUser.IsAdmin)
+            if (_currentUser.IsAdmin)
             {
                 SwitchToRegisterButton.Visibility = Visibility.Visible;
-                UserNameText.Text = $"{currentUser.Username} (管理员)";
+                UserNameText.Text = $"{_currentUser.Username} (管理员)";
                 LogoutFromSelectionButton.Visibility = Visibility.Collapsed;// 管理员不能注销自己
                 LogoutFromUserInfoButton.Visibility = Visibility.Collapsed;
             }
@@ -166,7 +154,7 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
             }
 
             // 保存最后一次登录信息
-            AppSettings.Instance.LastUsername = currentUser.Username;
+            AppSettings.Instance.LastUsername = _currentUser.Username;
         }
         else
         {
@@ -201,7 +189,33 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
     private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
         // 保存当前的登录信息
-        AppSettings.Instance.LastUsername = UsernameTextBox.Text;
+        if(_currentUser != null)
+        {
+            if(!_currentUser.IsAdmin)
+                AppSettings.Instance.LastUsername = UsernameTextBox.Text;
+        }
+        
+    }
+
+    private UserAccount? GetUserAccount(string username)
+    {
+        // 首先在用户账户中查找
+        var user = AppSettings.Instance.UserAccounts.FirstOrDefault(u => u.Username == username);
+
+        // 如果在常规账户中没找到，检查初始管理员账户
+        if (user == null)
+        {
+            user = AppSettings.Instance.InitialAdminAccounts
+                .FirstOrDefault(u => u.Username == username);
+
+            if (user != null)
+            {
+                // 初始管理员账户不能添加到用户账户列表中
+                //AppSettings.Instance.UserAccounts.Add(user);
+                user.IsAdmin = true;
+            }
+        }
+        return user;
     }
 
     private void LoginButton_Click(object sender, RoutedEventArgs e)
@@ -217,23 +231,8 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
                 return;
             }
 
-            // 首先在用户账户中查找
-            var user = AppSettings.Instance.UserAccounts.FirstOrDefault(u => u.Username == username);
-
-            // 如果在常规账户中没找到，检查初始管理员账户
-            if (user == null)
-            {
-                user = AppSettings.Instance.InitialAdminAccounts
-                    .FirstOrDefault(u => u.Username == username);
-
-                if (user != null)
-                {
-                    // 将初始管理员账户添加到用户账户列表中
-                    AppSettings.Instance.UserAccounts.Add(user);
-                    user.IsAdmin = true;
-                }
-            }
-
+            // 获取用户
+            var user = GetUserAccount(username);
             if (user == null)
             {
                 ShowError("用户名不存在");
@@ -259,7 +258,7 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
             }
 
             // 记住密码设置
-            if (IsRememberPassword)
+            if (IsRememberPassword && !user.IsAdmin)
             {
                 // 保存最后一次密码输入
                 AppSettings.Instance.LastPassword = PasswordBox.Password;
@@ -269,12 +268,15 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
                 AppSettings.Instance.LastPassword = "";
             }
 
-            // 设置当前会话用户
-            AppSettings.Instance.CurrentUser = user; // 新增这行
-            _currentUser = user;
+            if (!user.IsAdmin)
+            {
+                // 保存最后一次登录信息
+                AppSettings.Instance.LastUsername = username;
+            }
 
-            // 保存最后一次登录信息
-            AppSettings.Instance.LastUsername = username;
+            // 设置当前会话用户
+            AppSettings.Instance.CurrentUser = user;
+            _currentUser = user;
 
             // 登录成功后显示用户信息
             LoginSuccess?.Invoke(user);
@@ -421,6 +423,7 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
             RemoveAccountButton.Visibility = Visibility.Visible;
             // 管理员不能注销自己，隐藏注销按钮
             LogoutFromSelectionButton.Visibility = Visibility.Collapsed;
+            LogoutButtonInLoginForm.Visibility = Visibility.Collapsed;
         }
         else
         {
@@ -633,6 +636,9 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
         {
             // 管理员进入账户选择界面
             UserInfoPanel.Visibility = Visibility.Collapsed;
+            // 设置注销按钮不可见
+            LogoutButtonInLoginForm.Visibility = Visibility.Collapsed;
+
             ShowAccountSelection();
         }
         else

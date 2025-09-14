@@ -163,16 +163,34 @@ public partial class TitleBar : UserControl
 
     private void LogButton_Click(object sender, RoutedEventArgs e)
     {
-        // 获取日志目录路径
-        string logDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StudentInfoSystem", "Logs");
-        string exePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dist", "log_viewer.exe");
+        // 检查是否为管理员
+        if (AppSettings.Instance.CurrentUser?.IsAdmin != true)
+        {
+            MessageBox.Show("只有管理员可以查看日志", "权限不足", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
 
-        // 确保目录存在
+        // 获取日志目录路径
+        string logDir = Path.Combine("Logs");
+
+        // 修改为直接在当前程序目录查找 logs.exe
+        string exePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs.exe");
+
+        // 确保日志目录存在
         Directory.CreateDirectory(logDir);
 
         if (File.Exists(exePath))
         {
+            // 使用双引号包裹路径确保空格正确处理
             Process.Start(exePath, $"\"{logDir}\"");
+        }
+        else
+        {
+            // 文件不存在时显示警告框
+            MessageBox.Show("找不到 logs.exe 程序，请确保它位于当前程序目录中。",
+                            "文件缺失",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
         }
     }
 
@@ -250,6 +268,13 @@ public partial class TitleBar : UserControl
 
     private void MenuItem_ExportDatabase_Click(object sender, RoutedEventArgs e)
     {
+        // 检查是否为管理员
+        if (AppSettings.Instance.CurrentUser?.IsAdmin != true)
+        {
+            MessageBox.Show("只有管理员可以导出数据", "权限不足", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         // 创建导出格式选择对话框
         var exportDialog = new ExportFormatDialog();
 
