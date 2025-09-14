@@ -96,6 +96,7 @@ public partial class StudentListViewModel : ObservableObject
     // 排序
     [ObservableProperty]
     private SortOption _selectedSortOption = SortOption.ByStudentId;
+    public bool ShowSortOrderOption => SelectedSortOption == SortOption.ByStudentId || SelectedSortOption == SortOption.ByDormitory;
 
     // 加载状态
     [ObservableProperty]
@@ -136,7 +137,7 @@ public partial class StudentListViewModel : ObservableObject
         new SearchFieldOption(SearchField.Department, "系"),
         new SearchFieldOption(SearchField.Class, "班级"),
         new SearchFieldOption(SearchField.Dormitory, "宿舍"),
-        new SearchFieldOption(SearchField.Hometown, "籍贯地")
+        new SearchFieldOption(SearchField.Hometown, "籍贯")
     ];
 
     public List<SortOptionOption> SortOptionOptions { get; } =
@@ -174,6 +175,8 @@ public partial class StudentListViewModel : ObservableObject
         {
             SelectedSortOption = value.Option;
             _settings.SavedSortOption = value.Option;
+            // 通知 ShowSortOrderOption 属性变更
+            OnPropertyChanged(nameof(ShowSortOrderOption));
             // 安全触发异步排序（不等待）
             _ = SafeExecuteAsync(ApplySortInter);
         }
