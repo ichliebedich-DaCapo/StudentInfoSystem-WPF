@@ -54,6 +54,10 @@ public partial class MainWindow : Window
         // 订阅导出数据库事件
         // 订阅TitleBar的导出事件
         AppTitleBar.DatabaseExportRequested += TitleBar_DatabaseExportRequested;
+        AppTitleBar.MainWindowShow += (visible) =>
+        {
+            this.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        };
     }
     private async void TitleBar_DatabaseExportRequested(object sender, (string FilePath, ExportFormat Format) args)
     {

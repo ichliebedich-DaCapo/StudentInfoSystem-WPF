@@ -21,7 +21,9 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
     public event LoginSuccessEventHandler LoginSuccess;
+    public event LoginOutEventHandler LoginOut;
     public delegate void LoginSuccessEventHandler(UserAccount user);
+    public delegate void LoginOutEventHandler();
     // 添加字段记录当前登录的用户
     public UserAccount? _currentUser;
     // 添加属性标识是否在启动过程中
@@ -216,8 +218,6 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
                 ShowError("密码不正确");
                 return;
             }
-
-            AppSettings.Instance.CurrentUser = user;
 
             // 记住密码设置
             if (IsRememberPassword)
@@ -481,6 +481,12 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
                     AppSettings.Instance.CurrentUser = null;
                     _currentUser = null;
 
+                    // 切换到登录表单
+                    UserInfoPanel.Visibility = Visibility.Collapsed;
+                    AccountSelectionPanel.Visibility = Visibility.Collapsed;
+                    LoginCard.Visibility = Visibility.Visible;
+                    SwitchToLoginForm();
+
                     // 触发注销事件
                     LoginSuccess?.Invoke(null);
                 }
@@ -534,34 +540,24 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
     // 添加注销按钮事件处理
     private void LogoutButton_Click(object sender, RoutedEventArgs e)
     {
-        // 清除记住的账户
-        AppSettings.Instance.CurrentUser = null;
-        // 清除当前会话用户
-        AppSettings.Instance.CurrentUser = null;
-        _currentUser = null;
-
-        // 显示登录界面
-        SwitchToLoginForm();
-
-        // 触发登录成功事件
-        LoginSuccess?.Invoke(null);
+        Logout();
     }
 
     // 统一的注销方法
     private void Logout()
     {
-        // 清除记住的账户
-        AppSettings.Instance.CurrentUser = null;
         // 清除当前会话用户
         AppSettings.Instance.CurrentUser = null;
         _currentUser = null;
 
-        // 切换到账户选择
+        // 切换到登录表单而不是账户选择
         UserInfoPanel.Visibility = Visibility.Collapsed;
-        ShowAccountSelection();
+        AccountSelectionPanel.Visibility = Visibility.Collapsed;
+        LoginCard.Visibility = Visibility.Visible;
+        SwitchToLoginForm();
 
-        // 触发登录成功事件
-        LoginSuccess?.Invoke(null);
+        // 触发注销事件
+        LoginOut?.Invoke();
     }
 
     // 切换账户按钮事件处理
