@@ -6,6 +6,7 @@ using StudentInfoSystem.Core.Interfaces;
 using StudentInfoSystem.Core.Models;
 using StudentInfoSystem.Core.Models.Enums;
 using StudentInfoSystem.Core.Utils;
+using StudentInfoSystem.UI.Views.Dialogs;
 using StudentInfoSystem.UI.Views.Windows;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -447,10 +448,34 @@ public partial class StudentListViewModel : ObservableObject
         }
     }
 
-
     [RelayCommand]
     private async Task DeleteStudent(Student student)
     {
+        if (student == null) return;
+
+        // 检查是否设置了不再提醒
+        bool dontAskAgain = false;
+        bool shouldAsk = !_settings.AlwaysDeleteWithoutConfirmation; // 使用设置
+
+        if (shouldAsk)
+        {
+            var message = $"确定要删除学生 {student.Name} (学号: {student.Id}) 吗？";
+
+            var (confirmed, dontAsk) = await Application.Current.Dispatcher.InvokeAsync(() =>
+                DeleteConfirmationDialog.ShowDialog(message, Application.Current.MainWindow)
+            );
+
+            if (!confirmed) return;
+
+            dontAskAgain = dontAsk;
+
+            // 如果用户选择了"不再提醒"，保存这个设置
+            if (dontAskAgain)
+            {
+                _settings.AlwaysDeleteWithoutConfirmation = true;
+            }
+        }
+
         StartOperation();
         try
         {
