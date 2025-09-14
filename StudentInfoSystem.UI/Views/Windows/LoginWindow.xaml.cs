@@ -205,8 +205,22 @@ public partial class LoginWindow : Window, INotifyPropertyChanged
                 return;
             }
 
-            // 查找用户
+            // 首先在用户账户中查找
             var user = AppSettings.Instance.UserAccounts.FirstOrDefault(u => u.Username == username);
+
+            // 如果在常规账户中没找到，检查初始管理员账户
+            if (user == null)
+            {
+                user = AppSettings.Instance.InitialAdminAccounts
+                    .FirstOrDefault(u => u.Username == username);
+
+                if (user != null)
+                {
+                    // 将初始管理员账户添加到用户账户列表中
+                    AppSettings.Instance.UserAccounts.Add(user);
+                }
+            }
+
             if (user == null)
             {
                 ShowError("用户名不存在");
